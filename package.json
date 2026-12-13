@@ -15,7 +15,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "rotate-field-key": "tsx scripts/rotate-field-key.ts"
+    "rotate-field-key": "tsx scripts/rotate-field-key.ts",
+    "security:scan": "tsx scripts/security-scan.ts",
+    "security:audit": "tsx scripts/audit-check.ts",
+    "security:dast": "tsx scripts/dast-smoke.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",

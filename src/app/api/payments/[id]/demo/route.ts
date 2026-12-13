@@ -18,8 +18,8 @@ export const GET = handle(async (_req: Request, { params }: { params: Promise<{ 
 });
 
 export const POST = handle(async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
+  const user = await requireUser("patient"); // sign-in first, so anonymous callers learn nothing
   if (activeProvider() !== "fake") throw new ApiError(404, "Not found");
-  const user = await requireUser("patient");
   const { id } = await params;
   const { outcome } = Body.parse(await req.json());
   const p = await db.payment.findUnique({ where: { id } });

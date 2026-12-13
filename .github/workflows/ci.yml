@@ -24,3 +24,32 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # T-074: static checks, dependency audit and a dynamic scan of the running build
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: file:./prisma/dev.db
+      SESSION_SECRET: ci-only-session-secret-at-least-32-characters
+      FIELD_ENCRYPTION_KEYS: ci:00000000000000000000000000000000000000000000000000000000c1c1c1c1
+      AI_PROVIDER: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Static security scan
+        run: npm run security:scan
+      - name: Dependency audit
+        run: npm run security:audit
+      - name: Build and start the app
+        run: |
+          npm run setup
+          npm run build
+          npx next start -p 3000 > next.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/login > /dev/null && break; sleep 1; done
+      - name: Dynamic scan
+        run: npm run security:dast -- http://localhost:3000

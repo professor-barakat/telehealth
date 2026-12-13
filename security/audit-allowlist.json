@@ -1,0 +1,9 @@
+{
+  "note": "T-074. Each entry needs a reason and a date to look at it again; CI fails once the date passes.",
+  "allow": [
+    { "package": "prisma", "reason": "Database tool used at build and migration time only, never in the running app. Advisory is in its dependency 'effect'. Upgrade with the next Prisma release.", "reviewBy": "2027-03-31" },
+    { "package": "@prisma/config", "reason": "Same as prisma: build-time only.", "reviewBy": "2027-03-31" },
+    { "package": "effect", "reason": "Pulled in by the Prisma CLI only (ReDoS in a schema helper the app never calls).", "reviewBy": "2027-03-31" },
+    { "package": "cross-spawn", "reason": "Windows-only issue in a build tool's dependency; the app runs on Linux. A non-breaking fix exists: run `npm audit fix` in the next dependency update.", "reviewBy": "2027-01-31" }
+  ]
+}
