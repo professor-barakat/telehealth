@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -14,11 +14,11 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
+import { I18nProvider, useI18n } from "./i18n";
 
-const LangContext = createContext<{ ar: boolean; t: (en: string, ar: string) => string }>({ ar: false, t: (en) => en });
-/** Pages call t("English", "عربي") for bilingual labels; the toggle is remembered per browser. */
+/** Pages call t("message.key") or the older t("English", "عربي"); see docs/i18n.md. */
 export function useLang() {
-  return useContext(LangContext);
+  return useI18n();
 }
 
 export interface NavItem {
@@ -38,7 +38,15 @@ interface AppShellProps {
   unreadCount?: number;
 }
 
-export function AppShell({
+export function AppShell(props: AppShellProps) {
+  return (
+    <I18nProvider>
+      <Shell {...props} />
+    </I18nProvider>
+  );
+}
+
+function Shell({
   children,
   portalName,
   portalNameAr,
@@ -47,7 +55,7 @@ export function AppShell({
 }: AppShellProps) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [isArabic, setIsArabic] = useState(false);
+  const { ar: isArabic, setLocale, t, date } = useI18n();
   const [me, setMe] = useState<{ name: string; role: string; unreadNotifications: number } | null>(null);
   const [notifOpen, setNotifOpen] = useState(false);
   // Portal pages are per-user and time-dependent: render them on the client only.
@@ -56,13 +64,9 @@ export function AppShell({
 
   useEffect(() => {
     setMounted(true);
-    setIsArabic(localStorage.getItem("th_lang") === "ar");
     api<{ name: string; role: string; unreadNotifications: number }>("/api/auth/me").then(setMe).catch(() => {});
   }, []);
-  const toggleLang = () => {
-    localStorage.setItem("th_lang", isArabic ? "en" : "ar");
-    setIsArabic(!isArabic);
-  };
+  const toggleLang = () => setLocale(isArabic ? "en" : "ar");
   const openNotifications = async () => {
     setNotifOpen((o) => !o);
     if (!notifOpen) {
@@ -78,7 +82,6 @@ export function AppShell({
   const userName = me?.name ?? "…";
   const userRole = me?.role ?? "";
   const unreadCount = me?.unreadNotifications ?? 0;
-  const t = (en: string, ar: string) => (isArabic ? ar : en);
 
   const colorClasses = {
     emerald: {
@@ -220,7 +223,7 @@ export function AppShell({
             className="w-full flex items-center gap-2 text-xs text-slate-500 hover:text-slate-800 px-2 py-1.5 rounded-md hover:bg-slate-100 transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>{isArabic ? "تسجيل الخروج" : "Sign out"}</span>
+            <span>{t("common.signOut")}</span>
           </button>
         </div>
       </aside>
@@ -240,7 +243,7 @@ export function AppShell({
               <span>{isArabic ? portalNameAr : portalName}</span>
               <ChevronRight className="w-4 h-4" />
               <span className="font-medium text-slate-900 capitalize">
-                {pathname.split("/").filter(Boolean).slice(-1)[0] || "Dashboard"}
+                {pathname.split("/").filter(Boolean).slice(-1)[0] || t("common.dashboard")}
               </span>
             </div>
           </div>
@@ -250,15 +253,15 @@ export function AppShell({
             <button
               onClick={toggleLang}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors"
-              title="Toggle Arabic / English"
+              title={t("common.switchLanguageTitle")}
             >
               <Globe className="w-3.5 h-3.5" />
-              <span>{isArabic ? "EN" : "عربي"}</span>
+              <span>{t("common.switchLanguage")}</span>
             </button>
 
             {/* Notifications */}
             <div className="relative">
-              <button onClick={openNotifications} className="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Notifications">
+              <button onClick={openNotifications} className="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" aria-label={unreadCount ? t("common.unread", { count: unreadCount }) : t("common.notifications")}>
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
                   <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
@@ -267,13 +270,13 @@ export function AppShell({
               {notifOpen && (
                 <div className="absolute end-0 mt-2 w-80 max-h-96 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-50 divide-y divide-slate-100">
                   {notifs.length === 0 ? (
-                    <p className="p-4 text-sm text-slate-500">{t("No notifications", "مفيش إشعارات")}</p>
+                    <p className="p-4 text-sm text-slate-500">{t("common.noNotifications")}</p>
                   ) : (
                     notifs.map((n) => (
                       <div key={n.id} className={cn("p-3", !n.read && "bg-blue-50/50")}>
                         <p className="text-sm font-medium text-slate-900">{n.title}</p>
                         <p className="text-xs text-slate-600 mt-0.5">{n.message}</p>
-                        <p className="text-[10px] text-slate-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
+                        <p className="text-[10px] text-slate-400 mt-1">{date(n.createdAt)}</p>
                       </div>
                     ))
                   )}
@@ -285,7 +288,7 @@ export function AppShell({
 
         {/* Page Body */}
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
-          <LangContext.Provider value={{ ar: isArabic, t }}>{mounted ? children : null}</LangContext.Provider>
+          {mounted ? children : null}
         </main>
       </div>
     </div>

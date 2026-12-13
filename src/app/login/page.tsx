@@ -2,9 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { HeartPulse, LogIn, ShieldCheck, Smartphone } from "lucide-react";
+import { Globe, HeartPulse, LogIn, ShieldCheck, Smartphone } from "lucide-react";
 import { api } from "@/lib/api";
 import { Button, ErrorBox, Field, inputCls } from "@/components/ui";
+import { I18nProvider, useI18n } from "@/components/shared/i18n";
 
 const DEMO = [
   { label: "Patient — Ahmed (allergy, rising BP)", email: "ahmed.hassan@email.com" },
@@ -18,6 +19,15 @@ const DEMO = [
 ];
 
 export default function LoginPage() {
+  return (
+    <I18nProvider>
+      <LoginForm />
+    </I18nProvider>
+  );
+}
+
+function LoginForm() {
+  const { t, ar, setLocale } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +57,7 @@ export default function LoginPage() {
       else if (step === "mfa") go(await api("/api/auth/mfa", { method: "POST", json: { code } }));
       else if (step === "sms") {
         await api("/api/auth/otp/request", { method: "POST", json: { email } });
-        setInfo("لو الإيميل ده مسجّل كمريض وعليه رقم موبايل، هيوصلك كود من 6 أرقام في رسالة. If this e-mail belongs to a patient with a phone number, a 6-digit code is on its way.");
+        setInfo(t("login.smsSent"));
         setStep("sms-code"); setCode(""); setLoading(false);
       } else go(await api("/api/auth/otp/verify", { method: "POST", json: { email, code } }));
     });
@@ -61,49 +71,54 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white flex items-center justify-center p-6">
-      <div className="w-full max-w-md space-y-6">
+      <div dir={ar ? "rtl" : "ltr"} className="w-full max-w-md space-y-6">
+        <div className="flex justify-end">
+          <button type="button" onClick={() => setLocale(ar ? "en" : "ar")} title={t("common.switchLanguageTitle")} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100">
+            <Globe className="w-3.5 h-3.5" />{t("common.switchLanguage")}
+          </button>
+        </div>
         <Link href="/" className="flex items-center justify-center gap-2.5">
           <div className="p-2 bg-blue-600 text-white rounded-lg"><HeartPulse className="w-5 h-5" /></div>
           <span className="font-bold text-slate-900 text-lg">TeleHealth</span>
         </Link>
         <form onSubmit={submit} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-          <h1 className="text-xl font-bold text-slate-900">Sign in · تسجيل الدخول</h1>
+          <h1 className="text-xl font-bold text-slate-900">{t("login.title")}</h1>
           <ErrorBox error={error} />
           {step === "password" && (
             <>
-              <Field label="Email"><input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" /></Field>
-              <Field label="Password"><input className={inputCls} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" /></Field>
-              <Button type="submit" loading={loading} className="w-full"><LogIn className="w-4 h-4" />Sign in</Button>
-              <button type="button" onClick={() => { setStep("sms"); setError(null); }} className="w-full text-xs text-blue-600 font-medium flex items-center justify-center gap-1.5"><Smartphone className="w-3.5 h-3.5" />Patients: sign in with a code by SMS · دخول بكود على الموبايل</button>
+              <Field label={t("login.email")}><input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" /></Field>
+              <Field label={t("login.password")}><input className={inputCls} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" /></Field>
+              <Button type="submit" loading={loading} className="w-full"><LogIn className="w-4 h-4" />{t("login.submit")}</Button>
+              <button type="button" onClick={() => { setStep("sms"); setError(null); }} className="w-full text-xs text-blue-600 font-medium flex items-center justify-center gap-1.5"><Smartphone className="w-3.5 h-3.5" />{t("login.smsLink")}</button>
             </>
           )}
           {step === "mfa" && (
             <>
-              <p className="text-sm text-slate-600 flex items-start gap-2"><ShieldCheck className="w-4 h-4 mt-0.5 text-blue-600 shrink-0" />اكتب الكود اللي ظاهر في تطبيق المصادقة على موبايلك. Enter the code from your authenticator app.</p>
-              {codeField("Authenticator code")}
-              <Button type="submit" loading={loading} className="w-full">Verify · تأكيد</Button>
+              <p className="text-sm text-slate-600 flex items-start gap-2"><ShieldCheck className="w-4 h-4 mt-0.5 text-blue-600 shrink-0" />{t("login.mfaHelp")}</p>
+              {codeField(t("login.mfaCode"))}
+              <Button type="submit" loading={loading} className="w-full">{t("login.verify")}</Button>
             </>
           )}
           {step === "sms" && (
             <>
-              <Field label="Email"><input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" /></Field>
-              <Button type="submit" loading={loading} className="w-full"><Smartphone className="w-4 h-4" />Send code · ابعت الكود</Button>
+              <Field label={t("login.email")}><input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" /></Field>
+              <Button type="submit" loading={loading} className="w-full"><Smartphone className="w-4 h-4" />{t("login.sendCode")}</Button>
             </>
           )}
           {step === "sms-code" && (
             <>
               {info && <p className="text-xs text-slate-600 bg-slate-50 rounded-lg p-3">{info}</p>}
-              {codeField("SMS code")}
-              <Button type="submit" loading={loading} className="w-full">Sign in · دخول</Button>
+              {codeField(t("login.smsCode"))}
+              <Button type="submit" loading={loading} className="w-full">{t("login.submit")}</Button>
             </>
           )}
           {step !== "password" && (
-            <button type="button" onClick={() => { setStep("password"); setError(null); setInfo(null); }} className="w-full text-xs text-slate-500">Back to password sign-in · رجوع</button>
+            <button type="button" onClick={() => { setStep("password"); setError(null); setInfo(null); }} className="w-full text-xs text-slate-500">{t("login.backToPassword")}</button>
           )}
-          <p className="text-xs text-slate-500 text-center">New patient? <Link href="/register" className="text-blue-600 font-medium">Create an account · حساب جديد</Link></p>
+          <p className="text-xs text-slate-500 text-center">{t("login.newPatient")} <Link href="/register" className="text-blue-600 font-medium">{t("login.createAccount")}</Link></p>
         </form>
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
-          <p className="text-xs font-semibold text-amber-900">Demo accounts (password: Demo@1234)</p>
+          <p className="text-xs font-semibold text-amber-900">{t("login.demoAccounts", { password: "Demo@1234" })}</p>
           <div className="grid gap-1.5">
             {DEMO.map((d) => (
               <button key={d.email} type="button" onClick={() => { setEmail(d.email); setPassword("Demo@1234"); }} className="text-start text-xs px-3 py-1.5 rounded-lg bg-white border border-amber-200 hover:bg-amber-100 text-amber-900">
