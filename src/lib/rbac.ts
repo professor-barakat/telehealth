@@ -10,7 +10,7 @@
 // have an appointment with, lab staff only orders sent to their lab, and admins never see
 // clinical content (assertCanAccessPatient, src/server/labs.ts).
 
-export type Access = "patient" | "doctor" | "admin" | "lab" | "any" | "public" | "cron" | `key:${string}`;
+export type Access = "patient" | "doctor" | "admin" | "lab" | "nurse" | "receptionist" | "any" | "public" | "cron" | `key:${string}`;
 
 export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/admin/ai": ["admin"],
@@ -46,6 +46,11 @@ export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/auth/totp/enable": ["any"],
   "/auth/totp/setup": ["any"],
   "/chat": ["patient"],
+  "/clinic/appointments/[id]/check-in": ["nurse", "receptionist"],
+  "/clinic/appointments/[id]": ["receptionist"],
+  "/clinic/appointments/[id]/vitals": ["nurse"],
+  "/clinic/appointments": ["receptionist"],
+  "/clinic/day": ["nurse", "receptionist"],
   "/consultations/[appointmentId]/consent": ["patient"],
   "/consultations/[appointmentId]/end": ["doctor"],
   "/consultations/[appointmentId]/live-summary": ["doctor"],
@@ -99,7 +104,7 @@ export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/labs/[id]/home-slots": ["lab", "patient"],
   "/labs": ["doctor", "patient"],
   "/labs/test-codes": ["doctor", "patient"],
-  "/mpi/lookup": ["admin", "doctor"],
+  "/mpi/lookup": ["admin", "doctor", "receptionist"],
   "/notifications/preferences": ["any"],
   "/notifications": ["any"],
   "/observations/[id]": ["doctor"],

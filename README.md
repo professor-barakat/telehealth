@@ -26,6 +26,8 @@ npm run dev                   # open http://localhost:3000
 | Patient | mona.ibrahim@email.com (past no-show) |
 | Doctor | dr.sarah@hospital.com |
 | Admin | admin@hospital.com |
+| Nurse | nurse.nadia@hospital.com (works for Dr. Sarah and Dr. Karim) |
+| Reception | reception@hospital.com (same doctors) |
 
 The login page also has one-click demo buttons.
 

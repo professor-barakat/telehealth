@@ -4,16 +4,18 @@ import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { hashPassword } from "@/server/password";
 import { audit } from "@/server/audit";
+import { setAssignments } from "@/server/clinic";
 
 export const GET = handle(async () => {
   await requireUser("admin");
-  const users = await db.user.findMany({ orderBy: { createdAt: "desc" }, include: { doctor: { select: { specialty: true } } } });
+  const users = await db.user.findMany({ orderBy: { createdAt: "desc" }, include: { doctor: { select: { specialty: true } }, staffAssignments: { select: { doctorId: true } } } });
   return ok(users.map(({ passwordHash: _p, ...u }) => u));
 });
 
 const Body = z.object({
   name: z.string().min(3), email: z.string().email(), password: z.string().min(8),
-  role: z.enum(["doctor", "admin"]),
+  role: z.enum(["doctor", "admin", "nurse", "receptionist"]),
+  doctorIds: z.array(z.string()).max(50).optional(), // T-104: who a nurse or receptionist works for
   specialty: z.string().optional(), licenseNumber: z.string().optional(),
 });
 
@@ -30,6 +32,7 @@ export const POST = handle(async (req: Request) => {
       ...(b.role === "doctor" ? { doctor: { create: { specialty: b.specialty!, licenseNumber: b.licenseNumber!, departmentId: dept?.id } } } : {}),
     },
   });
+  if (b.role === "nurse" || b.role === "receptionist") await setAssignments(u.id, b.doctorIds ?? []);
   await audit(admin.id, "CREATE", "users", u.id, `${b.role} ${b.email}`, clientIp(req));
   return ok({ id: u.id }, { status: 201 });
 });

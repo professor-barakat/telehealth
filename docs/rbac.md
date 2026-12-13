@@ -1,25 +1,30 @@
 # Roles and permissions (T-033)
 
-There are four kinds of user: patient, doctor, lab staff and admin. Partner systems sign in with an API key, and the scheduler with a secret token.
+There are six kinds of user: patient, doctor, nurse, receptionist, lab staff and admin. Partner systems sign in with an API key, and the scheduler with a secret token.
 
 The table in `src/lib/rbac.ts` is the source of truth. `tests/unit/rbac.test.ts` reads every API route file and fails when the code and the table disagree, when a route has no guard and is not on the public list, or when an admin can reach a clinical route.
 
 ## What each role can do
 
-| Capability | Patient | Doctor | Lab | Admin |
-|---|---|---|---|---|
-| Book and manage own appointments | yes | - | - | - |
-| Symptom triage, intake and AI chat about own record | yes | - | - | - |
-| Read a patient's record (with an appointment) | - | yes | - | - |
-| Write SOAP notes, prescriptions and follow-ups | - | yes | - | - |
-| Order lab tests | - | yes | - | - |
-| Book a lab visit or home visit for own order | yes | - | - | - |
-| Assign, collect and enter results for own lab's orders | - | - | yes | - |
-| Export own or treated patient's record as FHIR | yes | yes | - | - |
-| Manage users, API keys and webhooks | - | - | - | yes |
-| Import data from other hospitals | - | - | - | yes |
-| Read the audit log and AI monitoring | - | - | - | yes |
-| Read any clinical content | - | - | - | - |
+Nurses and receptionists (T-104) work for the doctors an admin assigns them to and only see those doctors' appointments. Reception sees names, file numbers and phone numbers but no reason for visit, triage or allergies. A nurse sees those, but not the full record.
+
+| Capability | Patient | Doctor | Nurse | Reception | Lab | Admin |
+|---|---|---|---|---|---|---|
+| Book and manage own appointments | yes | - | - | - | - | - |
+| Symptom triage, intake and AI chat about own record | yes | - | - | - | - | - |
+| Read a patient's record (with an appointment) | - | yes | - | - | - | - |
+| Write SOAP notes, prescriptions and follow-ups | - | yes | - | - | - | - |
+| Order lab tests | - | yes | - | - | - | - |
+| Book a lab visit or home visit for own order | yes | - | - | - | - | - |
+| Assign, collect and enter results for own lab's orders | - | - | - | - | yes | - |
+| Export own or treated patient's record as FHIR | yes | yes | - | - | - | - |
+| Manage users, API keys and webhooks | - | - | - | - | - | yes |
+| Import data from other hospitals | - | - | - | - | - | yes |
+| Read the audit log and AI monitoring | - | - | - | - | - | yes |
+| Read any clinical content | - | - | - | - | - | - |
+| See their doctors' day and check patients in | - | - | yes | yes | - | - |
+| Record vital signs (abnormal ones notify the doctor) | - | - | yes | - | - | - |
+| Book, move and cancel for their doctors' patients | - | - | - | yes | - | - |
 
 Admins run the platform but never read clinical content. That is on purpose: the person who manages accounts should not also be able to browse records.
 
@@ -74,6 +79,11 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/auth/totp/enable` | any |
 | `/auth/totp/setup` | any |
 | `/chat` | patient |
+| `/clinic/appointments/[id]/check-in` | nurse, receptionist |
+| `/clinic/appointments/[id]` | receptionist |
+| `/clinic/appointments/[id]/vitals` | nurse |
+| `/clinic/appointments` | receptionist |
+| `/clinic/day` | nurse, receptionist |
 | `/consultations/[appointmentId]/consent` | patient |
 | `/consultations/[appointmentId]/end` | doctor |
 | `/consultations/[appointmentId]/live-summary` | doctor |
@@ -127,7 +137,7 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/labs/[id]/home-slots` | lab, patient |
 | `/labs` | doctor, patient |
 | `/labs/test-codes` | doctor, patient |
-| `/mpi/lookup` | admin, doctor |
+| `/mpi/lookup` | admin, doctor, receptionist |
 | `/notifications/preferences` | any |
 | `/notifications` | any |
 | `/observations/[id]` | doctor |

@@ -26,7 +26,7 @@ model User {
   email        String          @unique
   passwordHash String
   name         String
-  role         String // patient | doctor | admin | lab
+  role         String // patient | doctor | admin | lab | nurse | receptionist
   phone        String?
   status       String          @default("active") // active | inactive
   createdAt    DateTime        @default(now())
@@ -40,6 +40,7 @@ model User {
   doctor       DoctorProfile?
   auditLogs    AuditLog[]
   labStaff     LabStaff?
+  staffAssignments StaffAssignment[]
 }
 
 model PatientProfile {
@@ -100,6 +101,7 @@ model DoctorProfile {
   prescriptions     Prescription[]
   labOrders         LabOrder[]
   timeOff           TimeOff[]
+  staffAssignments  StaffAssignment[]
 }
 
 /// T-039: leave and blocked hours. Slots inside a TimeOff are not offered.
@@ -143,6 +145,9 @@ model Appointment {
   // Unique while the appointment is active; set to null on cancel so the slot can be re-booked.
   // The DB unique constraint is what really prevents double booking under concurrent requests.
   slotKey     String?        @unique
+  // T-104: front desk marks the patient as arrived
+  checkedInAt DateTime?
+  checkedInBy String?
 
   intake       IntakeForm[]
   consultation Consultation?
@@ -805,4 +810,17 @@ model PaymentEvent {
   byUserId       String?
   note           String?
   createdAt      DateTime @default(now())
+}
+
+// T-104: a nurse or receptionist works for one or more doctors and only sees those doctors' appointments.
+model StaffAssignment {
+  id          String        @id @default(cuid())
+  staffUserId String
+  staff       User          @relation(fields: [staffUserId], references: [id], onDelete: Cascade)
+  doctorId    String
+  doctor      DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+
+  @@unique([staffUserId, doctorId])
+  @@index([doctorId])
 }

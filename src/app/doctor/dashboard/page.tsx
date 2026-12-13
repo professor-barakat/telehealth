@@ -8,7 +8,7 @@ import { cn, formatDate, formatTime } from "@/lib/utils";
 import { Badge, Button, Card, Empty, ErrorBox, Loading, PageHeader } from "@/components/ui";
 
 interface Row {
-  id: string; scheduledAt: string; status: string; type: string; reason: string | null; isToday: boolean; queueDay: string;
+  id: string; scheduledAt: string; status: string; checkedInAt: string | null; type: string; reason: string | null; isToday: boolean; queueDay: string;
   patientId: string; patientName: string; age: number; gender: string; allergies: string[]; hasIntake: boolean;
   triage: { urgency: string; specialty: string; redFlags: string[] } | null;
   risk: { score: number; level: "high" | "medium" | "low"; reasons: string[] };
@@ -36,6 +36,7 @@ export default function DoctorDashboard() {
               <p className="font-semibold text-slate-900">{r.patientName}</p>
               <span className="text-xs text-slate-500">{r.age}y {r.gender}</span>
               <Badge className={riskCls[r.risk.level]}>risk {r.risk.level} · {r.risk.score}</Badge>
+              {r.checkedInAt && <Badge className="bg-emerald-100 text-emerald-800">arrived</Badge>}
               {r.triage && <Badge className={r.triage.urgency === "emergency" ? "bg-red-600 text-white" : r.triage.urgency === "urgent" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}>triage: {r.triage.urgency}</Badge>}
               {r.allergies.length > 0 && <Badge className="bg-rose-50 text-rose-700 border border-rose-200"><AlertTriangle className="w-3 h-3" />{r.allergies.join(", ")}</Badge>}
               {r.noShow.level !== "low" && <Badge className="bg-purple-100 text-purple-800"><UserX className="w-3 h-3" />no-show {Math.round(r.noShow.probability * 100)}%</Badge>}

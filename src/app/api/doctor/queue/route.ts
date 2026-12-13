@@ -45,7 +45,7 @@ export const GET = handle(async () => {
       hourLocal, hasIntake: a.intake.length > 0, ageYears: age,
     });
     return {
-      id: a.id, scheduledAt: a.scheduledAt, status: a.status, type: a.type, reason: a.reason,
+      id: a.id, scheduledAt: a.scheduledAt, status: a.status, checkedInAt: a.checkedInAt, type: a.type, reason: a.reason,
       isToday: dayKey(a.scheduledAt) === todayKey,
       queueDay: todayKey,
       patientId: p.id, patientName: p.user.name, age, gender: p.gender,

@@ -28,7 +28,7 @@ async function reset() {
   // children first
   // labs module tables (see prisma/seed-labs.ts)
   await db.consentRecord.deleteMany(); await db.loginOtp.deleteMany(); await db.waitlistEntry.deleteMany(); await db.timeOff.deleteMany();
-  await db.patientMerge.deleteMany(); await db.mpiNotDuplicate.deleteMany();
+  await db.patientMerge.deleteMany(); await db.mpiNotDuplicate.deleteMany(); await db.staffAssignment.deleteMany();
   await db.labOrderEvent.deleteMany(); await db.labOrderItem.deleteMany(); await db.labOrder.deleteMany();
   await db.labTest.deleteMany(); await db.labSettings.deleteMany(); await db.labStaff.deleteMany();
   // migration module tables (see prisma/seed-migration.ts)
@@ -76,6 +76,12 @@ async function main() {
   await mkDoctor("dr.layla@hospital.com", "Dr. Layla Farouk", "Dermatology", "EG-MED-2018-2222", 7, 4.7, 250, [[0, "11:00", "17:00", 20], [1, "11:00", "17:00", 20], [4, "11:00", "17:00", 20]]);
   await mkDoctor("dr.hossam@hospital.com", "Dr. Hossam Adel", "Pediatrics", "EG-MED-2012-3333", 13, 4.8, 300, [[0, "08:00", "13:00", 30], [3, "08:00", "13:00", 30], [5, "10:00", "14:00", 30]]);
   await mkDoctor("dr.tarek@hospital.com", "Dr. Tarek Samir", "Orthopedics", "EG-MED-2014-4444", 12, 4.6, 350, [[2, "09:00", "15:00", 30], [4, "09:00", "15:00", 30]]);
+
+  // T-104: a nurse and a receptionist who work for Dr. Sarah and Dr. Karim
+  for (const [email, name, role] of [["nurse.nadia@hospital.com", "Nadia Fawzy", "nurse"], ["reception@hospital.com", "Yasmin Adel", "receptionist"]] as const) {
+    const u = await db.user.create({ data: { email, name, role, passwordHash: PASSWORD, phone: "+20-10-0000000" } });
+    await db.staffAssignment.createMany({ data: [sarah.id, karim.id].map((doctorId) => ({ staffUserId: u.id, doctorId })) });
+  }
 
   const mkPatient = async (email: string, name: string, dob: string, gender: string, extra: Record<string, unknown>) =>
     db.patientProfile.create({

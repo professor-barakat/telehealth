@@ -162,7 +162,7 @@ export async function applyGatewayResult(r: GatewayResult) {
  * doctor or clinic cancels: all of it. Patient cancels 24h or more before: all of it.
  * Patient cancels later than that: half. After the start time: nothing.
  */
-export function refundDue(amountPiasters: number, startsAt: Date | null, cancelledBy: "patient" | "doctor" | "lab" | "admin", now = new Date()): number {
+export function refundDue(amountPiasters: number, startsAt: Date | null, cancelledBy: "patient" | "doctor" | "lab" | "admin" | "clinic", now = new Date()): number {
   if (cancelledBy !== "patient" || !startsAt) return amountPiasters;
   const hours = (startsAt.getTime() - now.getTime()) / 36e5;
   if (hours >= 24) return amountPiasters;
@@ -188,7 +188,7 @@ export async function requestRefund(paymentId: string, amountPiasters: number, b
 }
 
 /** Called when an appointment or lab order is cancelled: refunds what the rule says, if it was paid. */
-export async function refundOnCancel(kind: PayKind, refId: string, cancelledBy: "patient" | "doctor" | "lab" | "admin", byUserId: string | null) {
+export async function refundOnCancel(kind: PayKind, refId: string, cancelledBy: "patient" | "doctor" | "lab" | "admin" | "clinic", byUserId: string | null) {
   const p = await db.payment.findFirst({ where: { kind, refId, status: "paid" } });
   if (!p) return null;
   const startsAt = kind === "appointment"

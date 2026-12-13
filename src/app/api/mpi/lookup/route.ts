@@ -12,7 +12,7 @@ const Query = z.object({
 });
 
 export const GET = handle(async (req: Request) => {
-  const user = await requireUser("doctor", "admin");
+  const user = await requireUser("doctor", "admin", "receptionist");
   const q = Query.parse(Object.fromEntries(new URL(req.url).searchParams));
   const found = await lookupPatient(q);
   await audit(user.id, "mpi.lookup", "PatientProfile", found?.patientId ?? null, q.system);
