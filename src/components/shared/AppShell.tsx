@@ -33,7 +33,7 @@ interface AppShellProps {
   children: React.ReactNode;
   portalName: string;
   portalNameAr: string;
-  portalColor: "emerald" | "blue" | "slate";
+  portalColor: "emerald" | "blue" | "slate" | "violet";
   navItems: NavItem[];
   unreadCount?: number;
 }
@@ -92,6 +92,12 @@ export function AppShell({
       accentLight: "bg-blue-50 text-blue-700 border-blue-200",
       badge: "bg-blue-100 text-blue-800",
       dot: "bg-blue-500",
+    },
+    violet: {
+      accent: "bg-violet-600 text-white",
+      accentLight: "bg-violet-50 text-violet-700 border-violet-200",
+      badge: "bg-violet-100 text-violet-800",
+      dot: "bg-violet-500",
     },
     slate: {
       accent: "bg-slate-800 text-white",

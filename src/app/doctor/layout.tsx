@@ -11,6 +11,7 @@ import {
   Pill,
   CalendarCheck,
   Settings,
+  FlaskConical,
 } from "lucide-react";
 
 const navItems: NavItem[] = [
@@ -51,6 +52,12 @@ const navItems: NavItem[] = [
     labelAr: "الوصفات الطبية",
     href: "/doctor/prescription",
     icon: <Pill className="w-4 h-4" />,
+  },
+  {
+    label: "Lab Orders",
+    labelAr: "طلبات التحاليل",
+    href: "/doctor/labs",
+    icon: <FlaskConical className="w-4 h-4" />,
   },
   {
     label: "Follow-ups",

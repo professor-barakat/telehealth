@@ -10,6 +10,7 @@ import {
   History,
   Settings,
   MessageCircleHeart,
+  FlaskConical,
 } from "lucide-react";
 import { AppShell, NavItem } from "@/components/shared/AppShell";
 
@@ -37,6 +38,12 @@ const navItems: NavItem[] = [
     labelAr: "المستندات",
     href: "/patient/documents",
     icon: <FileText className="w-4 h-4" />,
+  },
+  {
+    label: "Lab Tests",
+    labelAr: "التحاليل",
+    href: "/patient/labs",
+    icon: <FlaskConical className="w-4 h-4" />,
   },
   {
     label: "Video Call",

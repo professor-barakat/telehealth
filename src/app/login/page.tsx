@@ -11,6 +11,8 @@ const DEMO = [
   { label: "Patient — Fatma (on warfarin)", email: "fatma.ali@email.com" },
   { label: "Doctor — Dr. Sarah (Internal Med.)", email: "dr.sarah@hospital.com" },
   { label: "Admin", email: "admin@hospital.com" },
+  { label: "Lab desk — Nile Lab", email: "lab.desk@nilelab.demo" },
+  { label: "Lab collector — Hany (home visits)", email: "collector@nilelab.demo" },
 ];
 
 export default function LoginPage() {
