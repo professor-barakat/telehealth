@@ -15,8 +15,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // T-086: /api/v1 is the stable, versioned path for the mobile app. Routes that exist only for
+  // mobile live under src/app/api/v1; every other /api/v1/... call is served by the same handler
+  // as /api/... (files are matched before this rewrite runs).
+  async rewrites() {
+    return { beforeFiles: [], afterFiles: [{ source: "/api/v1/:path*", destination: "/api/:path*" }], fallback: [] };
+  },
   async headers() {
     return [
+      { source: "/api/v1/:path*", headers: [{ key: "API-Version", value: "1" }] },
       {
         source: "/(.*)",
         headers: [

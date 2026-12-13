@@ -16,6 +16,10 @@ npm run setup                 # creates the SQLite DB and loads demo data
 npm run dev                   # open http://localhost:3000
 ```
 
+After pulling a version that changed `prisma/schema.prisma`, the demo database has to be built again: delete `prisma/dev.db` and run `npm run setup`. (It holds demo data only. If you get "column does not exist", this is why.)
+
+Mobile app developers: see `docs/mobile-api.md`.
+
 ## Demo accounts (password for all: `Demo@1234`)
 
 | Role | Email |

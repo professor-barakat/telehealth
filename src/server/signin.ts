@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { db } from "./db";
 import { ApiError } from "./http";
 import { audit } from "./audit";
+import { verifyPassword } from "./password";
 import { deliverNow } from "./outbox";
 import { afterFailedLogin, isLocked } from "@/lib/lockout";
 import { verifyTotp } from "@/lib/totp";
@@ -114,4 +115,34 @@ export async function verifySmsOtp(email: string, code: string, ip: string | nul
   const used = await db.loginOtp.updateMany({ where: { id: otp.id, usedAt: null }, data: { usedAt: new Date() } });
   if (!used.count) throw new ApiError(401, "Wrong or expired code");
   return completeFirstFactor(user, "sms_otp", ip);
+}
+
+/**
+ * T-086: the mobile app's sign-in. Password, plus the authenticator code in the same request when
+ * the account has 2FA. Returns the signed token for the Authorization header instead of a cookie.
+ * Lockout, inactive accounts and "sign out everywhere" (sessionVersion) work exactly as on the web.
+ */
+export async function issueMobileToken(email: string, password: string, totpCode: string | undefined, ip: string | null) {
+  const user = await db.user.findUnique({ where: { email: email.toLowerCase() } });
+  if (user) assertNotLocked(user);
+  if (!user || !verifyPassword(password, user.passwordHash)) {
+    await recordFailure(user, "LOGIN_FAILED", email, ip);
+    throw new ApiError(401, "Wrong email or password");
+  }
+  if (user.status !== "active") throw new ApiError(403, "Account is inactive");
+  if (user.totpEnabled) {
+    if (!totpCode) throw new ApiError(401, "Enter the code from your authenticator app", { mfaRequired: true });
+    if (!user.totpSecret || !verifyTotp(user.totpSecret, totpCode)) {
+      await recordFailure(user, "MFA_FAILED", undefined, ip);
+      throw new ApiError(401, "Wrong code");
+    }
+  }
+  await db.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
+  const token = await signSession({ uid: user.id, role: user.role as Role, name: user.name, sv: user.sessionVersion });
+  await audit(user.id, "LOGIN", "auth", user.id, user.totpEnabled ? "mobile:password+totp" : "mobile:password", ip);
+  return {
+    token, tokenType: "Bearer" as const,
+    expiresAt: new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString(),
+    user: { id: user.id, name: user.name, role: user.role },
+  };
 }

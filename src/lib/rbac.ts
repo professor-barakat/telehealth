@@ -132,6 +132,8 @@ export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/soap/generate": ["doctor"],
   "/soap": ["doctor"],
   "/triage": ["patient"],
+  "/v1/auth/token": ["public"],
+  "/v1/devices": ["any"],
   "/waitlist/[id]": ["patient"],
   "/waitlist": ["patient"],
 };

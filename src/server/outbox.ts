@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./db";
-import { providerFor, enabledChannels, type Channel } from "./notify/providers";
+import { providerFor, enabledChannels, DeviceGoneError, type Channel } from "./notify/providers";
 import { renderExternal, EXTERNAL_TYPES, type NotificationType } from "@/lib/notify-templates";
 import { MAX_ATTEMPTS, backoffMs, isRetryableStatus } from "@/lib/outbox-policy";
 import { signPayload, SIGNATURE_HEADER } from "@/lib/webhook-signature";
@@ -41,6 +41,14 @@ export async function enqueueUserNotification(userId: string, type: string, titl
       data: { channel, topic: `notify.${type}`, target: to, payload: renderExternal(channel, type as NotificationType, title, appUrl) },
     });
     n++;
+  }
+  // T-086: push to each registered phone
+  if (!off.has("push")) {
+    const devices = await db.deviceToken.findMany({ where: { userId }, select: { token: true } });
+    for (const d of devices) {
+      await db.outboxMessage.create({ data: { channel: "push", topic: `notify.${type}`, target: d.token, payload: renderExternal("push", type as NotificationType, title, appUrl) } });
+      n++;
+    }
   }
   return n;
 }
@@ -86,6 +94,11 @@ async function deliverOne(m: { id: string; channel: string; topic: string; targe
     const { ref } = await providerFor(m.channel as Channel).send({ to: m.target, subject: p.subject, text: p.text });
     return { ref, retry: false };
   } catch (e) {
+    if (e instanceof DeviceGoneError) {
+      // The app was removed from that phone: forget the token so we stop sending to it.
+      await db.deviceToken.deleteMany({ where: { token: m.target } });
+      return { retry: false, error: e.message };
+    }
     return { retry: true, error: (e as Error).message };
   }
 }

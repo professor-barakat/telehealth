@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { db } from "./db";
 import { ApiError } from "./http";
 import { SESSION_COOKIE, verifySession, type Role } from "@/lib/session-token";
@@ -13,8 +13,22 @@ export interface CurrentUser {
   doctorId: string | null;
 }
 
+/**
+ * T-086: the mobile app sends the same signed session token as "Authorization: Bearer <token>".
+ * A browser always uses the cookie, which wins when both are present.
+ */
+async function bearerToken(): Promise<string | undefined> {
+  try {
+    const h = (await headers()).get("authorization");
+    const m = h?.match(/^Bearer\s+([A-Za-z0-9_\-.]+)$/);
+    return m?.[1];
+  } catch {
+    return undefined; // outside a request (scripts, tests)
+  }
+}
+
 export async function getCurrentUser(): Promise<CurrentUser | null> {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value ?? (await bearerToken());
   const session = await verifySession(token);
   if (!session) return null;
   const user = await db.user.findUnique({

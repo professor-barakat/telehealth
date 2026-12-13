@@ -41,6 +41,7 @@ model User {
   auditLogs    AuditLog[]
   labStaff     LabStaff?
   staffAssignments StaffAssignment[]
+  devices      DeviceToken[]
 }
 
 model PatientProfile {
@@ -823,4 +824,19 @@ model StaffAssignment {
 
   @@unique([staffUserId, doctorId])
   @@index([doctorId])
+}
+
+// T-086: a phone that gets push notifications. One row per app install; the token belongs to the
+// last account that signed in on that phone.
+model DeviceToken {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token      String   @unique
+  platform   String // ios | android | web
+  appVersion String?
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  @@index([userId])
 }

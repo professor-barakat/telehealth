@@ -4,13 +4,13 @@ import { requireUser } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { CHANNELS, enabledChannels, type Channel } from "@/server/notify/providers";
 
-// T-069: each user turns SMS / WhatsApp / e-mail copies on or off. In-app notifications always stay on.
+// T-069: each user turns SMS / WhatsApp / e-mail / push (T-086) copies on or off. In-app notifications always stay on.
 export const GET = handle(async () => {
   const user = await requireUser();
   const prefs = await db.notificationPreference.findMany({ where: { userId: user.id } });
   const off = new Set(prefs.filter((p) => p.optedOut).map((p) => p.channel));
   const enabled = new Set(enabledChannels());
-  return ok(CHANNELS.map((c) => ({ channel: c, available: enabled.has(c), on: !off.has(c) })));
+  return ok(CHANNELS.map((c) => ({ channel: c, available: c === "push" || enabled.has(c), on: !off.has(c) })));
 });
 
 export const PUT = handle(async (req: Request) => {

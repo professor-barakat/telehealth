@@ -165,5 +165,7 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/soap/generate` | doctor |
 | `/soap` | doctor |
 | `/triage` | patient |
+| `/v1/auth/token` | public |
+| `/v1/devices` | any |
 | `/waitlist/[id]` | patient |
 | `/waitlist` | patient |
