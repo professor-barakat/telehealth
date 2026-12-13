@@ -3,6 +3,7 @@ import { db } from "@/server/db";
 import { handle, ok, strArray, clientIp } from "@/server/http";
 import { requirePatient } from "@/server/auth";
 import { audit } from "@/server/audit";
+import { recordConsents } from "@/server/consent";
 
 export const GET = handle(async () => {
   const user = await requirePatient();
@@ -26,7 +27,13 @@ const Body = z.object({
 export const PATCH = handle(async (req: Request) => {
   const user = await requirePatient();
   const { phone, ...b } = Body.parse(await req.json());
+  const before = await db.patientProfile.findUniqueOrThrow({ where: { id: user.patientId }, select: { consentTranscription: true, consentAiProcessing: true } });
   await db.patientProfile.update({ where: { id: user.patientId }, data: b });
+  // T-079: keep a record of every consent change (only real changes).
+  await recordConsents(user.patientId, {
+    transcription: b.consentTranscription !== undefined && b.consentTranscription !== before.consentTranscription ? b.consentTranscription : undefined,
+    ai_processing: b.consentAiProcessing !== undefined && b.consentAiProcessing !== before.consentAiProcessing ? b.consentAiProcessing : undefined,
+  }, { source: "settings", byUserId: user.id, ip: clientIp(req) });
   if (phone !== undefined) await db.user.update({ where: { id: user.id }, data: { phone } });
   await audit(user.id, "UPDATE", "patient_profile", user.patientId, Object.keys(b).join(", "), clientIp(req));
   return ok({ ok: true });

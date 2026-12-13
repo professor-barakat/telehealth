@@ -26,6 +26,7 @@ function nextOn(days: number[], offset = 0, allowToday = true) {
 async function reset() {
   // children first
   // labs module tables (see prisma/seed-labs.ts)
+  await db.consentRecord.deleteMany(); await db.loginOtp.deleteMany();
   await db.labOrderEvent.deleteMany(); await db.labOrderItem.deleteMany(); await db.labOrder.deleteMany();
   await db.labTest.deleteMany(); await db.labSettings.deleteMany(); await db.labStaff.deleteMany();
   // migration module tables (see prisma/seed-migration.ts)
@@ -191,6 +192,16 @@ async function main() {
       { userId: sarah.userId, title: "Urgent triage", message: "Omar Khaled was triaged as URGENT (very high glucose).", type: "alert" },
     ],
   });
+  // T-079: a consent record for every seeded patient, matching their profile.
+  for (const p of await db.patientProfile.findMany()) {
+    await db.consentRecord.createMany({
+      data: [
+        { patientId: p.id, type: "telehealth", granted: p.consentTelehealth, policyVersion: "2026-12-v1", source: "registration" },
+        { patientId: p.id, type: "transcription", granted: p.consentTranscription, policyVersion: "2026-12-v1", source: "registration" },
+        { patientId: p.id, type: "ai_processing", granted: p.consentAiProcessing, policyVersion: "2026-12-v1", source: "registration" },
+      ],
+    });
+  }
   console.log("Seeded. Log in with any demo account, password: Demo@1234");
 }
 

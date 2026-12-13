@@ -90,6 +90,29 @@ async function deliverOne(m: { id: string; channel: string; topic: string; targe
   }
 }
 
+/**
+ * T-023: sends one message straight away (used for sign-in codes, which expire in minutes).
+ * If it fails it stays pending and the cron retries it. Sign-in codes never stay readable in the
+ * table: the text is wiped once the message leaves.
+ */
+export async function deliverNow(id: string, fetchImpl: Fetch = fetch) {
+  const m = await db.outboxMessage.findUnique({ where: { id } });
+  if (!m || m.status !== "pending") return false;
+  const claimed = await db.outboxMessage.updateMany({ where: { id, status: "pending", attempts: m.attempts }, data: { attempts: { increment: 1 } } });
+  if (!claimed.count) return false;
+  const r = await deliverOne(m, fetchImpl);
+  if (r.error) {
+    await db.outboxMessage.update({ where: { id }, data: { lastError: r.error, nextAttemptAt: new Date(Date.now() + backoffMs(m.attempts + 1)) } });
+    return false;
+  }
+  await db.outboxMessage.update({ where: { id }, data: { status: "sent", sentAt: new Date(), providerRef: r.ref, lastError: null, ...redactedPayload(m.topic) } });
+  return true;
+}
+
+function redactedPayload(topic: string) {
+  return topic.startsWith("auth.") ? { payload: { text: "[redacted after sending]" } } : {};
+}
+
 /** Delivers due messages. Run by the cron route every minute (and by tests directly). */
 export async function processOutbox(opts: { limit?: number; now?: Date; fetchImpl?: Fetch } = {}) {
   const now = opts.now ?? new Date();
@@ -102,13 +125,13 @@ export async function processOutbox(opts: { limit?: number; now?: Date; fetchImp
     const attempts = m.attempts + 1;
     const r = await deliverOne(m, opts.fetchImpl ?? fetch);
     if (!r.error) {
-      await db.outboxMessage.update({ where: { id: m.id }, data: { status: "sent", sentAt: new Date(), providerRef: r.ref, lastError: null } });
+      await db.outboxMessage.update({ where: { id: m.id }, data: { status: "sent", sentAt: new Date(), providerRef: r.ref, lastError: null, ...redactedPayload(m.topic) } });
       result.sent++;
     } else if (r.retry && attempts < MAX_ATTEMPTS) {
       await db.outboxMessage.update({ where: { id: m.id }, data: { lastError: r.error, nextAttemptAt: new Date(now.getTime() + backoffMs(attempts)) } });
       result.retried++;
     } else {
-      await db.outboxMessage.update({ where: { id: m.id }, data: { status: "dead", lastError: r.error } });
+      await db.outboxMessage.update({ where: { id: m.id }, data: { status: "dead", lastError: r.error, ...redactedPayload(m.topic) } });
       result.dead++;
     }
   }

@@ -3,6 +3,7 @@ import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { hashPassword } from "@/server/password";
 import { audit } from "@/server/audit";
+import { recordConsents } from "@/server/consent";
 
 // Patient self-registration. Doctors and admins are created by an admin.
 const Body = z.object({
@@ -33,7 +34,9 @@ export const POST = handle(async (req: Request) => {
         },
       },
     },
+    include: { patient: { select: { id: true } } },
   });
+  await recordConsents(user.patient!.id, { telehealth: true, ai_processing: b.consentAiProcessing }, { source: "registration", byUserId: user.id, ip: clientIp(req) });
   await audit(user.id, "REGISTER", "users", user.id, "Patient self-registration", clientIp(req));
   return ok({ id: user.id }, { status: 201 });
 });

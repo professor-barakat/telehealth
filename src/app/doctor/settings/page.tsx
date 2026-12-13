@@ -1,5 +1,6 @@
 "use client";
 
+import { SecurityCard } from "@/components/shared/SecurityCard";
 import React, { useState } from "react";
 import { User, Clock, Plus, Trash2, CheckCircle2 } from "lucide-react";
 import { doctorAvailability as initialAvailability } from "@/lib/mock-data";
@@ -219,6 +220,7 @@ export default function DoctorSettingsPage() {
           ))}
         </div>
       </div>
+      <SecurityCard />
     </div>
   );
 }

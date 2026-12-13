@@ -5,6 +5,9 @@ import { db } from "@/server/db";
 export const GET = handle(async () => {
   const user = await getCurrentUser();
   if (!user) throw new ApiError(401, "Not signed in");
-  const unread = await db.notification.count({ where: { userId: user.id, read: false } });
-  return ok({ ...user, unreadNotifications: unread });
+  const [unread, extra] = await Promise.all([
+    db.notification.count({ where: { userId: user.id, read: false } }),
+    db.user.findUnique({ where: { id: user.id }, select: { totpEnabled: true } }),
+  ]);
+  return ok({ ...user, totpEnabled: !!extra?.totpEnabled, unreadNotifications: unread });
 });

@@ -30,6 +30,12 @@ model User {
   phone        String?
   status       String          @default("active") // active | inactive
   createdAt    DateTime        @default(now())
+  // T-023 sign-in hardening
+  failedLogins Int             @default(0)
+  lockedUntil  DateTime?
+  totpSecret   String? // base32, set while 2FA is being set up or is on
+  totpEnabled  Boolean         @default(false)
+  sessionVersion Int           @default(0) // bump to sign the user out everywhere
   patient      PatientProfile?
   doctor       DoctorProfile?
   auditLogs    AuditLog[]
@@ -668,4 +674,32 @@ model NotificationPreference {
   updatedAt DateTime @updatedAt
 
   @@unique([userId, channel])
+}
+
+/// T-023: one-time sign-in code sent by SMS to a patient's phone. Only a hash of the code is kept.
+model LoginOtp {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+/// T-079: every consent given or withdrawn, kept forever as the legal record (law 151/2020).
+model ConsentRecord {
+  id            String   @id @default(cuid())
+  patientId     String
+  type          String // telehealth | transcription | ai_processing | lab_address_sharing
+  granted       Boolean
+  policyVersion String
+  source        String // registration | settings | booking | api
+  byUserId      String?
+  ipAddress     String?
+  createdAt     DateTime @default(now())
+
+  @@index([patientId, type, createdAt])
 }

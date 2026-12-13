@@ -1,5 +1,6 @@
 "use client";
 
+import { SecurityCard } from "@/components/shared/SecurityCard";
 import React, { useState } from "react";
 import { Save, Building, Shield, Cpu, CheckCircle2 } from "lucide-react";
 import { hospitals } from "@/lib/mock-data";
@@ -149,6 +150,7 @@ export default function AdminSettingsPage() {
           )}
         </div>
       </form>
+      <SecurityCard />
     </div>
   );
 }

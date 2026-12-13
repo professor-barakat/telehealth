@@ -4,12 +4,17 @@ import React, { useEffect, useState } from "react";
 import { Save, ShieldCheck } from "lucide-react";
 import { api, useApi } from "@/lib/api";
 import { Button, Card, ErrorBox, Field, Loading, PageHeader, inputCls } from "@/components/ui";
+import { SecurityCard } from "@/components/shared/SecurityCard";
+
+interface ConsentHistory { policyVersion: string; history: { id: string; label: string; granted: boolean; source: string; at: string }[] }
+const SOURCE_AR: Record<string, string> = { registration: "عند التسجيل", settings: "من الإعدادات", booking: "عند الحجز", api: "من نظام آخر" };
 
 interface Profile { name: string; email: string; phone: string | null; dateOfBirth: string; gender: string; bloodType: string | null; allergies: string[]; chronicConditions: string[]; currentMedications: string[]; consentTranscription: boolean; consentAiProcessing: boolean }
 const split = (s: string) => s.split(/[,،\n]/).map((x) => x.trim()).filter(Boolean);
 
 export default function PatientSettingsPage() {
   const { data, loading, error } = useApi<Profile>("/api/patient/profile");
+  const consents = useApi<ConsentHistory>("/api/patient/consents");
   const [f, setF] = useState({ phone: "", allergies: "", chronicConditions: "", currentMedications: "", consentTranscription: false, consentAiProcessing: true });
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -24,6 +29,7 @@ export default function PatientSettingsPage() {
     try {
       await api("/api/patient/profile", { method: "PATCH", json: { phone: f.phone, allergies: split(f.allergies), chronicConditions: split(f.chronicConditions), currentMedications: split(f.currentMedications), consentTranscription: f.consentTranscription, consentAiProcessing: f.consentAiProcessing } });
       setSaved(true);
+      consents.reload();
     } catch (e) { setErr((e as Error).message); }
   };
 
@@ -46,6 +52,20 @@ export default function PatientSettingsPage() {
       </Card>
       <ErrorBox error={err} />
       <div className="flex items-center gap-3"><Button onClick={save}><Save className="w-4 h-4" />حفظ</Button>{saved && <span className="text-sm text-emerald-700">اتحفظ ✓</span>}</div>
+      <Card title="سجل موافقاتك">
+        {consents.data?.history.length ? (
+          <ul className="divide-y divide-slate-100 text-sm">
+            {consents.data.history.map((h) => (
+              <li key={h.id} className="py-2 flex items-center justify-between gap-3">
+                <span>{h.label}: <b className={h.granted ? "text-emerald-700" : "text-rose-700"}>{h.granted ? "موافق" : "غير موافق"}</b> <span className="text-slate-500">({SOURCE_AR[h.source] ?? h.source})</span></span>
+                <span className="text-xs text-slate-500" dir="ltr">{new Date(h.at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-slate-500">مفيش سجل لسه.</p>}
+        {consents.data && <p className="text-xs text-slate-400 mt-2">نسخة سياسة الخصوصية: {consents.data.policyVersion}</p>}
+      </Card>
+      <div dir="ltr"><SecurityCard /></div>
     </div>
   );
 }

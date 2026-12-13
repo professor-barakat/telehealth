@@ -7,6 +7,7 @@ export interface SessionPayload {
   uid: string; // User.id
   role: Role;
   name: string;
+  sv?: number; // User.sessionVersion when signed; a bump signs out every device
   exp: number; // unix seconds
 }
 
@@ -75,4 +76,35 @@ export async function verifySession(token: string | undefined): Promise<SessionP
 export function homeForRole(role: Role): string {
   const home: Record<Role, string> = { patient: "/patient/dashboard", doctor: "/doctor/dashboard", admin: "/admin/dashboard", lab: "/lab/dashboard" };
   return home[role] ?? "/login";
+}
+
+/**
+ * T-023: short-lived signed tickets for steps between password and session, such as
+ * "password OK, waiting for the 2FA code". The HMAC input is prefixed, so a ticket can never
+ * pass as a session token and a session token can never pass as a ticket.
+ */
+export interface Ticket { purpose: string; uid: string; exp: number }
+
+export async function signTicket(purpose: string, uid: string, ttlSeconds: number): Promise<string> {
+  const t: Ticket = { purpose, uid, exp: Math.floor(Date.now() / 1000) + ttlSeconds };
+  const body = b64url(enc.encode(JSON.stringify(t)));
+  return `${body}.${b64url(await hmac(`ticket.${body}`))}`;
+}
+
+export async function verifyTicket(purpose: string, token: string | undefined): Promise<Ticket | null> {
+  if (!token) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const expected = b64url(await hmac(`ticket.${body}`));
+  if (expected.length !== sig.length) return null;
+  let diff = 0;
+  for (let i = 0; i < sig.length; i++) diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
+  if (diff !== 0) return null;
+  try {
+    const t = JSON.parse(new TextDecoder().decode(fromB64url(body))) as Ticket;
+    if (t.purpose !== purpose || t.exp < Date.now() / 1000) return null;
+    return t;
+  } catch {
+    return null;
+  }
 }

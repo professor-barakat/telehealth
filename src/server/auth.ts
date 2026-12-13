@@ -23,6 +23,8 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   });
   // Re-check in the DB so deactivated accounts lose access immediately.
   if (!user || user.status !== "active") return null;
+  // T-023: "sign out everywhere", a 2FA change or a password change bumps sessionVersion.
+  if ((session.sv ?? 0) !== user.sessionVersion) return null;
   return {
     id: user.id,
     name: user.name,
