@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/server/db";
 import { notify } from "@/server/audit";
 import { emitEvent, processOutbox, webhookUrlProblem } from "@/server/outbox";
-import { createApiKey, createWebhook, requireApiKey, revokeApiKey } from "@/server/partners";
+import { createApiKey, createWebhook, requireApiKey, revokeApiKey, rotateWebhookSecret } from "@/server/partners";
 import { fakeSent } from "@/server/notify/providers";
 import { verifySignature } from "@/lib/webhook-signature";
 import { POST as hl7Post } from "@/app/api/partner/hl7/route";
@@ -111,6 +111,17 @@ describe("T-106 webhooks and partner keys", () => {
     const unauth = await hl7Post(new Request("http://x/api/partner/hl7", { method: "POST", body }));
     expect(unauth.status).toBe(401);
     expect(await unauth.text()).toMatch(/MSA\|AR\|MSG0001/);
+  });
+});
+
+describe("webhook secret rotation (T-131)", () => {
+  it("issues a new secret, stops using the old one, and keeps other organizations out", async () => {
+    const hook = await createWebhook(adminId, hospitalId, { url: "https://partner.example/rotate", events: ["lab_order.updated"] });
+    const r = await rotateWebhookSecret(adminId, hook.id, hospitalId);
+    expect(r.secret).toMatch(/^whsec_/);
+    expect(r.secret).not.toBe(hook.secret);
+    expect((await db.webhookEndpoint.findUniqueOrThrow({ where: { id: hook.id } })).secret).toBe(r.secret);
+    await expect(rotateWebhookSecret(adminId, hook.id, "another-hospital")).rejects.toMatchObject({ status: 404 });
   });
 });
 

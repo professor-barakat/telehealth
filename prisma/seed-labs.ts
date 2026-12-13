@@ -4,9 +4,10 @@
 import "dotenv/config";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { fieldEncryption } from "../src/lib/field-crypto";
 import { hashPassword } from "../src/server/password";
 
-const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./prisma/dev.db" }) });
+const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./prisma/dev.db" }) }).$extends(fieldEncryption); // T-131
 const PASSWORD = hashPassword("Demo@1234");
 
 // [code, loinc, name, nameAr, sample, fastingHours, price EGP, turnaround h, home?, unit, refLow, refHigh]

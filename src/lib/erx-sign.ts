@@ -1,5 +1,5 @@
 // T-055: pure signing helpers, shared by the server and the seed script.
-import { createHmac, randomBytes } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 function secret(): string {
   const s = process.env.RX_SIGNING_SECRET ?? process.env.SESSION_SECRET;
@@ -26,6 +26,24 @@ export function canonical(c: RxContent): string {
   });
 }
 
-export const signRx = (c: RxContent) => createHmac("sha256", secret()).update(canonical(c)).digest("hex");
+export const signRx = (c: RxContent, key = secret()) => createHmac("sha256", key).update(canonical(c)).digest("hex");
+
+/**
+ * T-131: a prescription stays valid for years, so after the signing secret is rotated the old
+ * secrets go in RX_SIGNING_SECRET_PREVIOUS (comma-separated) and keep verifying older prescriptions.
+ */
+export function rxSigningKeys(): string[] {
+  const prev = (process.env.RX_SIGNING_SECRET_PREVIOUS ?? "").split(",").map((s) => s.trim()).filter((s) => s.length >= 32);
+  return [secret(), ...prev];
+}
+
+/** True when the signature was made over this content by the current or a previous key. */
+export function rxSignatureMatches(c: RxContent, signature: string): boolean {
+  return rxSigningKeys().some((k) => {
+    const expected = Buffer.from(signRx(c, k));
+    const given = Buffer.from(signature);
+    return expected.length === given.length && timingSafeEqual(expected, given);
+  });
+}
 export const verifyCode = (signature: string) => signature.slice(0, 16);
 

@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "rotate-field-key": "tsx scripts/rotate-field-key.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",

@@ -1,6 +1,6 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
-import { newRxNumber, signRx, verifyCode } from "@/lib/erx-sign";
+import { newRxNumber, signRx, rxSignatureMatches, verifyCode } from "@/lib/erx-sign";
 export { newRxNumber, signRx, verifyCode, canonical, type RxContent } from "@/lib/erx-sign";
 import { db } from "./db";
 import { ApiError } from "./http";
@@ -29,8 +29,7 @@ export async function verifyPrescription(number: string, code: string) {
     include: { items: { orderBy: { id: "asc" } }, doctor: { include: { user: { select: { name: true } } } }, patient: { include: { user: { select: { name: true } } } } },
   });
   if (!rx?.signature || code.length !== 16 || !timingSafeEqual(Buffer.from(verifyCode(rx.signature)), Buffer.from(code))) return { valid: false as const };
-  const expected = signRx({ number: rx.number!, patientId: rx.patientId, doctorId: rx.doctorId, issuedAt: rx.createdAt.toISOString(), items: rx.items });
-  const intact = timingSafeEqual(Buffer.from(expected), Buffer.from(rx.signature));
+  const intact = rxSignatureMatches({ number: rx.number!, patientId: rx.patientId, doctorId: rx.doctorId, issuedAt: rx.createdAt.toISOString(), items: rx.items }, rx.signature);
   const initials = rx.patient.user.name.split(/\s+/).map((w) => w[0]).join(".");
   return {
     valid: intact,

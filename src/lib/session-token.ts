@@ -37,10 +37,20 @@ function fromB64url(s: string): Uint8Array {
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
 
-async function hmac(data: string): Promise<Uint8Array> {
+/**
+ * T-131: during a rotation the old secret goes in SESSION_SECRET_PREVIOUS for one shift (8 hours):
+ * new sessions are signed with SESSION_SECRET, and sessions signed with the old one keep working
+ * until they expire. Then remove SESSION_SECRET_PREVIOUS.
+ */
+function previousSecret(): string | null {
+  const s = process.env.SESSION_SECRET_PREVIOUS;
+  return s && s.length >= 32 ? s : null;
+}
+
+async function hmac(data: string, keyText = secret()): Promise<Uint8Array> {
   const key = await crypto.subtle.importKey(
     "raw",
-    enc.encode(secret()),
+    enc.encode(keyText),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"]
@@ -54,16 +64,21 @@ export async function signSession(p: Omit<SessionPayload, "exp">): Promise<strin
   return `${body}.${b64url(await hmac(body))}`;
 }
 
+/** Constant-time compare of two strings. */
+function sameText(expected: string, actual: string): boolean {
+  if (expected.length !== actual.length) return false;
+  let diff = 0;
+  for (let i = 0; i < actual.length; i++) diff |= expected.charCodeAt(i) ^ actual.charCodeAt(i);
+  return diff === 0;
+}
+
 export async function verifySession(token: string | undefined): Promise<SessionPayload | null> {
   if (!token) return null;
   const [body, sig] = token.split(".");
   if (!body || !sig) return null;
-  const expected = b64url(await hmac(body));
-  // constant-time compare
-  if (expected.length !== sig.length) return null;
-  let diff = 0;
-  for (let i = 0; i < sig.length; i++) diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
-  if (diff !== 0) return null;
+  const prev = previousSecret();
+  const ok = sameText(b64url(await hmac(body)), sig) || (prev !== null && sameText(b64url(await hmac(body, prev)), sig));
+  if (!ok) return null;
   try {
     const payload = JSON.parse(new TextDecoder().decode(fromB64url(body))) as SessionPayload;
     if (payload.exp < Date.now() / 1000) return null;

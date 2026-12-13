@@ -64,6 +64,19 @@ export async function listWebhooks(hospitalId?: string) {
   return rows.map(({ secret: _s, ...r }) => r);
 }
 
+/**
+ * T-131: new signing secret for a webhook. The old one stops working at once, so the partner should
+ * update their receiver right after (the response shows the new secret once).
+ */
+export async function rotateWebhookSecret(actorId: string | null, id: string, hospitalId?: string) {
+  const row = await db.webhookEndpoint.findUnique({ where: { id } });
+  if (!row || (hospitalId && row.hospitalId !== hospitalId)) throw new ApiError(404, "webhook not found");
+  const secret = `whsec_${randomBytes(24).toString("hex")}`;
+  await db.webhookEndpoint.update({ where: { id }, data: { secret } });
+  await audit(actorId, "webhook.rotate_secret", "WebhookEndpoint", id, row.url);
+  return { id, secret, note: "Store the new secret now: it is not shown again. The old secret no longer signs deliveries." };
+}
+
 export async function disableWebhook(actorId: string | null, id: string, hospitalId?: string) {
   const row = await db.webhookEndpoint.findUnique({ where: { id } });
   if (!row || (hospitalId && row.hospitalId !== hospitalId)) throw new ApiError(404, "webhook not found");

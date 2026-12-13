@@ -139,18 +139,21 @@ export const ROUTE_ACCESS: Record<string, Access[]> = {
 };
 
 /** Capability view of the same rules, for docs/rbac.md and the admin screen. */
-export const CAPABILITIES: { capability: string; patient: boolean; doctor: boolean; lab: boolean; admin: boolean }[] = [
-  { capability: "Book and manage own appointments", patient: true, doctor: false, lab: false, admin: false },
-  { capability: "Symptom triage, intake and AI chat about own record", patient: true, doctor: false, lab: false, admin: false },
-  { capability: "Read a patient's record (with an appointment)", patient: false, doctor: true, lab: false, admin: false },
-  { capability: "Write SOAP notes, prescriptions and follow-ups", patient: false, doctor: true, lab: false, admin: false },
-  { capability: "Order lab tests", patient: false, doctor: true, lab: false, admin: false },
-  { capability: "Book a lab visit or home visit for own order", patient: true, doctor: false, lab: false, admin: false },
-  { capability: "Assign, collect and enter results for own lab's orders", patient: false, doctor: false, lab: true, admin: false },
-  { capability: "Export own or treated patient's record as FHIR", patient: true, doctor: true, lab: false, admin: false },
-  { capability: "Manage users, API keys and webhooks", patient: false, doctor: false, lab: false, admin: true },
-  { capability: "Import data from other hospitals", patient: false, doctor: false, lab: false, admin: true },
-  { capability: "Read the audit log and AI monitoring", patient: false, doctor: false, lab: false, admin: true },
-  { capability: "Read any clinical content", patient: false, doctor: false, lab: false, admin: false },
+export const CAPABILITIES: { capability: string; patient: boolean; doctor: boolean; nurse: boolean; receptionist: boolean; lab: boolean; admin: boolean }[] = [
+  { capability: "Book and manage own appointments", patient: true, doctor: false, nurse: false, receptionist: false, lab: false, admin: false },
+  { capability: "Symptom triage, intake and AI chat about own record", patient: true, doctor: false, nurse: false, receptionist: false, lab: false, admin: false },
+  { capability: "Read a patient's record (with an appointment)", patient: false, doctor: true, nurse: false, receptionist: false, lab: false, admin: false },
+  { capability: "Write SOAP notes, prescriptions and follow-ups", patient: false, doctor: true, nurse: false, receptionist: false, lab: false, admin: false },
+  { capability: "Order lab tests", patient: false, doctor: true, nurse: false, receptionist: false, lab: false, admin: false },
+  { capability: "Book a lab visit or home visit for own order", patient: true, doctor: false, nurse: false, receptionist: false, lab: false, admin: false },
+  { capability: "Assign, collect and enter results for own lab's orders", patient: false, doctor: false, nurse: false, receptionist: false, lab: true, admin: false },
+  { capability: "Export own or treated patient's record as FHIR", patient: true, doctor: true, nurse: false, receptionist: false, lab: false, admin: false },
+  { capability: "Manage users, API keys and webhooks", patient: false, doctor: false, nurse: false, receptionist: false, lab: false, admin: true },
+  { capability: "Import data from other hospitals", patient: false, doctor: false, nurse: false, receptionist: false, lab: false, admin: true },
+  { capability: "Read the audit log and AI monitoring", patient: false, doctor: false, nurse: false, receptionist: false, lab: false, admin: true },
+  { capability: "See their doctors' day and check patients in", patient: false, doctor: false, nurse: true, receptionist: true, lab: false, admin: false },
+  { capability: "Record vital signs (abnormal ones notify the doctor)", patient: false, doctor: false, nurse: true, receptionist: false, lab: false, admin: false },
+  { capability: "Book, move and cancel for their doctors' patients", patient: false, doctor: false, nurse: false, receptionist: true, lab: false, admin: false },
+  { capability: "Read any clinical content", patient: false, doctor: false, nurse: false, receptionist: false, lab: false, admin: false },
 ];
 

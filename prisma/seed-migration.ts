@@ -6,8 +6,9 @@ import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { fieldEncryption } from "../src/lib/field-crypto";
 
-const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./prisma/dev.db" }) });
+const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./prisma/dev.db" }) }).$extends(fieldEncryption); // T-131
 
 interface P { name: string; dob: string; male: boolean; nid: string; phone: string; mrn: string }
 const scenario = JSON.parse(readFileSync(path.join(__dirname, "..", "sample-data", "migration", "seed-scenario.json"), "utf8")) as {
