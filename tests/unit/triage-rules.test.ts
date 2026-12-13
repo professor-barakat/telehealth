@@ -44,3 +44,17 @@ describe("triage rules v2 (T-019)", () => {
     expect(maxUrgency("urgent", "emergency")).toBe("emergency");
   });
 });
+
+describe("triage rules found by the eval harness (T-002)", () => {
+  it("catches breathing trouble told about someone else, and Franco-Arabic emergencies", () => {
+    expect(applyTriageRules("ابني نفسه مقطوع والبخاخة مش جايبة نتيجة").urgency).toBe("emergency");
+    expect(applyTriageRules("3andy wag3 gamed fe sedry w mesh 3aref atnafes").ruleIds).toEqual(["chest_pain", "breathing"]);
+  });
+  it("does not read a stiff neck as a seizure", () => {
+    expect(applyTriageRules("رقبتي متشنجة من الشغل على الكمبيوتر").urgency).toBe("routine");
+    expect(applyTriageRules("بنتي جاتلها تشنجات").urgency).toBe("emergency");
+  });
+  it("honours a Franco-Arabic negation", () => {
+    expect(applyTriageRules("mafish wag3 fe sedry bas ka7a").urgency).toBe("routine");
+  });
+});

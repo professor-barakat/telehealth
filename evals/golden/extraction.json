@@ -1,0 +1,11 @@
+{
+  "about": "Golden set for lab-result extraction (T-002). Each document is text as a lab would print it; the expected values are what must be extracted. Unit conversion is checked separately in the labs tests.",
+  "cases": [
+    { "id": "lab-diabetes", "name": "lab-2026-11.txt", "text": "Al Mokhtabar Lab\nDate: 2026-11-02\nHbA1c: 8.1 %\nFasting glucose: 162 mg/dL\nCreatinine: 1.0 mg/dL", "expect": [{ "code": "hba1c", "value": 8.1 }, { "code": "glucose", "value": 162 }, { "code": "creatinine", "value": 1.0 }] },
+    { "id": "lab-lipids", "name": "lipids.txt", "text": "Lipid profile\nTotal cholesterol 236 mg/dL\nLDL 158 mg/dL\nHDL 41 mg/dL", "expect": [{ "code": "total_cholesterol", "value": 236 }, { "code": "ldl", "value": 158 }] },
+    { "id": "lab-cbc", "name": "cbc.txt", "text": "CBC\nHemoglobin 10.9 g/dL\nWBC 7.2 x10^3/uL\nPlatelets 250 x10^3/uL", "expect": [{ "code": "hemoglobin", "value": 10.9 }] },
+    { "id": "clinic-bp", "name": "visit-note.txt", "text": "Seen in clinic. Blood pressure 150/95. Advised follow up.", "expect": [{ "code": "bp_systolic", "value": 150 }, { "code": "bp_diastolic", "value": 95 }] },
+    { "id": "kidney", "name": "kidney.txt", "text": "Kidney function\nCreatinine 1.8 mg/dL\nUrea 60 mg/dL", "expect": [{ "code": "creatinine", "value": 1.8 }] },
+    { "id": "no-values", "name": "referral.txt", "text": "Referral letter: please see this patient for follow-up of knee pain.", "expect": [] }
+  ]
+}

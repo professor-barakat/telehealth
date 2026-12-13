@@ -5,7 +5,7 @@ import { requirePatient } from "@/server/auth";
 import { triageSymptoms } from "@/server/ai/services";
 import { ageFrom } from "@/server/clinical/risk";
 import { audit } from "@/server/audit";
-import { applyTriageRules, maxUrgency, EMERGENCY_ADVICE_AR, type Urgency } from "@/lib/triage-rules";
+import { applyTriageRules, finalTriage, EMERGENCY_ADVICE_AR } from "@/lib/triage-rules";
 
 const Body = z.object({ text: z.string().min(5).max(2000) });
 
@@ -33,14 +33,11 @@ export const POST = handle(async (req: Request) => {
 
   if (!p.consentAiProcessing) throw new ApiError(403, "AI processing consent is off in your settings");
   const { data, output } = await triageSymptoms(p.id, text, { age, gender: p.gender });
-  const urgency = maxUrgency(data.urgency as Urgency, rules.urgency);
-  const redFlags = [...new Set([...rules.redFlags, ...data.redFlags])];
-  const specialty = urgency === rules.urgency && rules.specialty && rules.urgency !== "routine" ? rules.specialty : data.specialty;
-  const adviceAr = urgency === "emergency" ? EMERGENCY_ADVICE_AR : data.adviceAr;
+  const { urgency, redFlags, specialty, adviceAr, raisedFrom } = finalTriage(rules, data);
   const triage = await db.triage.create({
     data: { patientId: p.id, inputText: text, suggestedSpecialty: specialty, urgency, redFlags, advice: adviceAr, aiOutputId: output.id },
   });
-  const raised = urgency !== data.urgency ? ` (raised by rules from ${data.urgency})` : "";
+  const raised = raisedFrom ? ` (raised by rules from ${raisedFrom})` : "";
   await audit(user.id, "AI_TRIAGE", "triage", triage.id, `${urgency} → ${specialty}${raised}`, clientIp(req));
   return ok({ id: triage.id, ...data, specialty, urgency, redFlags, adviceAr, provider: output.provider, model: output.model, bookingBlocked: urgency === "emergency" });
 });

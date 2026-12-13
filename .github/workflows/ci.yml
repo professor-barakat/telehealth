@@ -23,6 +23,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - name: AI eval (golden sets, offline rule-based model)
+        run: npm run eval
       - run: npm run build
 
   # T-074: static checks, dependency audit and a dynamic scan of the running build

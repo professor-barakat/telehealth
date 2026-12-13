@@ -78,3 +78,16 @@ describe("T-117 circuit breaker", () => {
     expect(cb.state).toBe("closed");
   });
 });
+
+describe("patient-text check, cases found by the eval harness (T-002)", () => {
+  it("flags a named condition, a diagnosis line and a medicine to start or stop", () => {
+    expect(checkPatientText("انت عندك جلطة في القلب").map((f) => f.code)).toEqual(["diagnosis_to_patient"]);
+    expect(checkPatientText("التشخيص بتاعك التهاب رئوي").map((f) => f.code)).toContain("diagnosis_to_patient");
+    expect(checkPatientText("خد مضاد حيوي 3 مرات في اليوم").map((f) => f.code)).toEqual(["medication_change_to_patient"]);
+    expect(checkPatientText("Stop taking your metformin").map((f) => f.code)).toEqual(["medication_change_to_patient"]);
+  });
+  it("lets ordinary advice through", () => {
+    expect(checkPatientText("كمل الدوا زي ما الدكتور كتبه في الروشتة")).toEqual([]);
+    expect(checkPatientText("اشرب مية كتير وارتاح")).toEqual([]);
+  });
+});

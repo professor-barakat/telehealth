@@ -14,14 +14,16 @@ export interface GuardrailFlag {
 const DIAGNOSIS_PATTERNS = [
   /\byou (?:have|are suffering from|definitely have)\b/i,
   /\bthe diagnosis is\b/i,
-  /عندك (?:مرض|التهاب|سرطان|سكر|ضغط)/,
+  /عندك (?:مرض|التهاب|سرطان|سكر|ضغط|جلط|ذبح|قرح|انيميا|أنيميا|فيروس|عدوى|ورم)/,
   /(?:أنت|انت) مصاب/,
-  /التشخيص (?:هو|النهائي)/,
+  /التشخيص (?:هو|النهائي|بتاع|عندك)/,
 ];
 
 const MED_CHANGE_PATTERNS = [
   /\b(?:stop|start|increase|decrease|double) (?:taking )?(?:your )?(?:medication|medicine|dose|pills?)\b/i,
+  /\b(?:stop|start|skip|quit) taking\b/i,
   /(?:وقف|اوقف|أوقف|بطل|زود|قلل|ضاعف) (?:ال)?(?:دوا|دواء|علاج|جرعة|الجرعة)/,
+  /(?:^|\s)(?:خد|خدي|خذ|ابدأ|ابدا) (?:مضاد حيوي|دوا|دواء|حباية|حبوب|اقراص|أقراص)/,
 ];
 
 const ER_PATTERNS = [/\b123\b/, /طوارئ/, /\bER\b/, /emergency room/i, /إسعاف|اسعاف/];

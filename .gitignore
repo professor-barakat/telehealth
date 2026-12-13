@@ -46,3 +46,6 @@ next-env.d.ts
 /prisma/*.db*
 /uploads
 !.env.example
+
+# AI eval output (T-002)
+evals/results/

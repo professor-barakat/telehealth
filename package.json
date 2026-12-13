@@ -18,7 +18,8 @@
     "rotate-field-key": "tsx scripts/rotate-field-key.ts",
     "security:scan": "tsx scripts/security-scan.ts",
     "security:audit": "tsx scripts/audit-check.ts",
-    "security:dast": "tsx scripts/dast-smoke.ts"
+    "security:dast": "tsx scripts/dast-smoke.ts",
+    "eval": "vitest run -c vitest.eval.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
