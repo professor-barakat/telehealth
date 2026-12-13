@@ -52,4 +52,11 @@ export async function verifyAuditChain(): Promise<ChainReport> {
 
 export async function notify(userId: string, title: string, message: string, type = "system") {
   await db.notification.create({ data: { userId, title, message, type } });
+  try {
+    // T-069: a copy goes to SMS / e-mail through the outbox (title only, never clinical details).
+    const { enqueueUserNotification } = await import("./outbox");
+    await enqueueUserNotification(userId, type, title);
+  } catch (e) {
+    console.error("notification copy failed", e); // in-app notification is already saved
+  }
 }

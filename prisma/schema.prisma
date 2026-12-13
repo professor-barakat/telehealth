@@ -608,3 +608,64 @@ model LabOrderEvent {
   byUserId  String?
   createdAt DateTime @default(now())
 }
+
+// ── messaging: outbox, partner API keys, webhooks, notification preferences ──
+
+/// T-008: every message that leaves the platform (webhook, SMS, WhatsApp, e-mail) is written here
+/// in the same request that caused it, then delivered by the outbox worker with retries.
+model OutboxMessage {
+  id            String    @id @default(cuid())
+  channel       String // webhook | sms | whatsapp | email
+  topic         String // event or template key, e.g. lab_order.updated
+  target        String // webhook endpoint id, phone number or e-mail address
+  payload       Json
+  status        String    @default("pending") // pending | sent | dead
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+  lastError     String?
+  providerRef   String?
+  sentAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([status, nextAttemptAt])
+}
+
+/// T-106: API key for a partner system (HIS, lab system). Only a hash of the key is stored.
+model ApiKey {
+  id          String    @id @default(cuid())
+  name        String
+  hospitalId  String
+  prefix      String    @unique // shown in lists, e.g. thk_ab12cd34
+  keyHash     String // sha256 of the full key
+  scopes      Json // ["hl7:write", "webhooks:manage"]
+  createdById String?
+  lastUsedAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([hospitalId])
+}
+
+/// T-106: where a partner wants to be told about events. Payloads carry ids and statuses, never clinical data.
+model WebhookEndpoint {
+  id         String   @id @default(cuid())
+  hospitalId String
+  url        String
+  secret     String // HMAC signing secret shown once to the partner
+  events     Json // ["lab_order.updated", "import.committed"]
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@index([hospitalId])
+}
+
+/// T-069: a user's opt-out per outside channel (in-app notifications are always on).
+model NotificationPreference {
+  id        String   @id @default(cuid())
+  userId    String
+  channel   String // sms | whatsapp | email
+  optedOut  Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, channel])
+}

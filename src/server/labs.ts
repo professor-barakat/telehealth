@@ -1,4 +1,5 @@
 import "server-only";
+import { emitEvent } from "./outbox";
 import { db } from "./db";
 import { ApiError, strArray } from "./http";
 import { audit, notify } from "./audit";
@@ -156,6 +157,13 @@ async function nextNumber(): Promise<string> {
 
 async function logEvent(orderId: string, status: string, byUserId: string | null, note?: string) {
   await db.labOrderEvent.create({ data: { orderId, status, byUserId, note } });
+  await announce(orderId, status);
+}
+
+/** T-106: tells the lab's systems that an order moved (order number and status only). */
+async function announce(orderId: string, status: string) {
+  const o = await db.labOrder.findUnique({ where: { id: orderId }, select: { labId: true, number: true, mode: true } });
+  if (o?.labId) await emitEvent(o.labId, "lab_order.updated", { number: o.number, status, mode: o.mode });
 }
 
 export interface RequestedTest { code: string; name?: string }
@@ -274,6 +282,7 @@ export async function bookLabOrder(user: CurrentUser, orderId: string, b: BookIn
         await tx.labOrderEvent.create({ data: { orderId: order.id, status: "booked", byUserId: user.id, note: b.mode === "home" ? "home visit" : "at the lab" } });
       });
       await audit(user.id, "BOOK", "lab_orders", order.id, `${lab.name} · ${b.mode}`);
+      await announce(order.id, "booked");
       const staff = await db.labStaff.findMany({ where: { labId: lab.id, active: true, kind: { in: ["manager", "technician"] } }, select: { userId: true } });
       for (const st of staff) await notify(st.userId, b.mode === "home" ? "زيارة منزلية جديدة" : "حجز تحاليل جديد", `${order.number}`, "appointment");
       return (await loadOrder(order.id))!;
@@ -379,6 +388,7 @@ export async function enterResults(user: CurrentUser, orderId: string, results: 
     await tx.labOrderEvent.create({ data: { orderId: order.id, status: "resulted", byUserId: user.id } });
   });
   await audit(user.id, "RESULT", "lab_orders", order.id, `${results.length} result(s), ${flags.length} flagged`);
+  await announce(order.id, "resulted");
   await notify(order.patient.user.id, "نتيجة التحاليل جاهزة", `${order.number}: النتيجة موجودة في السجل الطبي.`, "result");
   if (order.doctor) {
     const critical = flags.filter((f) => f.flag === "critical");

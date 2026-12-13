@@ -1,4 +1,5 @@
 import "server-only";
+import { emitEvent } from "@/server/outbox";
 // The migration pipeline: parsed rows -> validated + matched preview -> commit (one transaction) -> rollback.
 import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -501,6 +502,7 @@ export async function commitBatch(batchId: string, decisions: Record<number, Row
   }
   await audit(userId, "import.commit", "ImportBatch", batchId,
     `${batch.hospital.name}: +${counts.createdPatients} patients, ${counts.linkedPatients} linked, ${counts.observations} obs, ${counts.imagingStudies} studies (${stowed} sent to PACS), ${counts.quarantined} quarantined`);
+  await emitEvent(batch.hospitalId, "import.committed", { batchId, counts });
   return { counts, stowed };
 }
 
