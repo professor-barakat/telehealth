@@ -26,3 +26,9 @@ describe("static security scan (T-074)", () => {
     expect(rules("tests/unit/x.test.ts", "Math.random()")).toEqual([]);
   });
 });
+
+describe("AWS example key", () => {
+  it("does not flag the example key from the AWS documentation", () => {
+    expect(rules("tests/unit/x.test.ts", 'accessKeyId: "AKIAIOSFODNN7EXAMPLE"')).toEqual([]);
+  });
+});

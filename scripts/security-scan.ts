@@ -16,7 +16,7 @@ export const RULES: Rule[] = [
   { id: "no-tls-off", why: "turns off certificate checks", files: /\.(ts|tsx|js|mjs|ya?ml)$/, pattern: /NODE_TLS_REJECT_UNAUTHORIZED|rejectUnauthorized:\s*false/ },
   // secrets that must never be committed
   { id: "secret-anthropic", why: "API key", files: /./, pattern: /sk-ant-[A-Za-z0-9_-]{20,}/ },
-  { id: "secret-aws", why: "AWS access key", files: /./, pattern: /AKIA[0-9A-Z]{16}/ },
+  { id: "secret-aws", why: "AWS access key", files: /./, pattern: /AKIA(?![0-9A-Z]{9}EXAMPLE)[0-9A-Z]{16}/ }, // AWS's published example key (…EXAMPLE) is not a secret
   { id: "secret-github", why: "GitHub token", files: /./, pattern: /gh[pousr]_[A-Za-z0-9]{36}/ },
   { id: "secret-slack", why: "Slack token", files: /./, pattern: /xox[abpr]-[A-Za-z0-9-]{10,}/ },
   { id: "secret-private-key", why: "private key", files: /./, pattern: /-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/ },
