@@ -1,7 +1,7 @@
 // T-074: a small dynamic scan against a running build (CI starts `next start` first).
 // 1. Every route that needs a sign-in answers 401/403 (never 200, never 500) to an anonymous call
 //    and to a forged Bearer token.  2. Security headers are present.  3. Partner and cron routes
-//    refuse calls without their key.
+//    refuse calls without their key.  4. Repeated sign-in attempts get 429 (T-076).
 import { ROUTE_ACCESS } from "../src/lib/rbac";
 
 const base = process.argv[2] ?? "http://localhost:3000";
@@ -25,6 +25,11 @@ async function main() {
       }
     }
   }
+
+  // T-076: repeated sign-in attempts from one address are slowed down.
+  const statuses: number[] = [];
+  for (let i = 0; i < 12; i++) statuses.push(await call("/api/auth/login", "POST"));
+  if (!statuses.includes(429)) fail.push(`12 sign-in attempts in a row were never limited (${[...new Set(statuses)].join(", ")})`);
 
   const page = await fetch(base + "/login");
   for (const h of ["x-frame-options", "x-content-type-options", "referrer-policy", "permissions-policy"]) {
