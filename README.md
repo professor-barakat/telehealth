@@ -32,8 +32,35 @@ Mobile app developers: see `docs/mobile-api.md`.
 | Admin | admin@hospital.com |
 | Nurse | nurse.nadia@hospital.com (works for Dr. Sarah and Dr. Karim) |
 | Reception | reception@hospital.com (same doctors) |
+| Lab desk | lab.desk@nilelab.demo |
+| Lab collector | collector@nilelab.demo (home visits) |
 
 The login page also has one-click demo buttons.
+
+## Tests and checks
+
+```bash
+npm test              # unit and integration tests
+npm run eval          # AI golden sets
+npm run typecheck && npm run lint
+```
+
+CI runs these plus security scans on every push. Details in `docs/testing.md`.
+
+## Where things are
+
+| Doc | About |
+|---|---|
+| `docs/plan-status.md` | Every plan task: Done, Partly, Not done, Team or Dropped |
+| `docs/architecture.md`, `docs/adr/` | How the app is built and why |
+| `docs/labs.md` | Lab orders and home sample visits (pharmacy work was dropped) |
+| `docs/api.md`, `docs/openapi.json` | Every API route |
+| `docs/rbac.md` | Who may call each route |
+| `docs/ai-services.md`, `docs/ai-evals.md`, `docs/triage-rules.md` | AI features, their tests and the emergency rules |
+| `docs/i18n.md` | Arabic and English |
+| `docs/mobile-api.md` | For mobile app developers |
+| `docs/payments.md`, `docs/storage.md`, `docs/onboarding.md`, `docs/migration.md`, `docs/mpi.md` | Modules |
+| `docs/security-testing.md`, `docs/security-keys.md`, `docs/rate-limits.md`, `docs/observability.md` | Security and running the app |
 
 ## AI
 
