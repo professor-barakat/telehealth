@@ -104,7 +104,7 @@ export function presentOrder(order: OrderRow, viewer: "patient" | "doctor" | "la
 
 export async function listLabs(opts: { area?: string; home?: boolean } = {}) {
   const labs = await db.hospital.findMany({
-    where: { type: "lab", status: { not: "inactive" } },
+    where: { type: "lab", status: "active" }, // T-041: only labs that finished onboarding take bookings
     include: { labSettings: true, labTests: { where: { active: true }, orderBy: { name: "asc" } } },
     orderBy: { name: "asc" },
   });
@@ -230,7 +230,7 @@ export async function bookLabOrder(user: CurrentUser, orderId: string, b: BookIn
   if (user.role !== "patient" || order.patientId !== user.patientId) throw new ApiError(403, "Only the patient can book their tests");
   if (order.status !== "requested") throw new ApiError(409, "This order is already booked");
 
-  const lab = await db.hospital.findFirst({ where: { id: b.labId, type: "lab" }, include: { labSettings: true, labTests: true } });
+  const lab = await db.hospital.findFirst({ where: { id: b.labId, type: "lab", status: "active" }, include: { labSettings: true, labTests: true } });
   if (!lab) throw new ApiError(404, "Lab not found");
   const { matched, missing } = matchToCatalog(order.items.map((i) => ({ code: i.requestedCode })), lab.labTests);
   if (missing.length) throw new ApiError(422, "This lab does not do every test in the order", { missing });

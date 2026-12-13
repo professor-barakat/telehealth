@@ -41,6 +41,12 @@ const navItems: NavItem[] = [
     icon: <Building2 className="w-4 h-4" />,
   },
   {
+    label: "Organizations",
+    labelAr: "الجهات",
+    href: "/admin/organizations",
+    icon: <Building2 className="w-4 h-4" />,
+  },
+  {
     label: "Duplicate Patients",
     labelAr: "المرضى المكررين",
     href: "/admin/patients",

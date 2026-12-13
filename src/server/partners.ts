@@ -17,6 +17,9 @@ export async function requireApiKey(req: Request, scope: ApiScope): Promise<Part
   if (!row || row.revokedAt || !keyMatches(key, row.keyHash)) throw new ApiError(401, "Invalid API key");
   const scopes = Array.isArray(row.scopes) ? (row.scopes as string[]) : [];
   if (!scopes.includes(scope)) throw new ApiError(403, `API key lacks scope ${scope}`);
+  // T-115: a switched-off organization's keys stop working at once
+  const tenant = await db.hospital.findUnique({ where: { id: row.hospitalId }, select: { status: true } });
+  if (tenant?.status === "inactive") throw new ApiError(403, "This organization is switched off");
   await db.apiKey.update({ where: { id: row.id }, data: { lastUsedAt: new Date() } });
   return { keyId: row.id, hospitalId: row.hospitalId, createdById: row.createdById, scopes };
 }

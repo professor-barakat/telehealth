@@ -52,6 +52,9 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/admin/mpi/not-duplicate` | admin |
 | `/admin/payments/[id]/refund` | admin |
 | `/admin/stats` | admin |
+| `/admin/tenants/[id]` | admin |
+| `/admin/tenants/[id]/staff` | admin |
+| `/admin/tenants` | admin |
 | `/admin/users/[id]` | admin |
 | `/admin/users` | admin |
 | `/admin/webhooks/[id]` | admin |
@@ -117,7 +120,9 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/lab-orders/[id]` | doctor, lab, patient |
 | `/lab-orders/[id]/status` | lab |
 | `/lab-orders` | doctor, lab, patient |
+| `/lab/settings` | lab |
 | `/lab/staff` | lab |
+| `/lab/tests` | lab |
 | `/labs/[id]/home-slots` | lab, patient |
 | `/labs` | doctor, patient |
 | `/labs/test-codes` | doctor, patient |
