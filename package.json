@@ -19,7 +19,8 @@
     "security:scan": "tsx scripts/security-scan.ts",
     "security:audit": "tsx scripts/audit-check.ts",
     "security:dast": "tsx scripts/dast-smoke.ts",
-    "eval": "vitest run -c vitest.eval.config.ts"
+    "eval": "vitest run -c vitest.eval.config.ts",
+    "openapi": "tsx scripts/openapi.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",

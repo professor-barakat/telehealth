@@ -1,0 +1,7102 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Telehealth platform API",
+    "version": "1",
+    "description": "Generated from the route files by scripts/openapi.ts. Every answer is JSON; errors are {\"error\": string, \"details\"?: unknown}. Mobile apps call the same routes under /api/v1 with a Bearer token (docs/mobile-api.md). Partners use an API key (docs/messaging.md). x-access lists the roles a route allows (docs/rbac.md)."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "th_session",
+        "description": "Web sign-in"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Mobile token from POST /api/v1/auth/token"
+      },
+      "partnerKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Partner API key with the scope in x-access"
+      },
+      "cronSecret": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "CRON_SECRET, for the scheduler only"
+      },
+      "metricsToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "METRICS_TOKEN, for Prometheus only"
+      }
+    }
+  },
+  "paths": {
+    "/api/admin/ai": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "getAdminAi",
+        "description": "AI oversight: every AI output with provider/model/confidence/review status. Content is NOT returned to admins (clinical data); they see metadata only.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/analytics": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "getAdminAnalytics",
+        "description": "T-103: platform KPIs for a date range. Add format=csv for the time series as a spreadsheet.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/api-keys/{id}": {
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "deleteAdminApiKeysById",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/api-keys": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "getAdminApiKeys",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "postAdminApiKeys",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/audit": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "getAdminAudit",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/audit/verify": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "getAdminAuditVerify",
+        "description": "T-047: re-computes the audit hash chain and reports the first broken entry, if any.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/mpi/duplicates": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "getAdminMpiDuplicates",
+        "description": "T-090: likely duplicate patient records, identity facts only.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/mpi/merge": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "postAdminMpiMerge",
+        "description": "T-090: merge one patient record into another.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/mpi/not-duplicate": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "postAdminMpiNotDuplicate",
+        "description": "T-090: someone checked a pair and they are two different people.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/payments/{id}/refund": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "postAdminPaymentsByIdRefund",
+        "description": "T-070: admin sends money back, all or part.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/stats": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "getAdminStats",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/tenants/{id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "getAdminTenantsById",
+        "description": "T-115: rename, set the city, or move an organization between onboarding, active and inactive.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "patchAdminTenantsById",
+        "description": "T-115: rename, set the city, or move an organization between onboarding, active and inactive.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/tenants/{id}/staff": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "postAdminTenantsByIdStaff",
+        "description": "T-041: admin creates a lab's first manager account.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/tenants": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "getAdminTenants",
+        "description": "T-115: organizations on the platform (hospitals, imaging centers, labs) with their onboarding checklist.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "postAdminTenants",
+        "description": "T-115: organizations on the platform (hospitals, imaging centers, labs) with their onboarding checklist.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}": {
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "patchAdminUsersById",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "getAdminUsers",
+        "description": "Admin creates staff accounts (patients self-register).",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "postAdminUsers",
+        "description": "Admin creates staff accounts (patients self-register).",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/webhooks/{id}": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "postAdminWebhooksById",
+        "description": "T-131: issue a new signing secret",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "deleteAdminWebhooksById",
+        "description": "T-131: issue a new signing secret",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/admin/webhooks": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "getAdminWebhooks",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "postAdminWebhooks",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/appointments/{id}/reschedule": {
+      "post": {
+        "tags": [
+          "appointments"
+        ],
+        "operationId": "postAppointmentsByIdReschedule",
+        "description": "T-039: the patient or the doctor moves an appointment to another free slot with the same doctor.",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/appointments/{id}": {
+      "patch": {
+        "tags": [
+          "appointments"
+        ],
+        "operationId": "patchAppointmentsById",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/appointments": {
+      "get": {
+        "tags": [
+          "appointments"
+        ],
+        "operationId": "getAppointments",
+        "description": "T-070: latest payment state per appointment",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "appointments"
+        ],
+        "operationId": "postAppointments",
+        "description": "T-070: latest payment state per appointment",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "postAuthLogin",
+        "description": "T-023: password sign-in with lockout (5 wrong tries lock the account for 15 minutes). Accounts with 2FA get { mfaRequired: true } and finish at /api/auth/mfa.",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "postAuthLogout",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "getAuthMe",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/auth/mfa": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "postAuthMfa",
+        "description": "T-023: second step for accounts with 2FA: the 6-digit code from the authenticator app.",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/auth/otp/request": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "postAuthOtpRequest",
+        "description": "T-023: patient sign-in by a code sent in an SMS. Answers the same way whether or not the e-mail is registered. At most 3 codes per account per 15 minutes.",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/auth/otp/verify": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "postAuthOtpVerify",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "postAuthRegister",
+        "description": "Patient self-registration. Doctors and admins are created by an admin.",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/auth/sessions": {
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "deleteAuthSessions",
+        "description": "T-023: \"sign out on every device\". Server-side revocation: every session token signed before this call stops working at once, which is what refresh tokens are usually for.",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/auth/totp/disable": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "postAuthTotpDisable",
+        "description": "T-023: turning 2FA off needs both the password and a current code.",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/auth/totp/enable": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "postAuthTotpEnable",
+        "description": "T-023: step 2 of turning on 2FA. Other devices are signed out; this one gets a new session.",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/auth/totp/setup": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "postAuthTotpSetup",
+        "description": "T-023: step 1 of turning on 2FA. Gives a new secret for the authenticator app. It only takes effect once /api/auth/totp/enable gets a correct code from the app.",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/chat": {
+      "get": {
+        "tags": [
+          "chat"
+        ],
+        "operationId": "getChat",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "operationId": "postChat",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/clinic/appointments/{id}/check-in": {
+      "post": {
+        "tags": [
+          "clinic"
+        ],
+        "operationId": "postClinicAppointmentsByIdCheckIn",
+        "description": "T-104: mark the patient as arrived; the doctor gets a notification.",
+        "x-access": [
+          "nurse",
+          "receptionist"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/clinic/appointments/{id}": {
+      "patch": {
+        "tags": [
+          "clinic"
+        ],
+        "operationId": "patchClinicAppointmentsById",
+        "description": "T-104: reception moves or cancels an appointment of one of its doctors.",
+        "x-access": [
+          "receptionist"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/clinic/appointments/{id}/vitals": {
+      "post": {
+        "tags": [
+          "clinic"
+        ],
+        "operationId": "postClinicAppointmentsByIdVitals",
+        "description": "T-104: the nurse records vital signs; readings outside safe limits notify the doctor at once.",
+        "x-access": [
+          "nurse"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/clinic/appointments": {
+      "post": {
+        "tags": [
+          "clinic"
+        ],
+        "operationId": "postClinicAppointments",
+        "description": "T-104: reception books for a patient found with the identifier lookup.",
+        "x-access": [
+          "receptionist"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/clinic/day": {
+      "get": {
+        "tags": [
+          "clinic"
+        ],
+        "operationId": "getClinicDay",
+        "description": "T-104: one clinic day for the nurse's or receptionist's assigned doctors.",
+        "x-access": [
+          "nurse",
+          "receptionist"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/consultations/{appointmentId}/consent": {
+      "post": {
+        "tags": [
+          "consultations"
+        ],
+        "operationId": "postConsultationsByAppointmentIdConsent",
+        "description": "Only the patient can grant or revoke transcription consent. Revoking deletes what was recorded.",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/consultations/{appointmentId}/end": {
+      "post": {
+        "tags": [
+          "consultations"
+        ],
+        "operationId": "postConsultationsByAppointmentIdEnd",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/consultations/{appointmentId}/live-summary": {
+      "post": {
+        "tags": [
+          "consultations"
+        ],
+        "operationId": "postConsultationsByAppointmentIdLiveSummary",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/consultations/{appointmentId}": {
+      "get": {
+        "tags": [
+          "consultations"
+        ],
+        "operationId": "getConsultationsByAppointmentId",
+        "description": "Transcript is only ever returned when the patient consented.",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/consultations/{appointmentId}/segments": {
+      "post": {
+        "tags": [
+          "consultations"
+        ],
+        "operationId": "postConsultationsByAppointmentIdSegments",
+        "description": "Each participant's browser transcribes its own microphone (Web Speech API) and posts the text. The server refuses to store anything without the patient's consent.",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/consultations/{appointmentId}/start": {
+      "post": {
+        "tags": [
+          "consultations"
+        ],
+        "operationId": "postConsultationsByAppointmentIdStart",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/cron/outbox": {
+      "post": {
+        "tags": [
+          "cron"
+        ],
+        "operationId": "postCronOutbox",
+        "description": "T-008: the scheduler (cron, Kubernetes CronJob or Vercel Cron) calls this every minute with \"Authorization: Bearer $CRON_SECRET\". Without CRON_SECRET set, the route stays closed.",
+        "x-access": [
+          "cron"
+        ],
+        "security": [
+          {
+            "cronSecret": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/doctor/brief/{appointmentId}": {
+      "get": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "getDoctorBriefByAppointmentId",
+        "description": "GET returns the latest stored brief; POST regenerates it.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "postDoctorBriefByAppointmentId",
+        "description": "GET returns the latest stored brief; POST regenerates it.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/doctor/patients/{id}/qa": {
+      "post": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "postDoctorPatientsByIdQa",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/doctor/patients/{id}": {
+      "get": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "getDoctorPatientsById",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/doctor/patients": {
+      "get": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "getDoctorPatients",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/doctor/queue": {
+      "get": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "getDoctorQueue",
+        "description": "Upcoming appointments (today + next 7 days) with a risk score (sort order) and no-show prediction.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/doctor/schedule": {
+      "get": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "getDoctorSchedule",
+        "description": "T-039: the doctor's own profile, weekly hours and time off.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "putDoctorSchedule",
+        "description": "T-039: the doctor's own profile, weekly hours and time off.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "patchDoctorSchedule",
+        "description": "T-039: the doctor's own profile, weekly hours and time off.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/doctor/time-off/{id}": {
+      "delete": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "deleteDoctorTimeOffById",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/doctor/time-off": {
+      "post": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "postDoctorTimeOff",
+        "description": "T-039: block a period. Booked appointments inside it are not cancelled automatically: they are listed back so the doctor can move or cancel each one and the patient is told.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/doctors/{id}/slots": {
+      "get": {
+        "tags": [
+          "doctors"
+        ],
+        "operationId": "getDoctorsByIdSlots",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/doctors": {
+      "get": {
+        "tags": [
+          "doctors"
+        ],
+        "operationId": "getDoctors",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/analyze": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "operationId": "postDocumentsByIdAnalyze",
+        "description": "Assistive image analysis — doctors only, output is decision support, never a report.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/extract": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "operationId": "postDocumentsByIdExtract",
+        "description": "AI 6/8: OCR + structured extraction. Extracted values are saved as UNVERIFIED observations until a doctor verifies them.",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/file": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "operationId": "getDocumentsByIdFile",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/link": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "operationId": "getDocumentsByIdLink",
+        "description": "T-007: a link to one file that works for 5 minutes without a session, for the phone app's viewer and for downloads. The access check and the audit entry happen here, when it is made.",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/documents": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "operationId": "getDocuments",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "operationId": "postDocuments",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/fhir/Patient/{id}/everything": {
+      "get": {
+        "tags": [
+          "fhir"
+        ],
+        "operationId": "getFhirPatientByIdEverything",
+        "description": "Patient/$everything (served at /everything because \"$\" is awkward in route folders).",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/fhir/Patient/{id}": {
+      "get": {
+        "tags": [
+          "fhir"
+        ],
+        "operationId": "getFhirPatientById",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/fhir/metadata": {
+      "get": {
+        "tags": [
+          "fhir"
+        ],
+        "operationId": "getFhirMetadata",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/files/{token}": {
+      "get": {
+        "tags": [
+          "files"
+        ],
+        "operationId": "getFilesByToken",
+        "description": "T-007: serves a file from the local store to whoever holds a signed link made by /api/documents/[id]/link. The link names one file and stops working after 5 minutes. With the S3 driver, signed links point at the bucket instead, so this route is not used.",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/followups": {
+      "get": {
+        "tags": [
+          "followups"
+        ],
+        "operationId": "getFollowups",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "followups"
+        ],
+        "operationId": "postFollowups",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/analyze": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "postImportAnalyze",
+        "description": "Step 3 of the wizard: read the CSV headers and suggest which column feeds which field.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/batches/{id}/commit": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "postImportBatchesByIdCommit",
+        "description": "Step 6: write the approved batch in one transaction.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/batches/{id}/reconcile": {
+      "get": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "getImportBatchesByIdReconcile",
+        "description": "T-105: does every row of the imported file have an outcome, and do the stored values match it?",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/batches/{id}/rollback": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "postImportBatchesByIdRollback",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/batches/{id}": {
+      "get": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "getImportBatchesById",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/batches": {
+      "get": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "getImportBatches",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/code-mappings": {
+      "get": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "getImportCodeMappings",
+        "description": "Saves \"this hospital's code X means LOINC Y\", reused by every later import from the same hospital.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "postImportCodeMappings",
+        "description": "Saves \"this hospital's code X means LOINC Y\", reused by every later import from the same hospital.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/dicomweb": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "postImportDicomweb",
+        "description": "Radiology center option B: query the center's PACS over DICOMweb (QIDO-RS) instead of uploading files.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/hospitals": {
+      "get": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "getImportHospitals",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "postImportHospitals",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/preview": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "postImportPreview",
+        "description": "Steps 4-5: parse + validate + match, saved as a \"preview\" batch. Nothing is written to clinical tables.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/quarantine/{id}": {
+      "patch": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "patchImportQuarantineById",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/quarantine": {
+      "get": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "getImportQuarantine",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/import/samples/{name}": {
+      "get": {
+        "tags": [
+          "import"
+        ],
+        "operationId": "getImportSamplesByName",
+        "description": "Demo data for the graduation demo: synthetic patients, labs, a FHIR bundle and DICOM studies.",
+        "x-access": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/intake": {
+      "get": {
+        "tags": [
+          "intake"
+        ],
+        "operationId": "getIntake",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "intake"
+        ],
+        "operationId": "postIntake",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/intake/structure": {
+      "post": {
+        "tags": [
+          "intake"
+        ],
+        "operationId": "postIntakeStructure",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/lab/settings": {
+      "get": {
+        "tags": [
+          "lab"
+        ],
+        "operationId": "getLabSettings",
+        "description": "T-041: the lab manager keeps the lab's hours, address and home-visit rules.",
+        "x-access": [
+          "lab"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "lab"
+        ],
+        "operationId": "putLabSettings",
+        "description": "T-041: the lab manager keeps the lab's hours, address and home-visit rules.",
+        "x-access": [
+          "lab"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/lab/staff": {
+      "get": {
+        "tags": [
+          "lab"
+        ],
+        "operationId": "getLabStaff",
+        "description": "The lab's own staff (for the desk to assign collectors) and who is signed in.",
+        "x-access": [
+          "lab"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lab"
+        ],
+        "operationId": "postLabStaff",
+        "description": "The lab's own staff (for the desk to assign collectors) and who is signed in.",
+        "x-access": [
+          "lab"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/lab/tests": {
+      "get": {
+        "tags": [
+          "lab"
+        ],
+        "operationId": "getLabTests",
+        "description": "T-041: the lab's own test price list.",
+        "x-access": [
+          "lab"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "lab"
+        ],
+        "operationId": "putLabTests",
+        "description": "T-041: the lab's own test price list.",
+        "x-access": [
+          "lab"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/lab-orders/{id}/assign": {
+      "post": {
+        "tags": [
+          "lab-orders"
+        ],
+        "operationId": "postLabOrdersByIdAssign",
+        "x-access": [
+          "lab"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/lab-orders/{id}/book": {
+      "post": {
+        "tags": [
+          "lab-orders"
+        ],
+        "operationId": "postLabOrdersByIdBook",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/lab-orders/{id}/cancel": {
+      "post": {
+        "tags": [
+          "lab-orders"
+        ],
+        "operationId": "postLabOrdersByIdCancel",
+        "x-access": [
+          "doctor",
+          "lab",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/lab-orders/{id}/results": {
+      "post": {
+        "tags": [
+          "lab-orders"
+        ],
+        "operationId": "postLabOrdersByIdResults",
+        "x-access": [
+          "lab"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/lab-orders/{id}": {
+      "get": {
+        "tags": [
+          "lab-orders"
+        ],
+        "operationId": "getLabOrdersById",
+        "x-access": [
+          "doctor",
+          "lab",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/lab-orders/{id}/status": {
+      "post": {
+        "tags": [
+          "lab-orders"
+        ],
+        "operationId": "postLabOrdersByIdStatus",
+        "x-access": [
+          "lab"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/lab-orders": {
+      "get": {
+        "tags": [
+          "lab-orders"
+        ],
+        "operationId": "getLabOrders",
+        "x-access": [
+          "doctor",
+          "lab",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lab-orders"
+        ],
+        "operationId": "postLabOrders",
+        "x-access": [
+          "doctor",
+          "lab",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/labs/{id}/home-slots": {
+      "get": {
+        "tags": [
+          "labs"
+        ],
+        "operationId": "getLabsByIdHomeSlots",
+        "x-access": [
+          "lab",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/labs": {
+      "get": {
+        "tags": [
+          "labs"
+        ],
+        "operationId": "getLabs",
+        "description": "Labs with their price list and home-visit coverage, for patients choosing where to do their tests.",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/labs/test-codes": {
+      "get": {
+        "tags": [
+          "labs"
+        ],
+        "operationId": "getLabsTestCodes",
+        "description": "Tests a doctor (or patient) can request; each lab maps them to its own catalog by LOINC.",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/metrics": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "operationId": "getMetrics",
+        "description": "T-027: Prometheus scrape endpoint. Needs METRICS_TOKEN as a Bearer token; off when it isn't set.",
+        "x-access": [
+          "metrics"
+        ],
+        "security": [
+          {
+            "metricsToken": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/mpi/lookup": {
+      "get": {
+        "tags": [
+          "mpi"
+        ],
+        "operationId": "getMpiLookup",
+        "description": "T-090: find one live patient by national ID, platform MRN or a hospital's record number.",
+        "x-access": [
+          "admin",
+          "doctor",
+          "receptionist"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/notifications/preferences": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "getNotificationsPreferences",
+        "description": "T-069: each user turns SMS / WhatsApp / e-mail / push (T-086) copies on or off. In-app notifications always stay on.",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "putNotificationsPreferences",
+        "description": "T-069: each user turns SMS / WhatsApp / e-mail / push (T-086) copies on or off. In-app notifications always stay on.",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "getNotifications",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "postNotifications",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/observations/{id}": {
+      "patch": {
+        "tags": [
+          "observations"
+        ],
+        "operationId": "patchObservationsById",
+        "description": "Doctor verifies an AI-extracted / external / patient-reported value.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/partner/hl7": {
+      "post": {
+        "tags": [
+          "partner"
+        ],
+        "operationId": "postPartnerHl7",
+        "description": "T-056: HTTP listener for HL7 v2 (ADT / ORU). The HIS or lab system posts raw messages with its API key; they land in an import preview batch that a hospital admin reviews and commits. The answer is an HL7 ACK per message (AA accepted, AE some rows rejected, AR nothing usable).",
+        "x-access": [
+          "key:hl7:write"
+        ],
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/partner/webhooks/{id}": {
+      "post": {
+        "tags": [
+          "partner"
+        ],
+        "operationId": "postPartnerWebhooksById",
+        "description": "T-131: issue a new signing secret",
+        "x-access": [
+          "key:webhooks:manage"
+        ],
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "partner"
+        ],
+        "operationId": "deletePartnerWebhooksById",
+        "description": "T-131: issue a new signing secret",
+        "x-access": [
+          "key:webhooks:manage"
+        ],
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/partner/webhooks": {
+      "get": {
+        "tags": [
+          "partner"
+        ],
+        "operationId": "getPartnerWebhooks",
+        "description": "Partner-managed webhooks: a key with webhooks:manage sees and adds endpoints for its own hospital only.",
+        "x-access": [
+          "key:webhooks:manage"
+        ],
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "partner"
+        ],
+        "operationId": "postPartnerWebhooks",
+        "description": "Partner-managed webhooks: a key with webhooks:manage sees and adds endpoints for its own hospital only.",
+        "x-access": [
+          "key:webhooks:manage"
+        ],
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/patient/consents": {
+      "get": {
+        "tags": [
+          "patient"
+        ],
+        "operationId": "getPatientConsents",
+        "description": "T-079: the patient's own consent history, newest first.",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/patient/history": {
+      "get": {
+        "tags": [
+          "patient"
+        ],
+        "operationId": "getPatientHistory",
+        "description": "Only doctor-SIGNED notes are visible to the patient.",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/patient/overview": {
+      "get": {
+        "tags": [
+          "patient"
+        ],
+        "operationId": "getPatientOverview",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/patient/profile": {
+      "get": {
+        "tags": [
+          "patient"
+        ],
+        "operationId": "getPatientProfile",
+        "description": "T-079: keep a record of every consent change (only real changes).",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "patient"
+        ],
+        "operationId": "patchPatientProfile",
+        "description": "T-079: keep a record of every consent change (only real changes).",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/patients/{id}/observations": {
+      "get": {
+        "tags": [
+          "patients"
+        ],
+        "operationId": "getPatientsByIdObservations",
+        "description": "Patients can log home readings (BP, glucose…); doctors can record in-visit readings (auto-verified).",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "patients"
+        ],
+        "operationId": "postPatientsByIdObservations",
+        "description": "Patients can log home readings (BP, glucose…); doctors can record in-visit readings (auto-verified).",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/payments/{id}/demo": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "getPaymentsByIdDemo",
+        "description": "T-070: the demo checkout. It plays the gateway's part and sends a signed callback, so the same callback code runs as with a real gateway. Only exists while PAYMENT_PROVIDER is \"fake\".",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "postPaymentsByIdDemo",
+        "description": "T-070: the demo checkout. It plays the gateway's part and sends a signed callback, so the same callback code runs as with a real gateway. Only exists while PAYMENT_PROVIDER is \"fake\".",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/payments/callback/fake": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "postPaymentsCallbackFake",
+        "description": "T-070: callback from the demo gateway, signed like a real one.",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/payments/callback/fawry": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "postPaymentsCallbackFawry",
+        "description": "T-070: Fawry server notification. Public; trusted only when the signature checks out.",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/payments/callback/paymob": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "postPaymentsCallbackPaymob",
+        "description": "T-070: Paymob \"transaction processed\" callback. Public; trusted only when the HMAC checks out.",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/payments": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "getPayments",
+        "description": "T-070: start a payment (patient) and list payments (patient: own; admin: all).",
+        "x-access": [
+          "admin",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "postPayments",
+        "description": "T-070: start a payment (patient) and list payments (patient: own; admin: all).",
+        "x-access": [
+          "admin",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/prescriptions/{id}/cancel": {
+      "post": {
+        "tags": [
+          "prescriptions"
+        ],
+        "operationId": "postPrescriptionsByIdCancel",
+        "description": "T-055: a signed prescription is never edited. The prescribing doctor can cancel it with a reason; the verify page then shows it as cancelled, and a new one is written if needed.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/prescriptions/{id}": {
+      "get": {
+        "tags": [
+          "prescriptions"
+        ],
+        "operationId": "getPrescriptionsById",
+        "description": "T-055: one prescription, for the printable copy.",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/prescriptions/check": {
+      "post": {
+        "tags": [
+          "prescriptions"
+        ],
+        "operationId": "postPrescriptionsCheck",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/prescriptions": {
+      "get": {
+        "tags": [
+          "prescriptions"
+        ],
+        "operationId": "getPrescriptions",
+        "description": "Server re-checks — the UI check can't be bypassed.",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "prescriptions"
+        ],
+        "operationId": "postPrescriptions",
+        "description": "Server re-checks — the UI check can't be bypassed.",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/reminders/{id}": {
+      "patch": {
+        "tags": [
+          "reminders"
+        ],
+        "operationId": "patchRemindersById",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/reminders": {
+      "get": {
+        "tags": [
+          "reminders"
+        ],
+        "operationId": "getReminders",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/rx/verify/{number}": {
+      "get": {
+        "tags": [
+          "rx"
+        ],
+        "operationId": "getRxVerifyByNumber",
+        "description": "T-055: public check of a printed prescription. Needs the number and the code printed with it.",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/soap/{id}": {
+      "patch": {
+        "tags": [
+          "soap"
+        ],
+        "operationId": "patchSoapById",
+        "description": "Patient-friendly Arabic summary is generated only from the SIGNED note.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/soap/generate": {
+      "post": {
+        "tags": [
+          "soap"
+        ],
+        "operationId": "postSoapGenerate",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/soap": {
+      "get": {
+        "tags": [
+          "soap"
+        ],
+        "operationId": "getSoap",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/triage": {
+      "post": {
+        "tags": [
+          "triage"
+        ],
+        "operationId": "postTriage",
+        "description": "T-019: fixed rules first. An emergency the rules find is answered at once, without the model, and works even when AI consent is off. Otherwise the model routes the patient, and its urgency can never be lower than what the rules found.",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/token": {
+      "post": {
+        "tags": [
+          "v1"
+        ],
+        "operationId": "postV1AuthToken",
+        "description": "T-086: mobile sign-in. Returns a Bearer token; send it as \"Authorization: Bearer <token>\" on every /api/v1 call. Accounts with 2FA send the authenticator code as \"totp\".",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/v1/devices": {
+      "get": {
+        "tags": [
+          "v1"
+        ],
+        "operationId": "getV1Devices",
+        "description": "T-086: register this phone for push notifications, list them, or remove one at sign-out.",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "v1"
+        ],
+        "operationId": "postV1Devices",
+        "description": "T-086: register this phone for push notifications, list them, or remove one at sign-out.",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "v1"
+        ],
+        "operationId": "deleteV1Devices",
+        "description": "T-086: register this phone for push notifications, list them, or remove one at sign-out.",
+        "x-access": [
+          "any"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/waitlist/{id}": {
+      "delete": {
+        "tags": [
+          "waitlist"
+        ],
+        "operationId": "deleteWaitlistById",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/waitlist": {
+      "get": {
+        "tags": [
+          "waitlist"
+        ],
+        "operationId": "getWaitlist",
+        "description": "T-040: a patient waits for an earlier slot with a doctor or any doctor of a specialty.",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "waitlist"
+        ],
+        "operationId": "postWaitlist",
+        "description": "T-040: a patient waits for an earlier slot with a doctor or any doctor of a specialty.",
+        "x-access": [
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    }
+  }
+}
