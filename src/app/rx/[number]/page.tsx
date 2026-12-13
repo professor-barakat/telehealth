@@ -1,9 +1,10 @@
 // T-055: public page a pharmacist or lab opens from the printed prescription.
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { verifyPrescription } from "@/server/erx";
 
-export const dynamic = "force-dynamic";
-
-export default async function VerifyRxPage({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ c?: string }> }) {
+async function VerifyRx({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ c?: string }> }) {
+  await connection(); // always checked live, never cached
   const { number } = await params;
   const { c } = await searchParams;
   const r = await verifyPrescription(decodeURIComponent(number), c ?? "");
@@ -35,4 +36,8 @@ export default async function VerifyRxPage({ params, searchParams }: { params: P
       </div>
     </main>
   );
+}
+
+export default function VerifyRxPage(props: { params: Promise<{ number: string }>; searchParams: Promise<{ c?: string }> }) {
+  return <Suspense><VerifyRx {...props} /></Suspense>;
 }
