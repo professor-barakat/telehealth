@@ -73,6 +73,7 @@ export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/followups": ["doctor", "patient"],
   "/import/analyze": ["admin"],
   "/import/batches/[id]/commit": ["admin"],
+  "/import/batches/[id]/reconcile": ["admin"],
   "/import/batches/[id]/rollback": ["admin"],
   "/import/batches/[id]": ["admin"],
   "/import/batches": ["admin"],

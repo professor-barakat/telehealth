@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, RotateCcw, Loader2, ShieldAlert } from "lucide-react";
+import { ArrowLeft, RotateCcw, Loader2, ShieldAlert, FileCheck2 } from "lucide-react";
 import { api, postJson } from "@/components/admin/import/api";
 import { BatchStatusBadge } from "@/components/admin/import/StatusBadge";
 import { SOURCE_LABELS, type BatchCounts, type SourceType } from "@/lib/migration/types";
@@ -73,6 +73,11 @@ export default function ImportHistoryPage() {
                     <button onClick={() => rollback(b)} disabled={!!busy} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs whitespace-nowrap hover:bg-slate-50 disabled:opacity-50">
                       {busy === b.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <RotateCcw className="w-3 h-3" />} Roll back
                     </button>
+                  )}
+                  {(b.status === "committed" || b.status === "rolled_back") && (
+                    <a href={`/api/import/batches/${b.id}/reconcile?format=csv`} className="ml-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs whitespace-nowrap hover:bg-slate-50">
+                      <FileCheck2 className="w-3 h-3" /> Reconciliation
+                    </a>
                   )}
                 </td>
               </tr>

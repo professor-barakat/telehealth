@@ -485,7 +485,7 @@ export async function commitBatch(batchId: string, decisions: Record<number, Row
         where: { id: batchId },
         data: { status: "committed", committedAt: new Date(), counts: counts as unknown as object, mapping: { ...(batch.mapping as object), decisions } as object },
       });
-      if (batch.hospital.status === "onboarding") await tx.hospital.update({ where: { id: hospitalId }, data: { status: "active" } });
+      // T-041: an import no longer makes an organization live; an admin does that from Organizations once its checklist is done
     },
     { timeout: 120_000, maxWait: 10_000 }
   );
