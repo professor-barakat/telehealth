@@ -347,6 +347,10 @@ model AIOutput {
   reviewedAt    DateTime?
   error         String?
   latencyMs     Int?
+  promptVersion String? // fingerprint of the system prompt used (T-001 prompt registry)
+  fallbackUsed  Boolean         @default(false) // true when the rule-based fallback answered (T-117)
+  redactions    Int             @default(0) // identifiers removed before the text left the platform
+  guardrailFlags Json? // guardrail findings on the output (T-020)
   createdAt     DateTime        @default(now())
 
   @@index([serviceType, createdAt])
@@ -386,6 +390,9 @@ model AuditLog {
   resourceId String?
   details    String?
   ipAddress  String?
+  seq        Int?     @unique // position in the hash chain (T-047)
+  prevHash   String?
+  hash       String?
   createdAt  DateTime @default(now())
 
   @@index([createdAt])

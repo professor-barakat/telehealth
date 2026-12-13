@@ -14,7 +14,8 @@ describe("session token", () => {
     const [body, sig] = token.split(".");
     const forged = Buffer.from(JSON.stringify({ uid: "u1", role: "admin", name: "P", exp: 9e9 })).toString("base64url");
     expect(await verifySession(`${forged}.${sig}`)).toBeNull();
-    expect(await verifySession(`${body}.x${sig.slice(1)}`)).toBeNull();
+    const flipped = (sig[0] === "x" ? "y" : "x") + sig.slice(1);
+    expect(await verifySession(`${body}.${flipped}`)).toBeNull();
     expect(await verifySession(undefined)).toBeNull();
   });
   it("sends each role to its own home", () => {

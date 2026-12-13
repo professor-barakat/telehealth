@@ -2,6 +2,8 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod";
+import { redactIdentifiers } from "@/lib/redact";
+import { CircuitBreaker } from "@/lib/circuit-breaker";
 
 /**
  * Pluggable AI provider.
@@ -38,6 +40,30 @@ export interface StructuredResult<T> {
   provider: ProviderName;
   model: string;
   latencyMs: number;
+  /** True when the outside model failed or the circuit was open and the rule-based fallback answered. */
+  fallbackUsed: boolean;
+  /** Number of identifiers removed from the prompt before it left the platform. */
+  redactions: number;
+}
+
+/**
+ * T-117: shared circuit breaker for the outside model. 3 failures in a minute open it for 2 minutes;
+ * meanwhile every service answers from its rule-based fallback and the output is marked fallbackUsed.
+ */
+export const aiCircuit = new CircuitBreaker({
+  failureThreshold: Number(process.env.AI_CIRCUIT_FAILURES ?? 3),
+  windowMs: 60_000,
+  cooldownMs: Number(process.env.AI_CIRCUIT_COOLDOWN_MS ?? 120_000),
+});
+
+/** Fallback is on by default; set AI_FALLBACK=off to surface provider errors instead. */
+function fallbackEnabled() {
+  return (process.env.AI_FALLBACK ?? "on").toLowerCase() !== "off";
+}
+
+async function runMock<S extends z.ZodType>(req: StructuredRequest<S>, started: number, fallbackUsed: boolean, redactions = 0): Promise<StructuredResult<z.infer<S>>> {
+  const data = req.schema.parse(await req.mock());
+  return { data, provider: "mock", model: fallbackUsed ? "rule-based-fallback-v1" : "rule-based-mock-v1", latencyMs: Date.now() - started, fallbackUsed, redactions };
 }
 
 export class AIProviderError extends Error {}
@@ -54,9 +80,16 @@ export async function generateStructured<S extends z.ZodType>(
   const started = Date.now();
   const provider = activeProvider();
 
-  if (provider === "mock") {
-    const data = req.schema.parse(await req.mock());
-    return { data, provider, model: "rule-based-mock-v1", latencyMs: Date.now() - started };
+  if (provider === "mock") return runMock(req, started, false);
+
+  // T-001: direct identifiers never leave the platform.
+  const redactedPrompt = redactIdentifiers(req.prompt);
+  const redactedSystem = redactIdentifiers(req.system);
+  const redactions = redactedPrompt.count + redactedSystem.count;
+
+  if (!aiCircuit.canRequest()) {
+    if (fallbackEnabled()) return runMock(req, started, true, redactions);
+    throw new AIProviderError("AI provider is temporarily unavailable");
   }
 
   const content: Anthropic.Beta.BetaContentBlockParam[] = [];
@@ -67,13 +100,13 @@ export async function generateStructured<S extends z.ZodType>(
       content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: a.base64 } });
     }
   }
-  content.push({ type: "text", text: req.prompt });
+  content.push({ type: "text", text: redactedPrompt.text });
 
   try {
     const response = await anthropic().beta.messages.parse({
       model: AI_MODEL,
       max_tokens: 16000,
-      system: req.system,
+      system: redactedSystem.text,
       messages: [{ role: "user", content }],
       output_config: { effort: req.effort ?? "medium", format: betaZodOutputFormat(req.schema) },
       // If a safety classifier declines (e.g. a medical-sounding false positive),
@@ -81,6 +114,7 @@ export async function generateStructured<S extends z.ZodType>(
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
     });
+    aiCircuit.recordSuccess();
     if (response.stop_reason === "refusal") {
       throw new AIProviderError("The AI model declined this request");
     }
@@ -92,9 +126,17 @@ export async function generateStructured<S extends z.ZodType>(
       provider,
       model: response.model,
       latencyMs: Date.now() - started,
+      fallbackUsed: false,
+      redactions,
     };
   } catch (err) {
     if (err instanceof AIProviderError) throw err;
+    // Outages, rate limits and network errors count against the circuit and use the fallback.
+    // Authentication errors are a setup problem, so they are surfaced instead of hidden.
+    if (!(err instanceof Anthropic.AuthenticationError)) {
+      aiCircuit.recordFailure();
+      if (fallbackEnabled()) return runMock(req, started, true, redactions);
+    }
     if (err instanceof Anthropic.AuthenticationError) {
       throw new AIProviderError("AI provider authentication failed — check ANTHROPIC_API_KEY");
     }
