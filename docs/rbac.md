@@ -51,6 +51,7 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/admin/users` | admin |
 | `/admin/webhooks/[id]` | admin |
 | `/admin/webhooks` | admin |
+| `/appointments/[id]/reschedule` | doctor, patient |
 | `/appointments/[id]` | doctor, patient |
 | `/appointments` | doctor, patient |
 | `/auth/login` | public |
@@ -77,6 +78,9 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/doctor/patients/[id]` | doctor |
 | `/doctor/patients` | doctor |
 | `/doctor/queue` | doctor |
+| `/doctor/schedule` | doctor |
+| `/doctor/time-off/[id]` | doctor |
+| `/doctor/time-off` | doctor |
 | `/doctors/[id]/slots` | any |
 | `/doctors` | any |
 | `/documents/[id]/analyze` | doctor |
@@ -131,3 +135,5 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/soap/generate` | doctor |
 | `/soap` | doctor |
 | `/triage` | patient |
+| `/waitlist/[id]` | patient |
+| `/waitlist` | patient |

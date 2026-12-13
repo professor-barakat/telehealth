@@ -1,225 +1,120 @@
 "use client";
 
+// T-039: the doctor's profile, weekly hours and time off, saved to the server.
+import React, { useEffect, useState } from "react";
+import { User, Clock, Plus, Trash2, CheckCircle2, CalendarOff } from "lucide-react";
+import { api, useApi } from "@/lib/api";
+import { Button, Card, ErrorBox, Field, Loading, inputCls } from "@/components/ui";
 import { SecurityCard } from "@/components/shared/SecurityCard";
-import React, { useState } from "react";
-import { User, Clock, Plus, Trash2, CheckCircle2 } from "lucide-react";
-import { doctorAvailability as initialAvailability } from "@/lib/mock-data";
-import { DoctorAvailability } from "@/lib/types";
 
-const dayNames = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
+const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+interface Window { dayOfWeek: number; startTime: string; endTime: string; slotMinutes: number }
+interface TimeOff { id: string; startsAt: string; endsAt: string; reason: string | null }
+interface Schedule { name: string; specialty: string; licenseNumber: string; bio: string | null; yearsOfExperience: number | null; consultationFee: number | null; availability: Window[]; timeOff: TimeOff[] }
+interface Affected { id: string; scheduledAt: string; patient: string }
+
+const fmt = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" });
 
 export default function DoctorSettingsPage() {
-  const [name, setName] = useState("Dr. Sarah El-Masry");
-  const [specialty, setSpecialty] = useState("Internal Medicine");
-  const [licenseNumber, setLicenseNumber] = useState("EG-MED-44821");
-  const [fee, setFee] = useState("350");
-  const [slots, setSlots] = useState<DoctorAvailability[]>(initialAvailability);
-  const [saved, setSaved] = useState(false);
+  const sched = useApi<Schedule>("/api/doctor/schedule");
+  const [bio, setBio] = useState("");
+  const [fee, setFee] = useState("");
+  const [years, setYears] = useState("");
+  const [slots, setSlots] = useState<Window[]>([]);
+  const [newWin, setNewWin] = useState<Window>({ dayOfWeek: 1, startTime: "09:00", endTime: "13:00", slotMinutes: 30 });
+  const [off, setOff] = useState({ fromDate: "", fromTime: "00:00", toDate: "", toTime: "23:59", reason: "" });
+  const [affected, setAffected] = useState<Affected[] | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
-  const [newDay, setNewDay] = useState(1);
-  const [newStart, setNewStart] = useState("09:00");
-  const [newEnd, setNewEnd] = useState("13:00");
+  useEffect(() => {
+    const d = sched.data;
+    if (!d) return;
+    setBio(d.bio ?? ""); setFee(d.consultationFee?.toString() ?? ""); setYears(d.yearsOfExperience?.toString() ?? ""); setSlots(d.availability);
+  }, [sched.data]);
 
-  const handleAddSlot = () => {
-    setSlots((prev) => [
-      ...prev,
-      {
-        id: `av-${Date.now()}`,
-        doctorId: "doc1",
-        dayOfWeek: newDay,
-        startTime: newStart,
-        endTime: newEnd,
-        slotDuration: 30,
-      },
-    ]);
+  const act = async (label: string, fn: () => Promise<void>) => {
+    setErr(null); setSaved(null);
+    try { await fn(); setSaved(label); setTimeout(() => setSaved(null), 3000); } catch (e) { setErr((e as Error).message); }
   };
 
-  const handleRemoveSlot = (id: string) => {
-    setSlots((prev) => prev.filter((s) => s.id !== id));
-  };
-
-  const handleSaveProfile = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
-  };
+  if (sched.loading) return <Loading />;
+  if (sched.error) return <ErrorBox error={sched.error} />;
+  const d = sched.data!;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Profile & Availability Settings
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Manage your clinical profile and weekly telehealth consultation slots
-        </p>
+        <h1 className="text-2xl font-bold text-slate-900">Profile & Availability Settings</h1>
+        <p className="text-sm text-slate-500">{d.name} · {d.specialty} · licence {d.licenseNumber}</p>
       </div>
+      <ErrorBox error={err} />
+      {saved && <p className="text-sm text-emerald-700 flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" />{saved}</p>}
 
-      {saved && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-medium">
-          <CheckCircle2 className="w-4 h-4" />
-          Profile settings saved successfully.
+      <Card title="Profile" icon={<User className="w-4 h-4 text-blue-600" />}>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Consultation fee (EGP)"><input className={inputCls} inputMode="numeric" value={fee} onChange={(e) => setFee(e.target.value.replace(/\D/g, ""))} /></Field>
+          <Field label="Years of experience"><input className={inputCls} inputMode="numeric" value={years} onChange={(e) => setYears(e.target.value.replace(/\D/g, ""))} /></Field>
         </div>
-      )}
-
-      {/* Doctor Profile */}
-      <form
-        onSubmit={handleSaveProfile}
-        className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4"
-      >
-        <div className="flex items-center gap-2 text-slate-900 font-semibold border-b border-slate-200 pb-3">
-          <User className="w-5 h-5 text-blue-600" />
-          <h2>Clinician Profile</h2>
+        <div className="mt-3"><Field label="Bio"><textarea className={inputCls} rows={3} value={bio} onChange={(e) => setBio(e.target.value)} /></Field></div>
+        <div className="mt-3 flex justify-end">
+          <Button onClick={() => act("Profile saved", async () => { await api("/api/doctor/schedule", { method: "PATCH", json: { bio, ...(fee ? { consultationFee: Number(fee) } : {}), ...(years ? { yearsOfExperience: Number(years) } : {}) } }); })}>Save profile</Button>
         </div>
+      </Card>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Full Name
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Specialty
-            </label>
-            <input
-              type="text"
-              value={specialty}
-              onChange={(e) => setSpecialty(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Medical License Number
-            </label>
-            <input
-              type="text"
-              value={licenseNumber}
-              onChange={(e) => setLicenseNumber(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Consultation Fee (EGP)
-            </label>
-            <input
-              type="number"
-              value={fee}
-              onChange={(e) => setFee(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-        </div>
-
-        <div className="flex justify-end">
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors"
-          >
-            Save Profile
-          </button>
-        </div>
-      </form>
-
-      {/* Availability Slots */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5">
-        <div className="flex items-center gap-2 text-slate-900 font-semibold border-b border-slate-200 pb-3">
-          <Clock className="w-5 h-5 text-blue-600" />
-          <h2>Weekly Availability Slots</h2>
-        </div>
-
-        <div className="flex flex-wrap items-end gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Day of Week
-            </label>
-            <select
-              value={newDay}
-              onChange={(e) => setNewDay(Number(e.target.value))}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-            >
-              {dayNames.map((d, idx) => (
-                <option key={d} value={idx}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Start Time
-            </label>
-            <input
-              type="time"
-              value={newStart}
-              onChange={(e) => setNewStart(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              End Time
-            </label>
-            <input
-              type="time"
-              value={newEnd}
-              onChange={(e) => setNewEnd(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={handleAddSlot}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            Add Slot
-          </button>
-        </div>
-
-        <div className="divide-y divide-slate-200">
-          {slots.map((slot) => (
-            <div
-              key={slot.id}
-              className="py-3 flex items-center justify-between text-sm"
-            >
-              <div>
-                <span className="font-semibold text-slate-900">
-                  {dayNames[slot.dayOfWeek] || "Day"}
-                </span>{" "}
-                <span className="text-slate-600">
-                  • {slot.startTime} – {slot.endTime} ({slot.slotDuration} min
-                  slots)
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleRemoveSlot(slot.id)}
-                className="text-rose-600 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition-colors"
-                title="Remove slot"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+      <Card title="Weekly hours (Cairo time)" icon={<Clock className="w-4 h-4 text-emerald-600" />}>
+        <div className="space-y-2">
+          {slots.length === 0 && <p className="text-sm text-slate-500">No hours yet. Patients cannot book you until you add some.</p>}
+          {slots.map((s, i) => (
+            <div key={`${s.dayOfWeek}-${s.startTime}-${i}`} className="flex items-center justify-between text-sm border border-slate-100 rounded-lg px-3 py-2">
+              <span>{dayNames[s.dayOfWeek]} · {s.startTime}–{s.endTime} · {s.slotMinutes} min slots</span>
+              <button onClick={() => setSlots(slots.filter((_, j) => j !== i))} className="text-rose-600"><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
         </div>
-      </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4 items-end">
+          <Field label="Day"><select className={inputCls} value={newWin.dayOfWeek} onChange={(e) => setNewWin({ ...newWin, dayOfWeek: Number(e.target.value) })}>{dayNames.map((n, i) => <option key={n} value={i}>{n}</option>)}</select></Field>
+          <Field label="From"><input type="time" className={inputCls} value={newWin.startTime} onChange={(e) => setNewWin({ ...newWin, startTime: e.target.value })} /></Field>
+          <Field label="To"><input type="time" className={inputCls} value={newWin.endTime} onChange={(e) => setNewWin({ ...newWin, endTime: e.target.value })} /></Field>
+          <Field label="Slot"><select className={inputCls} value={newWin.slotMinutes} onChange={(e) => setNewWin({ ...newWin, slotMinutes: Number(e.target.value) })}>{[10, 15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} min</option>)}</select></Field>
+          <Button variant="secondary" onClick={() => setSlots([...slots, newWin].sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime)))}><Plus className="w-4 h-4" />Add</Button>
+        </div>
+        <div className="mt-4 flex justify-end">
+          <Button onClick={() => act("Weekly hours saved. Booked appointments stay as they are.", async () => { await api("/api/doctor/schedule", { method: "PUT", json: { availability: slots } }); sched.reload(); })}>Save hours</Button>
+        </div>
+      </Card>
+
+      <Card title="Time off" icon={<CalendarOff className="w-4 h-4 text-amber-600" />}>
+        <div className="space-y-2">
+          {d.timeOff.length === 0 && <p className="text-sm text-slate-500">No time off planned.</p>}
+          {d.timeOff.map((t) => (
+            <div key={t.id} className="flex items-center justify-between text-sm border border-slate-100 rounded-lg px-3 py-2">
+              <span>{fmt(t.startsAt)} → {fmt(t.endsAt)}{t.reason ? ` · ${t.reason}` : ""}</span>
+              <button onClick={() => act("Time off removed", async () => { await api(`/api/doctor/time-off/${t.id}`, { method: "DELETE" }); sched.reload(); })} className="text-rose-600"><Trash2 className="w-4 h-4" /></button>
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+          <Field label="From date"><input type="date" className={inputCls} value={off.fromDate} onChange={(e) => setOff({ ...off, fromDate: e.target.value, toDate: off.toDate || e.target.value })} /></Field>
+          <Field label="From time"><input type="time" className={inputCls} value={off.fromTime} onChange={(e) => setOff({ ...off, fromTime: e.target.value })} /></Field>
+          <Field label="To date"><input type="date" className={inputCls} value={off.toDate} onChange={(e) => setOff({ ...off, toDate: e.target.value })} /></Field>
+          <Field label="To time"><input type="time" className={inputCls} value={off.toTime} onChange={(e) => setOff({ ...off, toTime: e.target.value })} /></Field>
+        </div>
+        <div className="mt-2"><Field label="Reason (only you and admins see it)"><input className={inputCls} value={off.reason} onChange={(e) => setOff({ ...off, reason: e.target.value })} /></Field></div>
+        <div className="mt-3 flex justify-end">
+          <Button disabled={!off.fromDate || !off.toDate} onClick={() => act("Time off added", async () => {
+            const r = await api<{ affected: Affected[] }>("/api/doctor/time-off", { method: "POST", json: { ...off, reason: off.reason || undefined } });
+            setAffected(r.affected); sched.reload();
+          })}>Block this time</Button>
+        </div>
+        {affected && affected.length > 0 && (
+          <div className="mt-3 rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
+            <p className="font-medium">{affected.length} booked appointment(s) fall inside this time. Move or cancel each one from your schedule so the patient is told:</p>
+            <ul className="list-disc ms-5 mt-1">{affected.map((a) => <li key={a.id}>{fmt(a.scheduledAt)} · {a.patient}</li>)}</ul>
+          </div>
+        )}
+      </Card>
+
       <SecurityCard />
     </div>
   );

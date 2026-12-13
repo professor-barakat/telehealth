@@ -39,3 +39,10 @@ export function addMinutes(time: string, minutes: number): string {
   const total = h * 60 + m + minutes;
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
+
+/** UTC Date → clinic-local { date: "YYYY-MM-DD", time: "HH:MM" }. */
+export function utcToClinicLocal(d: Date, tz = CLINIC_TZ): { date: string; time: string } {
+  const local = new Date(d.getTime() + tzOffsetMs(d.getTime(), tz));
+  const iso = local.toISOString();
+  return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
+}

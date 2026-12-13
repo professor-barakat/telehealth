@@ -3,6 +3,7 @@ import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { audit } from "@/server/audit";
+import { fillFreedSlot } from "@/server/scheduling";
 
 const Body = z.object({ status: z.enum(["cancelled", "confirmed", "completed", "no-show"]) });
 
@@ -24,6 +25,9 @@ export const PATCH = handle(async (req: Request, { params }: { params: Promise<{
   });
   if (status === "cancelled") {
     await db.reminder.deleteMany({ where: { sourceId: id, kind: "appointment", done: false } });
+    // T-040: offer the freed slot to the waitlist.
+    const filled = await fillFreedSlot(apt.doctorId, apt.scheduledAt);
+    if (filled) await audit(user.id, "WAITLIST_FILL", "waitlist", filled.entryId, filled.action, clientIp(req));
   }
   await audit(user.id, "UPDATE", "appointments", id, `Status → ${status}`, clientIp(req));
   return ok(updated);

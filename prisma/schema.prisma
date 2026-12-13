@@ -95,6 +95,19 @@ model DoctorProfile {
   appointments      Appointment[]
   prescriptions     Prescription[]
   labOrders         LabOrder[]
+  timeOff           TimeOff[]
+}
+
+/// T-039: leave and blocked hours. Slots inside a TimeOff are not offered.
+model TimeOff {
+  id       String        @id @default(cuid())
+  doctorId String
+  doctor   DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  startsAt DateTime
+  endsAt   DateTime
+  reason   String?
+
+  @@index([doctorId, startsAt])
 }
 
 model Availability {
@@ -702,4 +715,24 @@ model ConsentRecord {
   createdAt     DateTime @default(now())
 
   @@index([patientId, type, createdAt])
+}
+
+/// T-040: a patient waiting for an earlier slot. When a slot frees up, the first matching entry
+/// is booked into it (autoBook) or offered it by notification.
+model WaitlistEntry {
+  id                String    @id @default(cuid())
+  patientId         String
+  doctorId          String?
+  specialty         String?
+  fromDate          String // clinic-local YYYY-MM-DD
+  toDate            String
+  autoBook          Boolean   @default(true)
+  status            String    @default("waiting") // waiting | booked | offered | cancelled | expired
+  appointmentId     String?
+  reason            String?
+  createdAt         DateTime  @default(now())
+  resolvedAt        DateTime?
+
+  @@index([status, doctorId])
+  @@index([status, specialty])
 }

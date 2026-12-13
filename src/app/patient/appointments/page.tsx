@@ -12,12 +12,16 @@ interface Doctor { id: string; name: string; specialty: string; bio: string | nu
 interface Apt { id: string; scheduledAt: string; status: string; type: string; doctorName: string; doctorSpecialty: string }
 interface Triage { id: string; specialty: string; urgency: "emergency" | "urgent" | "routine"; redFlags: string[]; adviceAr: string; followUpQuestionsAr: string[]; confidence: number; provider: string; model: string }
 interface Slot { time: string; startsAt: string; available: boolean }
+interface WaitEntry { id: string; doctorId: string | null; specialty: string | null; fromDate: string; toDate: string; autoBook: boolean; status: string }
+const WAIT_STATUS_AR: Record<string, string> = { waiting: "منتظر", booked: "اتحجز", offered: "اتبعتلك ميعاد", cancelled: "ملغي", expired: "انتهى" };
 
 const DAYS_AR = ["الحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
 
 export default function PatientAppointmentsPage() {
   const doctors = useApi<Doctor[]>("/api/doctors");
   const mine = useApi<Apt[]>("/api/appointments");
+  const waits = useApi<WaitEntry[]>("/api/waitlist");
+  const [autoBook, setAutoBook] = useState(true);
 
   // ── Step 1: AI symptom triage
   const [symptoms, setSymptoms] = useState("");
@@ -170,8 +174,33 @@ export default function PatientAppointmentsPage() {
                 )}
               </div>
               <div className="flex justify-end"><Button onClick={book} loading={booking} disabled={!time}>تأكيد الحجز</Button></div>
+              <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-700 space-y-2">
+                <p>الميعاد بعيد؟ استنى في قائمة الانتظار، ولو حد لغى قبل {date} هنبلغك.</p>
+                <label className="flex items-center gap-2"><input type="checkbox" checked={autoBook} onChange={(e) => setAutoBook(e.target.checked)} />احجزلي على طول لو فضي ميعاد (تقدر تلغيه بعدين)</label>
+                <Button variant="secondary" onClick={async () => {
+                  setMsg(null);
+                  try {
+                    await api("/api/waitlist", { method: "POST", json: { doctorId: doctor.id, fromDate: clinicToday(), toDate: date, autoBook, reason: symptoms || undefined } });
+                    setMsg({ ok: true, text: `انت في قائمة الانتظار مع ${doctor.name} لحد ${date}.` });
+                    waits.reload();
+                  } catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
+                }}>انضم لقائمة الانتظار</Button>
+              </div>
             </div>
           )}
+        </Card>
+      )}
+
+      {!!waits.data?.some((w) => w.status === "waiting" || w.status === "offered") && (
+        <Card title="قائمة الانتظار">
+          <ul className="divide-y divide-slate-100 text-sm">
+            {waits.data.filter((w) => w.status === "waiting" || w.status === "offered").map((w) => (
+              <li key={w.id} className="py-2 flex items-center justify-between gap-3">
+                <span>{w.specialty ?? (doctors.data?.find((d) => d.id === w.doctorId)?.name ?? "دكتور")} · {w.fromDate} → {w.toDate} · <b>{WAIT_STATUS_AR[w.status] ?? w.status}</b></span>
+                {w.status === "waiting" && <button className="text-xs text-rose-600" onClick={async () => { await api(`/api/waitlist/${w.id}`, { method: "DELETE" }); waits.reload(); }}>خروج</button>}
+              </li>
+            ))}
+          </ul>
         </Card>
       )}
 
