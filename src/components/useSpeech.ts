@@ -18,7 +18,7 @@ export function useSpeech(opts: { lang?: string; onFinal?: (text: string) => voi
   const rec = useRef<SR | null>(null);
   const wanted = useRef(false);
   const onFinal = useRef(opts.onFinal);
-  onFinal.current = opts.onFinal;
+  useEffect(() => { onFinal.current = opts.onFinal; }, [opts.onFinal]);
 
   useEffect(() => {
     const w = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };

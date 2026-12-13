@@ -16,7 +16,7 @@ export async function api<T = unknown>(url: string, init?: RequestInit & { json?
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && typeof window !== "undefined" && !url.startsWith("/api/auth/login")) {
-    window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
+    window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
   }
   if (!res.ok) throw new HttpError(res.status, (data as { error?: string }).error ?? `Request failed (${res.status})`, (data as { details?: unknown }).details);
   return data as T;

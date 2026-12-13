@@ -22,6 +22,11 @@ export default function BriefPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const generate = async () => {
+    setBusy(true); setError(null);
+    try { setData(await api<BriefResp>(`/api/doctor/brief/${id}`, { method: "POST" })); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+  };
+
   useEffect(() => {
     if (!id) return;
     setData(null); setError(null);
@@ -32,10 +37,6 @@ export default function BriefPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const generate = async () => {
-    setBusy(true); setError(null);
-    try { setData(await api<BriefResp>(`/api/doctor/brief/${id}`, { method: "POST" })); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
-  };
   const b = data?.brief?.content;
   const cite = (ids: string[]) => <Sources sources={(data?.brief?.sources ?? []).filter((s) => ids.includes(s.id))} />;
 

@@ -34,7 +34,7 @@ export default function AdminDashboard() {
             <thead><tr className="text-xs text-slate-500 text-start"><th className="text-start py-1">Service</th><th>Calls</th><th>Avg conf.</th><th>Avg latency</th></tr></thead>
             <tbody>{data.aiByService.map((s) => <tr key={s.serviceType} className="border-t border-slate-100"><td className="py-1.5">{s.serviceType}</td><td className="text-center">{s.count}</td><td className="text-center">{s.avgConfidence != null ? `${Math.round(s.avgConfidence * 100)}%` : "—"}</td><td className="text-center">{s.avgLatencyMs != null ? `${Math.round(s.avgLatencyMs)} ms` : "—"}</td></tr>)}</tbody>
           </table>
-          <p className="text-xs text-slate-500 mt-3">SOAP drafts reviewed: {totalReviewed} — {Object.entries(data.soapReview).map(([k, v]) => `${k}: ${v}`).join(" · ") || "none yet"}. A high "edited"/"rejected" share means the drafts need prompt tuning.</p>
+          <p className="text-xs text-slate-500 mt-3">SOAP drafts reviewed: {totalReviewed} — {Object.entries(data.soapReview).map(([k, v]) => `${k}: ${v}`).join(" · ") || "none yet"}. A high &ldquo;edited&rdquo;/&ldquo;rejected&rdquo; share means the drafts need prompt tuning.</p>
         </Card>
         <Card title="Recent activity" icon={<FileSearch className="w-4 h-4 text-slate-500" />}>
           <div className="divide-y divide-slate-100">{data.recentAudit.map((a) => <div key={a.id} className="py-2 text-sm"><p><b>{a.userName}</b> · {a.action} · {a.resource}</p><p className="text-xs text-slate-500">{a.details} · {formatDateTime(a.createdAt)}</p></div>)}</div>

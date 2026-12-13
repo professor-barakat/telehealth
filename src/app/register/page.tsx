@@ -22,7 +22,7 @@ export default function RegisterPage() {
         json: { ...f, allergies: f.allergies.split(/[,،]/).map((a) => a.trim()).filter(Boolean) },
       });
       await api("/api/auth/login", { method: "POST", json: { email: f.email, password: f.password } });
-      window.location.href = "/patient/dashboard";
+      window.location.assign("/patient/dashboard"); // full reload so the new session cookie is used
     } catch (err) {
       setError((err as Error).message);
       setLoading(false);

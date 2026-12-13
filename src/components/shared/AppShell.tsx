@@ -73,7 +73,7 @@ export function AppShell({
   };
   const logout = async () => {
     await api("/api/auth/logout", { method: "POST" });
-    window.location.href = "/login";
+    window.location.assign("/login"); // full reload clears client state after logout
   };
   const userName = me?.name ?? "…";
   const userRole = me?.role ?? "";

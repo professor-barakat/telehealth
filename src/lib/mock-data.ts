@@ -4,7 +4,7 @@
 
 import {
   Patient, Doctor, Appointment, IntakeForm, Document, Observation,
-  SOAPNote, Prescription, PrescriptionItem, FollowUp, AIJob, AIOutput,
+  SOAPNote, Prescription, FollowUp, AIJob, AIOutput,
   Notification, AuditLog, Consultation, SessionTranscript, PreVisitBrief,
   Referral, ImagingStudy, Hospital, Department, Role, User, Consent,
   DoctorAvailability,

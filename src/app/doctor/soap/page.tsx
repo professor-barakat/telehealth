@@ -101,7 +101,7 @@ export default function SoapPage() {
               <Button onClick={() => act("sign")} loading={busy === "sign"}><CheckCircle2 className="w-4 h-4" />Sign</Button>
             </div>
           )}
-          <p className="text-xs text-slate-400">Tip: write the prescription before signing so it's included in the patient's summary.</p>
+          <p className="text-xs text-slate-400">Tip: write the prescription before signing so it&apos;s included in the patient&apos;s summary.</p>
         </>
       )}
     </div>
