@@ -1,13 +1,13 @@
 /* Demo data. Run: npm run db:seed   (all demo accounts use the password Demo@1234) */
 import "dotenv/config";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { adapterFor } from "../src/server/db-adapter";
 import { fieldEncryption } from "../src/lib/field-crypto";
 import { hashPassword } from "../src/server/password";
 import { clinicLocalToUtc, clinicToday, dayOfWeek } from "../src/lib/time";
 import { newRxNumber, signRx } from "../src/lib/erx-sign";
 
-const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./prisma/dev.db" }) }).$extends(fieldEncryption); // T-131
+const db = new PrismaClient({ adapter: adapterFor() }).$extends(fieldEncryption); // T-131
 const PASSWORD = hashPassword("Demo@1234");
 
 function addDays(date: string, n: number) {

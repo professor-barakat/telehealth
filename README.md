@@ -58,6 +58,7 @@ CI runs these plus security scans on every push. Details in `docs/testing.md`.
 | `docs/rbac.md` | Who may call each route |
 | `docs/ai-services.md`, `docs/ai-evals.md`, `docs/triage-rules.md` | AI features, their tests and the emergency rules |
 | `docs/i18n.md` | Arabic and English |
+| `docs/database.md` | SQLite or PostgreSQL, migrations |
 | `docs/mobile-api.md` | For mobile app developers |
 | `docs/payments.md`, `docs/storage.md`, `docs/onboarding.md`, `docs/migration.md`, `docs/mpi.md` | Modules |
 | `docs/security-testing.md`, `docs/security-keys.md`, `docs/rate-limits.md`, `docs/observability.md` | Security and running the app |
@@ -76,5 +77,5 @@ Optional: `ORTHANC_DICOMWEB_URL`, `ORTHANC_AUTH`, `OHIF_VIEWER_URL` (see `docker
 ## Optional
 
 - Real video calls: set `JITSI_DOMAIN` (self-hosted Jitsi recommended for medical data).
-- Postgres instead of SQLite: change the datasource provider in `prisma/schema.prisma` and the adapter in `src/server/db.ts`, then `npm run setup`.
+- PostgreSQL 16 instead of SQLite: see `docs/database.md` (`docker compose up -d`, two settings, then migrate and seed).
 - Reset demo data any time: `npm run db:seed`.

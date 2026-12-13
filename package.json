@@ -20,12 +20,16 @@
     "security:audit": "tsx scripts/audit-check.ts",
     "security:dast": "tsx scripts/dast-smoke.ts",
     "eval": "vitest run -c vitest.eval.config.ts",
-    "openapi": "tsx scripts/openapi.ts"
+    "openapi": "tsx scripts/openapi.ts",
+    "db:pg-schema": "tsx scripts/postgres-schema.ts",
+    "db:migrate:pg": "DB_PROVIDER=postgresql prisma migrate deploy",
+    "db:generate:pg": "DB_PROVIDER=postgresql prisma generate"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
     "@hookform/resolvers": "^7.0.9",
     "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -33,6 +37,8 @@
     "lucide-react": "^1.82.0",
     "next": "16.4.6",
     "papaparse": "^5.7.1",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.92.0",

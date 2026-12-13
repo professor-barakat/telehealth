@@ -4,9 +4,9 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 
 | Status | Tasks | Meaning |
 |---|---|---|
-| Done | 47 | Built and tested here |
-| Partly | 38 | Built in part; the note says what is missing |
-| Not done | 48 | Needs a server, real data, the mobile app or a package not yet approved |
+| Done | 49 | Built and tested here |
+| Partly | 37 | Built in part; the note says what is missing |
+| Not done | 47 | Needs a server, real data, the mobile app or a package not yet approved |
 | Team | 52 | Meetings, decisions, legal work or work with real people |
 | Dropped by Omar | 6 | Pharmacy tasks; labs with home visits were built instead |
 
@@ -16,7 +16,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-002 | W1 | AI1 | AI eval harness (golden dataset, runner in CI, thresholds) | Done | Golden sets (40 triage, 6 lab reports, 13 guardrail texts) with marks, run in CI. `docs/ai-evals.md` |
 | T-003 | W1 | AI2 | Python FastAPI ML service skeleton | Not done | Needs a separate Python service and a server. Scores run in TypeScript for now. |
 | T-004 | W1 | AI2 | Data plan and data cards for models | Team | Needs real data and the data owner. |
-| T-005 | W1 | BE1 | Move database from SQLite to Postgres 16 with migrations | Not done | Needs the packages `@prisma/adapter-pg` and `pg`, not installed yet. Plan in `docs/adr/README.md` (007). |
+| T-005 | W1 | BE1 | Move database from SQLite to Postgres 16 with migrations | Done | SQLite or Postgres 16 by setting, SQL migrations, and a CI job running every test on Postgres. `docs/database.md` |
 | T-006 | W1 | BE1 | Split code into modules (modular monolith) with boundary lint | Partly | Modules are folders under `src/server`; no lint rule yet that stops one module reaching into another. |
 | T-007 | W1 | BE2 | Object storage instead of local files (signed URLs) | Done | Local folder or S3-compatible bucket, 5-minute signed links. Signing checked against AWS's published examples, not yet on a real bucket. `docs/storage.md` |
 | T-008 | W1 | BE2 | Job queue and outbox events | Done | Outbox table with retries, delivered by a cron route; no queue server needed. |
@@ -42,7 +42,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-028 | W2 | DQ | Test automation framework (Vitest, Playwright, factories, coverage) | Partly | Vitest with a seeded test database, factories and coverage. Playwright not set up yet. `docs/testing.md` |
 | T-029 | W2 | FE | Patient portal dashboard, profile, history | Done | From the original code. |
 | T-030 | W2 | FE | OTP and 2FA login screens | Done | Code and 2FA screens. |
-| T-031 | W2 | TL | Multi-tenancy with Postgres RLS | Not done | Needs Postgres first (T-005). |
+| T-031 | W2 | TL | Multi-tenancy with Postgres RLS | Not done | Postgres is ready (T-005); row-level security per hospital is not built yet. |
 | T-032 | W2 | TL | Sprint W2 ceremonies | Team | Meeting, people or decision work. |
 | T-033 | W2 | TL | Detailed RBAC permissions matrix | Done | Access table for every route, kept in sync by a test. `docs/rbac.md` |
 | T-034 | W3 | AI1 | Link triage v2 to booking (specialty filter, emergency block) | Done | Specialty filter, and emergencies blocked from normal booking. |
@@ -66,7 +66,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-052 | W4 | AI2 | Vitals anomaly and deterioration detection | Done | Vitals flags, with nurse-entered vitals alerting the doctor. |
 | T-053 | W4 | AI2 | Risk score for doctor queue | Done | Risk queue from the original code. |
 | T-054 | W4 | BE1 | Video consultation with LiveKit | Partly | Jitsi works if a domain is set; LiveKit needs a server. |
-| T-055 | W4 | BE1 | e-Prescription (sign, lock, PDF with QR) | Partly | Signed and locked prescriptions with a verify page; the PDF has no QR image (needs a QR package). |
+| T-055 | W4 | BE1 | e-Prescription (sign, lock, PDF with QR) | Done | Signed and locked prescriptions, printed with a QR code that opens the verify page. |
 | T-056 | W4 | BE2 | HL7 v2 listener (ADT/ORU) | Partly | ADT and ORU parsing and a partner HTTP endpoint; a raw MLLP listener needs a server. |
 | T-057 | W4 | BE2 | Orthanc and OHIF in the cloud | Not done | Needs the server. |
 | T-058 | W4 | DQ | k6 load test baseline | Not done | Needs a staging server. |
@@ -108,7 +108,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-094 | W6 | FE | Migration wizard UI v2 | Done | From the original code, with history and quarantine screens. |
 | T-095 | W6 | TL | Mobile architecture review | Team | Meeting, people or decision work. |
 | T-096 | W6 | TL | Sprint W6 ceremonies | Team | Meeting, people or decision work. |
-| T-097 | W6 | TL | Scale: read replicas, partitioning, caching | Not done | Needs Postgres and the server. |
+| T-097 | W6 | TL | Scale: read replicas, partitioning, caching | Not done | Needs the server. |
 | T-098 | W7 | AI1 | AI safety sign-off (model cards, kill switch) | Partly | AI can be switched off with one setting; model cards are a team task. |
 | T-099 | W7 | AI1 | Prompt caching and cost reduction | Not done | Not started. |
 | T-100 | W7 | AI1 | Pharmacist AI: substitutes and interaction check at dispensing | Dropped by Omar | Pharmacy work dropped; labs with home visits instead. |

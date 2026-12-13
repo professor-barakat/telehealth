@@ -1,24 +1,25 @@
 import { describe, expect, it } from "vitest";
-import Database from "better-sqlite3";
 import { PrismaClient } from "@/generated/prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { adapterFor } from "@/server/db-adapter";
 import { db } from "@/server/db";
 import { lookupPatient } from "@/server/mpi";
 import { decryptField, encryptField, isEncrypted, keyIdOf, keyring } from "@/lib/field-crypto";
 import { rotateFieldKey } from "../../scripts/rotate-field-key";
 import { makePatient } from "../support/factory";
 
-const file = "prisma/test.db";
-const stored = (id: string) => (new Database(file, { readonly: true }).prepare("SELECT nationalId FROM PatientProfile WHERE id = ?").get(id) as { nationalId: string | null }).nationalId;
+// A client without the encryption extension sees what is really stored. Works on SQLite and Postgres.
+const raw = new PrismaClient({ adapter: adapterFor() });
+const stored = async (id: string) =>
+  (await raw.$queryRaw<{ nationalId: string | null }[]>`SELECT "nationalId" FROM "PatientProfile" WHERE "id" = ${id}`)[0].nationalId;
 const K1 = "1".repeat(64), K2 = "2".repeat(64);
 
 describe("national ID encryption at rest (T-131)", () => {
   it("stores no national ID in plain text, while the app reads and looks it up normally", async () => {
     const { patient } = await makePatient();
     await db.patientProfile.update({ where: { id: patient.id }, data: { nationalId: "29912011234573" } });
-    const raw = stored(patient.id)!;
-    expect(isEncrypted(raw)).toBe(true);
-    expect(raw).not.toContain("2991201");
+    const value = (await stored(patient.id))!;
+    expect(isEncrypted(value)).toBe(true);
+    expect(value).not.toContain("2991201");
     expect((await db.patientProfile.findUniqueOrThrow({ where: { id: patient.id } })).nationalId).toBe("29912011234573");
     // nested read through the user
     const u = await db.user.findFirstOrThrow({ where: { patient: { id: patient.id } }, include: { patient: true } });
@@ -30,8 +31,8 @@ describe("national ID encryption at rest (T-131)", () => {
     expect(await db.patientProfile.count({ where: { nationalId: { in: ["29912011234573", "nope"] } } })).toBe(1);
   });
 
-  it("encrypts the seeded demo patients too", () => {
-    const rows = new Database(file, { readonly: true }).prepare("SELECT nationalId FROM PatientProfile WHERE nationalId IS NOT NULL").all() as { nationalId: string }[];
+  it("encrypts the seeded demo patients too", async () => {
+    const rows = await raw.$queryRaw<{ nationalId: string }[]>`SELECT "nationalId" FROM "PatientProfile" WHERE "nationalId" IS NOT NULL`;
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((r) => isEncrypted(r.nationalId))).toBe(true);
   });
@@ -51,20 +52,17 @@ describe("national ID encryption at rest (T-131)", () => {
 
   it("re-encrypts every row with the new key and encrypts rows left in plain text", async () => {
     const { patient } = await makePatient();
-    const sql = new Database(file);
-    sql.prepare("UPDATE PatientProfile SET nationalId = ? WHERE id = ?").run("29001011234569", patient.id); // a row from before encryption
-    sql.close();
-    const raw = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: `file:./${file}` }) });
+    await raw.$executeRaw`UPDATE "PatientProfile" SET "nationalId" = ${"29001011234569"} WHERE "id" = ${patient.id}`; // a row from before encryption
     const before = process.env.FIELD_ENCRYPTION_KEYS;
     try {
       const r1 = await rotateFieldKey(raw, () => {});
       expect(r1.left).toBe(0);
-      expect(isEncrypted(stored(patient.id))).toBe(true);
+      expect(isEncrypted(await stored(patient.id))).toBe(true);
       const oldId = keyring()[0].id;
       process.env.FIELD_ENCRYPTION_KEYS = `v2:${K2},${oldId}:${"0".repeat(56)}deadbeef`;
       const r2 = await rotateFieldKey(raw, () => {});
       expect(r2.changed).toBe(r2.total);
-      expect(keyIdOf(stored(patient.id)!)).toBe("v2");
+      expect(keyIdOf((await stored(patient.id))!)).toBe("v2");
       expect((await db.patientProfile.findUniqueOrThrow({ where: { id: patient.id } })).nationalId).toBe("29001011234569");
     } finally {
       // put every row back on the test key so later tests can look them up
@@ -73,7 +71,6 @@ describe("national ID encryption at rest (T-131)", () => {
       process.env.FIELD_ENCRYPTION_KEYS = `dev:${"0".repeat(56)}deadbeef,v2:${K2}`;
       await rotateFieldKey(raw, () => {});
       if (before) process.env.FIELD_ENCRYPTION_KEYS = before; else delete process.env.FIELD_ENCRYPTION_KEYS;
-      await raw.$disconnect();
     }
   });
 });

@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config";
 import path from "node:path";
+import { testDatabaseUrl } from "./tests/support/database-url";
 
 export default defineConfig({
   resolve: {
@@ -14,7 +15,7 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     globalSetup: ["tests/support/global-setup.ts"],
     env: {
-      DATABASE_URL: "file:./prisma/test.db",
+      DATABASE_URL: testDatabaseUrl(),
       SESSION_SECRET: "test-session-secret-at-least-32-characters-long",
       AI_PROVIDER: "mock",
     },

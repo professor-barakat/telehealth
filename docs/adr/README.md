@@ -8,7 +8,7 @@
 | 004 | Outbox table for notifications and webhooks, not a queue server | Accepted |
 | 005 | Hash-chained audit log in the main database | Accepted |
 | 006 | Labs with home visits instead of pharmacies | Accepted (Omar, Dec 13) |
-| 007 | SQLite now, Postgres before staging | Proposed |
+| 007 | SQLite for development, Postgres 16 for staging and production | Accepted |
 
 ## 001 One app
 
@@ -36,4 +36,4 @@
 
 ## 007 Postgres
 
-**Proposed:** move to Postgres 16 with Prisma's `pg` adapter before staging, then add row-level security per hospital (T-031). Needs the packages `@prisma/adapter-pg` and `pg`.
+**Decision:** both, chosen by `DATABASE_URL`. SQLite keeps development at zero setup; Postgres 16 runs staging and production, with SQL migrations and its own CI job running the full test suite (`docs/database.md`). Row-level security per hospital (T-031) comes next.

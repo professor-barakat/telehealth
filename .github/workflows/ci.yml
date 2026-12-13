@@ -55,3 +55,42 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://localhost:3000/login > /dev/null && break; sleep 1; done
       - name: Dynamic scan
         run: npm run security:dast -- http://localhost:3000
+
+  # T-005: the same tests against PostgreSQL 16, through the Postgres migrations
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: telehealth
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: telehealth_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U telehealth"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_PROVIDER: postgresql
+      TEST_DATABASE_URL: postgresql://telehealth:ci-only-password@localhost:5432/telehealth_test
+      SESSION_SECRET: ci-only-session-secret-at-least-32-characters
+      AI_PROVIDER: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generate the client for PostgreSQL
+        run: npx prisma generate
+      - name: Check the migrations match the schema
+        env:
+          SHADOW_DATABASE_URL: postgresql://telehealth:ci-only-password@localhost:5432/telehealth_shadow
+          PGPASSWORD: ci-only-password
+        run: |
+          psql -h localhost -U telehealth -d telehealth_test -c "CREATE DATABASE telehealth_shadow"
+          npx prisma migrate diff --from-migrations prisma/postgres/migrations --to-schema prisma/postgres/schema.prisma --exit-code
+      - run: npm run typecheck
+      - run: npm test

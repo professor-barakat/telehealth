@@ -1,6 +1,6 @@
 // TeleHealth Platform — database schema
-// Dev uses SQLite (zero setup). For production switch `provider` to "postgresql"
-// and the adapter in src/server/db.ts to @prisma/adapter-pg (see docs/ARCHITECTURE.md).
+// Dev uses SQLite (zero setup). PostgreSQL uses a generated copy of this file,
+// prisma/postgres/schema.prisma (`npm run db:pg-schema`); see docs/database.md.
 
 generator client {
   provider = "prisma-client"
