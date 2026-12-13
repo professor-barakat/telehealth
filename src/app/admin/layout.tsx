@@ -11,6 +11,7 @@ import {
   Settings,
   DatabaseZap,
   GitMerge,
+  Wallet,
 } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shared/AppShell";
 
@@ -44,6 +45,12 @@ const navItems: NavItem[] = [
     labelAr: "المرضى المكررين",
     href: "/admin/patients",
     icon: <GitMerge className="w-4 h-4" />,
+  },
+  {
+    label: "Payments",
+    labelAr: "المدفوعات",
+    href: "/admin/payments",
+    icon: <Wallet className="w-4 h-4" />,
   },
   {
     label: "Data Migration",

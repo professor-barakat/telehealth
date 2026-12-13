@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Calendar, Clock, Star, CheckCircle2, Sparkles, Mic, MicOff, Siren, Stethoscope, XCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { api, useApi } from "@/lib/api";
 import { formatDate, formatTime, getStatusColor, getInitials, cn } from "@/lib/utils";
 import { clinicToday } from "@/lib/time";
@@ -9,7 +10,8 @@ import { AIMeta, Badge, Button, Card, Empty, ErrorBox, Field, Loading, PageHeade
 import { useSpeech } from "@/components/useSpeech";
 
 interface Doctor { id: string; name: string; specialty: string; bio: string | null; rating: number | null; yearsOfExperience: number | null; consultationFee: number | null; workingDays: number[] }
-interface Apt { id: string; scheduledAt: string; status: string; type: string; doctorName: string; doctorSpecialty: string }
+interface Apt { id: string; scheduledAt: string; status: string; type: string; doctorName: string; doctorSpecialty: string; fee: number | null; payment: { status: string; refundedEgp: number } | null }
+const PAY_AR: Record<string, string> = { pending: "مستني الدفع", paid: "مدفوع", failed: "الدفع فشل", partially_refunded: "رجعلك جزء", refunded: "رجعلك المبلغ" };
 interface Triage { id: string; specialty: string; urgency: "emergency" | "urgent" | "routine"; redFlags: string[]; adviceAr: string; followUpQuestionsAr: string[]; confidence: number; provider: string; model: string }
 interface Slot { time: string; startsAt: string; available: boolean }
 interface WaitEntry { id: string; doctorId: string | null; specialty: string | null; fromDate: string; toDate: string; autoBook: boolean; status: string }
@@ -68,6 +70,15 @@ export default function PatientAppointmentsPage() {
       // slot may have been taken meanwhile → refresh
       api<{ slots: Slot[] }>(`/api/doctors/${doctor.id}/slots?date=${date}`).then((r) => setSlots(r.slots));
     } finally { setBooking(false); }
+  };
+
+  // T-070: start a payment and go to the checkout page
+  const router = useRouter();
+  const pay = async (id: string) => {
+    try {
+      const r = await api<{ checkoutUrl: string }>("/api/payments", { method: "POST", json: { kind: "appointment", refId: id } });
+      router.push(r.checkoutUrl);
+    } catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
   };
 
   const cancel = async (id: string) => {
@@ -216,6 +227,10 @@ export default function PatientAppointmentsPage() {
                 <div className="flex items-center gap-3 text-xs text-slate-500">
                   <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{formatDate(a.scheduledAt)}</span>
                   <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{formatTime(a.scheduledAt)}</span>
+                  {a.payment && <Badge>{PAY_AR[a.payment.status] ?? a.payment.status}{a.payment.refundedEgp ? ` (${a.payment.refundedEgp} ج)` : ""}</Badge>}
+                  {["scheduled", "confirmed"].includes(a.status) && !!a.fee && !["paid", "partially_refunded"].includes(a.payment?.status ?? "") && (
+                    <button onClick={() => pay(a.id)} className="text-blue-600 hover:underline">ادفع {a.fee} ج</button>
+                  )}
                   {["scheduled", "confirmed"].includes(a.status) && new Date(a.scheduledAt) > new Date() && (
                     <button onClick={() => cancel(a.id)} className="text-rose-600 hover:underline">إلغاء</button>
                   )}

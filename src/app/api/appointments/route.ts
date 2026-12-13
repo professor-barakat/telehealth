@@ -20,12 +20,16 @@ export const GET = handle(async () => {
       triage: { select: { urgency: true, redFlags: true, suggestedSpecialty: true } },
     },
   });
+  // T-070: latest payment state per appointment
+  const pays = await db.payment.findMany({ where: { kind: "appointment", refId: { in: list.map((a) => a.id) } }, orderBy: { createdAt: "asc" }, select: { refId: true, status: true, refundedPiasters: true } });
+  const payOf = new Map(pays.map((p) => [p.refId, p]));
   return ok(
     list.map((a) => ({
       id: a.id, scheduledAt: a.scheduledAt, duration: a.duration, status: a.status, type: a.type, reason: a.reason,
       doctorId: a.doctorId, doctorName: a.doctor.user.name, doctorSpecialty: a.doctor.specialty,
       patientId: a.patientId, patientName: a.patient.user.name,
       hasIntake: a.intake.length > 0, triage: a.triage,
+      fee: a.doctor.consultationFee, payment: payOf.get(a.id) ? { status: payOf.get(a.id)!.status, refundedEgp: payOf.get(a.id)!.refundedPiasters / 100 } : null,
     }))
   );
 });

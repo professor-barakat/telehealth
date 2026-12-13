@@ -772,3 +772,37 @@ model MpiNotDuplicate {
 
   @@unique([aId, bId])
 }
+
+// T-070: one payment for one appointment or lab order.
+model Payment {
+  id               String         @id @default(cuid()) // also the merchant reference sent to the gateway
+  kind             String // appointment | lab_order
+  refId            String
+  patientId        String
+  amountPiasters   Int
+  currency         String         @default("EGP")
+  provider         String // fake | paymob | fawry
+  providerRef      String? // the gateway's transaction or reference number
+  status           String         @default("pending") // pending | paid | failed | partially_refunded | refunded
+  refundedPiasters Int            @default(0)
+  paidAt           DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  events           PaymentEvent[]
+
+  @@index([kind, refId])
+  @@index([patientId, createdAt])
+}
+
+// T-070: every gateway callback and refund, kept once (the unique key drops repeated callbacks).
+model PaymentEvent {
+  id             String   @id @default(cuid())
+  paymentId      String
+  payment        Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  key            String   @unique // provider:eventId
+  type           String // paid | failed | refunded | refund_requested | amount_mismatch
+  amountPiasters Int?
+  byUserId       String?
+  note           String?
+  createdAt      DateTime @default(now())
+}

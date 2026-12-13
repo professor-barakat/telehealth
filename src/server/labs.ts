@@ -5,6 +5,7 @@ import { ApiError, strArray } from "./http";
 import { audit, notify } from "./audit";
 import type { CurrentUser } from "./auth";
 import { assertCanAccessPatient } from "./auth";
+import { refundOnCancel } from "./payments";
 import { byLoinc, STANDARD_CODES } from "@/lib/migration/codes";
 import { addMinutes, clinicLocalToUtc, clinicToday, dayOfWeek } from "@/lib/time";
 import {
@@ -417,6 +418,8 @@ export async function cancelLabOrder(user: CurrentUser, orderId: string, reason:
   });
   await logEvent(order.id, "cancelled", user.id, reason);
   await audit(user.id, "CANCEL", "lab_orders", order.id, reason);
+  // T-070: give back what the refund rule says, if the order was paid
+  await refundOnCancel("lab_order", order.id, user.role === "patient" ? "patient" : user.role === "lab" ? "lab" : "doctor", user.id);
   if (user.role !== "patient") await notify(order.patient.user.id, "تم إلغاء طلب التحاليل", `${order.number}: ${reason}`, "result");
   if (order.collector && order.collector.userId !== user.id) await notify(order.collector.userId, "زيارة اتلغت", order.number, "appointment");
   return (await loadOrder(order.id))!;

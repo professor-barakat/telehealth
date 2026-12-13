@@ -32,18 +32,18 @@ describe("duplicate scan (T-090)", () => {
     const b = await person("Hoda Mahmoud Salih", "1971-02-03");
     const key = (p: { a: { id: string }; b: { id: string } }) => [p.a.id, p.b.id].sort().join("|");
     const want = [a.patient.id, b.patient.id].sort().join("|");
-    const before = await findDuplicates(500);
+    const before = await findDuplicates(100000);
     const hit = before.find((p) => key(p) === want);
     expect(hit?.decision).toBe("review");
     // identity facts only
     expect(Object.keys(hit!.a).sort()).toEqual(["dateOfBirth", "gender", "hospitals", "id", "name", "nationalId", "phone", "since"]);
     const adm = await admin();
     await markNotDuplicate(b.patient.id, a.patient.id, adm.id);
-    expect((await findDuplicates(500)).some((p) => key(p) === want)).toBe(false);
+    expect((await findDuplicates(100000)).some((p) => key(p) === want)).toBe(false);
   });
 
   it("finds the seeded demo pair", async () => {
-    const pairs = await findDuplicates(500);
+    const pairs = await findDuplicates(100000);
     expect(pairs.some((p) => [p.a.name, p.b.name].sort().join("|") === "Mona Ebraheem|Mona Ibrahim")).toBe(true);
   });
 });

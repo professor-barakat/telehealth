@@ -49,6 +49,7 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/admin/mpi/duplicates` | admin |
 | `/admin/mpi/merge` | admin |
 | `/admin/mpi/not-duplicate` | admin |
+| `/admin/payments/[id]/refund` | admin |
 | `/admin/stats` | admin |
 | `/admin/users/[id]` | admin |
 | `/admin/users` | admin |
@@ -131,6 +132,11 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/patient/overview` | patient |
 | `/patient/profile` | patient |
 | `/patients/[id]/observations` | doctor, patient |
+| `/payments/[id]/demo` | patient |
+| `/payments/callback/fake` | public |
+| `/payments/callback/fawry` | public |
+| `/payments/callback/paymob` | public |
+| `/payments` | admin, patient |
 | `/prescriptions/[id]/cancel` | doctor |
 | `/prescriptions/[id]` | doctor, patient |
 | `/prescriptions/check` | doctor |
