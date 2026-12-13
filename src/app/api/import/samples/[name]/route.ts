@@ -9,6 +9,7 @@ const SAMPLES: Record<string, string> = {
   "labs.csv": "text/csv; charset=utf-8",
   "imaging.csv": "text/csv; charset=utf-8",
   "fhir-bundle.json": "application/json",
+  "lab-results.hl7": "text/plain; charset=utf-8",
   "dicom-ct-001.dcm": "application/dicom",
   "dicom-ct-002.dcm": "application/dicom",
   "dicom-mr-001.dcm": "application/dicom",

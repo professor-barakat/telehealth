@@ -6,7 +6,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Building2, ScanLine, FlaskConical, FileJson, FileSpreadsheet, Upload, Plus, ArrowRight, ArrowLeft,
-  CheckCircle2, Loader2, Database, History, ShieldAlert, Server, Sparkles,
+  CheckCircle2, Loader2, Database, History, ShieldAlert, Server, Sparkles, FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SOURCE_LABELS, type BatchCounts, type ColumnMapping, type PreviewRow, type RowDecision, type RowStatus, type SourceType } from "@/lib/migration/types";
@@ -23,6 +23,7 @@ const SOURCE_ICONS: Record<SourceType, React.ReactNode> = {
   csv_labs: <FlaskConical className="w-5 h-5" />,
   csv_imaging: <FileSpreadsheet className="w-5 h-5" />,
   fhir: <FileJson className="w-5 h-5" />,
+  hl7: <FileText className="w-5 h-5" />,
   dicom: <ScanLine className="w-5 h-5" />,
   dicomweb: <Server className="w-5 h-5" />,
 };
@@ -31,6 +32,7 @@ const SAMPLES: Partial<Record<SourceType, string[]>> = {
   csv_labs: ["labs.csv"],
   csv_imaging: ["imaging.csv"],
   fhir: ["fhir-bundle.json"],
+  hl7: ["lab-results.hl7"],
   dicom: ["dicom-ct-001.dcm", "dicom-ct-002.dcm", "dicom-mr-001.dcm", "dicom-cr-001.dcm"],
 };
 const isCsv = (s: SourceType | null) => s === "csv_patients" || s === "csv_labs" || s === "csv_imaging";

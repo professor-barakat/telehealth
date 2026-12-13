@@ -1,9 +1,10 @@
 // Shared types of the migration (import) module. Used by the server pipeline and the admin wizard.
 
-export type SourceType = "fhir" | "csv_patients" | "csv_labs" | "csv_imaging" | "dicom" | "dicomweb";
+export type SourceType = "fhir" | "hl7" | "csv_patients" | "csv_labs" | "csv_imaging" | "dicom" | "dicomweb";
 
 export const SOURCE_LABELS: Record<SourceType, { en: string; ar: string; accept: string }> = {
   fhir: { en: "FHIR R4 Bundle (JSON)", ar: "ملف FHIR من الـ HIS", accept: ".json,application/json" },
+  hl7: { en: "HL7 v2 messages (ADT / ORU)", ar: "رسايل HL7 من الـ HIS أو المعمل", accept: ".hl7,.txt,text/plain" },
   csv_patients: { en: "Patients CSV", ar: "شيت المرضى", accept: ".csv,text/csv" },
   csv_labs: { en: "Lab results CSV", ar: "شيت نتائج التحاليل", accept: ".csv,text/csv" },
   csv_imaging: { en: "Imaging studies CSV (RIS export)", ar: "شيت دراسات الأشعة", accept: ".csv,text/csv" },

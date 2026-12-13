@@ -4,6 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { csvRowsToRecords, isCsvSource, parseCsvText, suggestMapping } from "@/lib/migration/csv";
 import { parseFhirBundle } from "@/lib/migration/fhir";
+import { hl7ToRows } from "@/lib/migration/hl7";
 import type { ColumnMapping, ParsedRow, SourceType } from "@/lib/migration/types";
 import { dicomFilesToRows } from "./dicom";
 import { ApiError } from "@/server/http";
@@ -50,6 +51,12 @@ export async function parseUpload(sourceType: SourceType, files: File[], mapping
       throw new ApiError(400, "الملف مش JSON صالح");
     }
     return { rows: parseFhirBundle(json) };
+  }
+  if (sourceType === "hl7") {
+    const text = (await Promise.all(files.map(async (f) => decodeText(new Uint8Array(await f.arrayBuffer()))))).join("\r");
+    const rows = hl7ToRows(text);
+    if (!rows.length) throw new ApiError(400, "الملف مفيهوش رسايل HL7 (كل رسالة لازم تبدأ بـ MSH)");
+    return { rows };
   }
   if (sourceType === "dicom") {
     const dir = stagingDir();

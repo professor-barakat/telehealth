@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { db } from "@/server/db";
 import { audit } from "@/server/audit";
 import { resolveCode, type HospitalCodeMapping } from "@/lib/migration/codes";
+import { convertToPlatformUnit } from "@/lib/migration/units";
 import { nameSimilarity } from "@/lib/migration/normalize";
 import { parseNationalId } from "@/lib/migration/national-id";
 import type {
@@ -248,7 +249,11 @@ export async function buildPreview(
       } else {
         rec.loinc = code.loinc;
         rec.label = code.label;
-        rec.unit = rec.unit || code.unit;
+        const conv = convertToPlatformUnit(code.loinc, rec.value, rec.unit || code.unit);
+        if (conv.converted) base.messages.push(`اتحولت الوحدة من ${rec.unit} لـ ${conv.unit}`);
+        if (conv.unknownUnit) base.messages.push(`الوحدة "${conv.unknownUnit}" مش معروفة للتحليل ده: راجع القيمة`);
+        rec.value = conv.value;
+        rec.unit = conv.unit || code.unit;
         const key = `${base.patientId ?? "b" + base.batchPatientIndex}|${code.platformCode}|${rec.takenAt}|${rec.value}`;
         let dup = seenObs.has(key);
         if (!dup && base.patientId) {
