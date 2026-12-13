@@ -1,0 +1,1008 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:p-0",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p-0",
+        "identifier": [
+          {
+            "system": "http://eg.gov/national-id",
+            "value": "25402282168234"
+          },
+          {
+            "system": "urn:kasr-alainy:mrn",
+            "type": {
+              "coding": [
+                {
+                  "code": "MR"
+                }
+              ]
+            },
+            "value": "240020"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "text": "سامح رمضان صلاح السيد"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1954-02-28",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "01017880853"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-0-0",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "4548-4"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "HbA1c"
+            }
+          ],
+          "text": "HbA1c"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-0"
+        },
+        "effectiveDateTime": "2025-11-07T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 6.2,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-0-1",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "718-7"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "Hb"
+            }
+          ],
+          "text": "Hb"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-0"
+        },
+        "effectiveDateTime": "2025-04-17T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 9.9,
+          "unit": "g/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:p-1",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p-1",
+        "identifier": [
+          {
+            "system": "http://eg.gov/national-id",
+            "value": "25210170166809"
+          },
+          {
+            "system": "urn:kasr-alainy:mrn",
+            "type": {
+              "coding": [
+                {
+                  "code": "MR"
+                }
+              ]
+            },
+            "value": "240021"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "text": "مريم جمال أحمد الجمال"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1952-10-17",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "01104544803"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-1-0",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "4548-4"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "سكر تراكمي"
+            }
+          ],
+          "text": "سكر تراكمي"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-1"
+        },
+        "effectiveDateTime": "2025-07-27T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 8.8,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-1-1",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1558-6"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "FBS"
+            }
+          ],
+          "text": "FBS"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-1"
+        },
+        "effectiveDateTime": "2025-09-23T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 111.8,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:p-2",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p-2",
+        "identifier": [
+          {
+            "system": "http://eg.gov/national-id",
+            "value": "26305041211716"
+          },
+          {
+            "system": "urn:kasr-alainy:mrn",
+            "type": {
+              "coding": [
+                {
+                  "code": "MR"
+                }
+              ]
+            },
+            "value": "240022"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "text": "مصطفى شريف أحمد المصري"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1963-05-04",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "01195332766"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-2-0",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1558-6"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "FBS"
+            }
+          ],
+          "text": "FBS"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-2"
+        },
+        "effectiveDateTime": "2025-01-12T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 132.3,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-2-1",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1558-6"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "FBS"
+            }
+          ],
+          "text": "FBS"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-2"
+        },
+        "effectiveDateTime": "2025-12-03T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 130.4,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:p-3",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p-3",
+        "identifier": [
+          {
+            "system": "http://eg.gov/national-id",
+            "value": "27709191678861"
+          },
+          {
+            "system": "urn:kasr-alainy:mrn",
+            "type": {
+              "coding": [
+                {
+                  "code": "MR"
+                }
+              ]
+            },
+            "value": "240023"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "text": "سلمى عادل جمال عبد الفتاح"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1977-09-19",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "01128650580"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-3-0",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1558-6"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "FBS"
+            }
+          ],
+          "text": "FBS"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-3"
+        },
+        "effectiveDateTime": "2025-11-04T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 114.8,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-3-1",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2089-1"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "LDL"
+            }
+          ],
+          "text": "LDL"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-3"
+        },
+        "effectiveDateTime": "2025-07-01T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 161.0,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:p-4",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p-4",
+        "identifier": [
+          {
+            "system": "http://eg.gov/national-id",
+            "value": "25510030270853"
+          },
+          {
+            "system": "urn:kasr-alainy:mrn",
+            "type": {
+              "coding": [
+                {
+                  "code": "MR"
+                }
+              ]
+            },
+            "value": "240024"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "text": "عمر فتحي عبد الرحمن حسانين"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1955-10-03",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "01134090309"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-4-0",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2089-1"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "LDL"
+            }
+          ],
+          "text": "LDL"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-4"
+        },
+        "effectiveDateTime": "2025-11-26T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 130.0,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-4-1",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2089-1"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "LDL"
+            }
+          ],
+          "text": "LDL"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-4"
+        },
+        "effectiveDateTime": "2025-04-24T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 79.0,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:p-5",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p-5",
+        "identifier": [
+          {
+            "system": "http://eg.gov/national-id",
+            "value": "28304061247341"
+          },
+          {
+            "system": "urn:kasr-alainy:mrn",
+            "type": {
+              "coding": [
+                {
+                  "code": "MR"
+                }
+              ]
+            },
+            "value": "240025"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "text": "سلمى سمير سيد حسانين"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1983-04-06",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "01285517963"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-5-0",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1742-6"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "SGPT"
+            }
+          ],
+          "text": "SGPT"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-5"
+        },
+        "effectiveDateTime": "2025-02-21T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 42.7,
+          "unit": "U/L"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-5-1",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1558-6"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "FBS"
+            }
+          ],
+          "text": "FBS"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-5"
+        },
+        "effectiveDateTime": "2025-04-03T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 85.1,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:p-6",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p-6",
+        "identifier": [
+          {
+            "system": "http://eg.gov/national-id",
+            "value": "27103031296735"
+          },
+          {
+            "system": "urn:kasr-alainy:mrn",
+            "type": {
+              "coding": [
+                {
+                  "code": "MR"
+                }
+              ]
+            },
+            "value": "240026"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "text": "خالد سمير سيد الجمال"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1971-03-03",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "01536817643"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-6-0",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1558-6"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "FBS"
+            }
+          ],
+          "text": "FBS"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-6"
+        },
+        "effectiveDateTime": "2025-03-27T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 154.9,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-6-1",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1558-6"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "FBS"
+            }
+          ],
+          "text": "FBS"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-6"
+        },
+        "effectiveDateTime": "2025-12-19T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 138.4,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:p-7",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p-7",
+        "identifier": [
+          {
+            "system": "http://eg.gov/national-id",
+            "value": "27805142498364"
+          },
+          {
+            "system": "urn:kasr-alainy:mrn",
+            "type": {
+              "coding": [
+                {
+                  "code": "MR"
+                }
+              ]
+            },
+            "value": "240027"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "text": "إيمان رمضان محمد الجمال"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1978-05-14",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "01111577207"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-7-0",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "4548-4"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "سكر تراكمي"
+            }
+          ],
+          "text": "سكر تراكمي"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-7"
+        },
+        "effectiveDateTime": "2025-06-25T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 6.1,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-7-1",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1558-6"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "FBS"
+            }
+          ],
+          "text": "FBS"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-7"
+        },
+        "effectiveDateTime": "2025-01-20T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 84.4,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:p-8",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p-8",
+        "identifier": [
+          {
+            "system": "http://eg.gov/national-id",
+            "value": "27508061256572"
+          },
+          {
+            "system": "urn:kasr-alainy:mrn",
+            "type": {
+              "coding": [
+                {
+                  "code": "MR"
+                }
+              ]
+            },
+            "value": "240028"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "text": "علي محمد حسين الشافعي"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1975-08-06",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "01259258028"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-8-0",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "Creat"
+            }
+          ],
+          "text": "Creat"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-8"
+        },
+        "effectiveDateTime": "2025-10-13T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 1.4,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-8-1",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1558-6"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "FBS"
+            }
+          ],
+          "text": "FBS"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-8"
+        },
+        "effectiveDateTime": "2025-08-08T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 94.3,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:p-9",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p-9",
+        "identifier": [
+          {
+            "system": "http://eg.gov/national-id",
+            "value": "28003311471427"
+          },
+          {
+            "system": "urn:kasr-alainy:mrn",
+            "type": {
+              "coding": [
+                {
+                  "code": "MR"
+                }
+              ]
+            },
+            "value": "240029"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "text": "آية حسين عبد الرحمن السيد"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1980-03-31",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "01507850986"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-9-0",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "4548-4"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "سكر تراكمي"
+            }
+          ],
+          "text": "سكر تراكمي"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-9"
+        },
+        "effectiveDateTime": "2025-08-02T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 6.3,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:o-9-1",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2089-1"
+            },
+            {
+              "system": "urn:kasr-alainy:lab",
+              "code": "LDL"
+            }
+          ],
+          "text": "LDL"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-9"
+        },
+        "effectiveDateTime": "2025-05-15T09:30:00+02:00",
+        "valueQuantity": {
+          "value": 152.5,
+          "unit": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:img-1",
+      "resource": {
+        "resourceType": "ImagingStudy",
+        "status": "available",
+        "subject": {
+          "reference": "urn:uuid:p-0"
+        },
+        "identifier": [
+          {
+            "system": "urn:dicom:uid",
+            "value": "urn:oid:1.2.826.0.1.3680043.8.498.22634707199992035494585671694919944652"
+          }
+        ],
+        "started": "2025-06-12T11:00:00+02:00",
+        "modality": [
+          {
+            "system": "http://dicom.nema.org/resources/ontology/DCM",
+            "code": "CT"
+          }
+        ],
+        "description": "CT Chest HRCT",
+        "numberOfInstances": 240,
+        "series": [
+          {
+            "uid": "1.2.826.0.1.3680043.8.498.89030555173446075242584579496678207752",
+            "modality": {
+              "code": "CT"
+            },
+            "bodySite": {
+              "display": "Chest"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:rep-1",
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "status": "final",
+        "code": {
+          "text": "CT Chest report"
+        },
+        "subject": {
+          "reference": "urn:uuid:p-0"
+        },
+        "imagingStudy": [
+          {
+            "reference": "urn:uuid:img-1"
+          }
+        ],
+        "conclusion": "Mild bilateral basal ground-glass opacities. No consolidation or effusion."
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:x",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "status": "active"
+      }
+    }
+  ]
+}

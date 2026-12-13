@@ -1,0 +1,17 @@
+﻿Accession,Study UID,MRN,National ID,Patient Name,Modality,Exam,Body Part,Exam Date,Report
+RAD70000,,240000,26805102458175,طارق جمال شريف رضوان,MRI,MRI Brain,HEAD,2025-12-16,
+RAD70001,1.2.826.0.1.3680043.8.498.81979379599585840782333424896161319373,240001,30002111307582,شيماء عبد الله رمضان حسانين,سونار,Abdominal ultrasound,ABDOMEN,2025-03-01,Impression: no acute findings on abdominal ultrasound.
+RAD70002,1.2.826.0.1.3680043.8.498.80122602758152311198691639029490518792,240002,26504101285174,عمر سمير شريف النجار,CT,CT Chest without contrast,CHEST,2025-07-11,
+RAD70003,,240003,27006051227801,منى سمير رمضان البنا,MRI,MRI Brain,HEAD,2025-11-11,Impression: no acute findings on mri brain.
+RAD70004,1.2.826.0.1.3680043.8.498.74428968578825843565109763214228193363,240004,25512070135992,طارق سمير شريف الجمال,سونار,Abdominal ultrasound,ABDOMEN,2025-09-30,
+RAD70005,1.2.826.0.1.3680043.8.498.9156726659916072533578797245841105911,240005,29601201401165,مريم رمضان صلاح رضوان,CT,CT Abdomen & Pelvis with contrast,ABDOMEN,2026-03-12,Impression: no acute findings on ct abdomen & pelvis with contrast.
+RAD70006,,240006,27209260194032,حسن رمضان محمد الشافعي,CT,CT Abdomen & Pelvis with contrast,ABDOMEN,2025-08-15,
+RAD70007,1.2.826.0.1.3680043.8.498.62366246316762138049043989809825690223,240007,25610271787183,سلمى فتحي سمير السيد,X-Ray,Chest X-ray PA,CHEST,2025-12-25,Impression: no acute findings on chest x-ray pa.
+RAD70008,1.2.826.0.1.3680043.8.498.73840354648119040875527803817692978740,240008,27206022197379,علي محمد عادل الشافعي,MRI,MRI Brain,HEAD,2026-02-22,
+RAD70009,,240009,28112280198628,أسماء صلاح عادل النجار,سونار,Abdominal ultrasound,ABDOMEN,2025-10-14,Impression: no acute findings on abdominal ultrasound.
+RAD70010,1.2.826.0.1.3680043.8.498.86933107823482871982548771609585554762,240010,28010292178433,يوسف جمال سيد رضوان,CT,CT Chest without contrast,CHEST,2025-11-14,
+RAD70011,1.2.826.0.1.3680043.8.498.91481588478756138496334399570568786194,240011,25911172444748,دينا حسين جمال المصري,CT,CT Abdomen & Pelvis with contrast,ABDOMEN,2025-06-23,Impression: no acute findings on ct abdomen & pelvis with contrast.
+RAD70012,,240040,29504040104955,كريم فتحي فتحي الشافعي,CT,CT Abdomen & Pelvis with contrast,ABDOMEN,2025-10-14,
+RAD70013,1.2.826.0.1.3680043.8.498.47419297104131502366125304423541505080,240041,30108071797001,نادية أحمد سمير الجمال,X-Ray,Chest X-ray PA,CHEST,2025-06-25,Impression: no acute findings on chest x-ray pa.
+RAD70014,1.2.826.0.1.3680043.8.498.34988476774928944124119704228026974072,240042,27904180185633,حسن عادل محمد منصور,CT,CT Chest without contrast,CHEST,2026-01-26,
+RAD70015,,240043,29106020199768,دينا فتحي عبد الله سليمان,CT,CT Chest without contrast,CHEST,2025-03-10,Impression: no acute findings on ct chest without contrast.

@@ -1,0 +1,467 @@
+// TeleHealth Platform — database schema
+// Dev uses SQLite (zero setup). For production switch `provider` to "postgresql"
+// and the adapter in src/server/db.ts to @prisma/adapter-pg (see docs/ARCHITECTURE.md).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ── Identity & access ─────────────────────────────────────
+
+model Department {
+  id          String          @id @default(cuid())
+  name        String          @unique
+  nameAr      String?
+  description String?
+  doctors     DoctorProfile[]
+}
+
+model User {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  passwordHash String
+  name         String
+  role         String // patient | doctor | admin
+  phone        String?
+  status       String          @default("active") // active | inactive
+  createdAt    DateTime        @default(now())
+  patient      PatientProfile?
+  doctor       DoctorProfile?
+  auditLogs    AuditLog[]
+}
+
+model PatientProfile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dateOfBirth        DateTime
+  gender             String // male | female
+  bloodType          String?
+  allergies          Json      // string[]
+  chronicConditions  Json      // string[]
+  currentMedications Json      // string[]
+  nationalId         String?  @unique
+  mrn                String?  @unique // hospital medical record number
+  emergencyContact   String?
+  consentTelehealth    Boolean @default(true)
+  consentTranscription Boolean @default(false)
+  consentAiProcessing  Boolean @default(true)
+
+  appointments   Appointment[]
+  intakeForms    IntakeForm[]
+  documents      Document[]
+  observations   Observation[]
+  imagingStudies ImagingStudy[]
+  prescriptions  Prescription[]
+  followUps      FollowUp[]
+  reminders      Reminder[]
+  triages        Triage[]
+  chatMessages   ChatMessage[]
+  aiOutputs      AIOutput[]
+
+  // ── migration module ──
+  homeHospitalId String?
+  homeHospital   Hospital?           @relation(fields: [homeHospitalId], references: [id])
+  importBatchId  String?
+  identifiers    PatientIdentifier[]
+}
+
+model DoctorProfile {
+  id                String         @id @default(cuid())
+  userId            String         @unique
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialty         String
+  departmentId      String?
+  department        Department?    @relation(fields: [departmentId], references: [id])
+  licenseNumber     String
+  bio               String?
+  yearsOfExperience Int?
+  rating            Float?
+  consultationFee   Int?
+  availability      Availability[]
+  appointments      Appointment[]
+  prescriptions     Prescription[]
+}
+
+model Availability {
+  id          String        @id @default(cuid())
+  doctorId    String
+  doctor      DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  dayOfWeek   Int // 0 = Sunday … 6 = Saturday (clinic time zone)
+  startTime   String // "09:00" clinic local time
+  endTime     String // "14:00"
+  slotMinutes Int
+}
+
+// ── Scheduling ────────────────────────────────────────────
+
+model Appointment {
+  id          String         @id @default(cuid())
+  patientId   String
+  patient     PatientProfile @relation(fields: [patientId], references: [id])
+  doctorId    String
+  doctor      DoctorProfile  @relation(fields: [doctorId], references: [id])
+  scheduledAt DateTime // stored in UTC
+  duration    Int
+  status      String         @default("scheduled") // scheduled | confirmed | in-progress | completed | cancelled | no-show
+  type        String         @default("initial") // initial | follow-up
+  reason      String?
+  triageId    String?
+  triage      Triage?        @relation(fields: [triageId], references: [id])
+  createdAt   DateTime       @default(now())
+  // Unique while the appointment is active; set to null on cancel so the slot can be re-booked.
+  // The DB unique constraint is what really prevents double booking under concurrent requests.
+  slotKey     String?        @unique
+
+  intake       IntakeForm[]
+  consultation Consultation?
+  soapNotes    SoapNote[]
+  followUps    FollowUp[]
+
+  @@index([doctorId, scheduledAt])
+  @@index([patientId, scheduledAt])
+}
+
+model Triage {
+  id                 String         @id @default(cuid())
+  patientId          String
+  patient            PatientProfile @relation(fields: [patientId], references: [id])
+  inputText          String
+  suggestedSpecialty String
+  urgency            String // emergency | urgent | routine
+  redFlags           Json           
+  advice             String
+  aiOutputId         String?
+  createdAt          DateTime       @default(now())
+  appointments       Appointment[]
+}
+
+// ── Before the visit ──────────────────────────────────────
+
+model IntakeForm {
+  id                  String         @id @default(cuid())
+  appointmentId       String
+  appointment         Appointment    @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  patientId           String
+  patient             PatientProfile @relation(fields: [patientId], references: [id])
+  rawText             String
+  inputMode           String         @default("text") // text | voice
+  structuredComplaint String?
+  confirmedByPatient  Boolean        @default(false)
+  createdAt           DateTime       @default(now())
+}
+
+model Document {
+  id            String         @id @default(cuid())
+  patientId     String
+  patient       PatientProfile @relation(fields: [patientId], references: [id])
+  appointmentId String?
+  name          String
+  type          String // lab_result | imaging | referral_letter | prescription | other
+  mimeType      String
+  sizeBytes     Int
+  storagePath   String // relative path inside UPLOAD_DIR (never under /public)
+  sha256        String
+  isExternal    Boolean        @default(false)
+  sourceSystem  String?
+  extractedText String?
+  status        String         @default("uploaded") // uploaded | processed | failed
+  uploadedAt    DateTime       @default(now())
+
+  // ── migration module ──
+  hospitalId    String?
+  importBatchId String?
+}
+
+// ── Clinical data ─────────────────────────────────────────
+
+model Observation {
+  id         String         @id @default(cuid())
+  patientId  String
+  patient    PatientProfile @relation(fields: [patientId], references: [id])
+  code       String // bp_systolic | bp_diastolic | heart_rate | spo2 | temperature | glucose | hba1c | weight | ldl ...
+  label      String
+  value      Float
+  unit       String?
+  source     String         @default("platform") // platform | patient | external | ai_extracted | migration
+  verified   Boolean        @default(false)
+  verifiedBy String?
+  documentId String?
+  takenAt    DateTime
+  createdAt  DateTime       @default(now())
+
+  @@index([patientId, code, takenAt])
+
+  // ── migration module ──
+  codeSystem    String? // LOINC | local
+  hospitalId    String?
+  importBatchId String?
+
+  @@index([importBatchId])
+}
+
+model ImagingStudy {
+  id               String         @id @default(cuid())
+  patientId        String
+  patient          PatientProfile @relation(fields: [patientId], references: [id])
+  modality         String // CR | CT | MR | US | DX ...
+  description      String
+  bodyPart         String?
+  studyDate        DateTime
+  studyInstanceUid String?        @unique // DICOM Study Instance UID
+  accessionNumber  String?
+  sourceSystem     String?
+  viewerUrl        String?
+  reportText       String?
+  status           String         @default("available") // pending | available | reported
+  documentId       String?
+  createdAt        DateTime       @default(now())
+
+  // ── migration module ──
+  hospitalId    String?
+  importBatchId String?
+
+  @@index([importBatchId])
+}
+
+// ── Visit ─────────────────────────────────────────────────
+
+model Consultation {
+  id                   String              @id @default(cuid())
+  appointmentId        String              @unique
+  appointment          Appointment         @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  status               String              @default("waiting") // waiting | in-progress | completed
+  transcriptionConsent Boolean             @default(false)
+  consentAt            DateTime?
+  startedAt            DateTime?
+  endedAt              DateTime?
+  segments             TranscriptSegment[]
+}
+
+model TranscriptSegment {
+  id             String       @id @default(cuid())
+  consultationId String
+  consultation   Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  speaker        String // patient | doctor
+  text           String
+  createdAt      DateTime     @default(now())
+}
+
+model SoapNote {
+  id               String      @id @default(cuid())
+  appointmentId    String
+  appointment      Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  subjective       String
+  objective        String
+  assessment       String
+  plan             String
+  icd10            Json         // [{code, description, confidence, accepted}]
+  status           String      @default("draft") // draft | signed | rejected
+  aiOutputId       String?
+  signedBy         String?
+  signedAt         DateTime?
+  patientSummaryAr String?
+  version          Int         @default(1)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}
+
+model Prescription {
+  id             String             @id @default(cuid())
+  patientId      String
+  patient        PatientProfile     @relation(fields: [patientId], references: [id])
+  doctorId       String
+  doctor         DoctorProfile      @relation(fields: [doctorId], references: [id])
+  appointmentId  String?
+  notes          String?
+  safetyAlerts   Json               
+  overrideReason String?
+  createdAt      DateTime           @default(now())
+  items          PrescriptionItem[]
+}
+
+model PrescriptionItem {
+  id             String       @id @default(cuid())
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medication     String
+  dosage         String
+  frequency      String
+  timesPerDay    Int          @default(1)
+  durationDays   Int          @default(7)
+  instructions   String?
+}
+
+model FollowUp {
+  id            String         @id @default(cuid())
+  appointmentId String?
+  appointment   Appointment?   @relation(fields: [appointmentId], references: [id])
+  patientId     String
+  patient       PatientProfile @relation(fields: [patientId], references: [id])
+  doctorId      String
+  instructions  String
+  dueDate       DateTime?
+  status        String         @default("pending") // pending | scheduled | completed
+  createdAt     DateTime       @default(now())
+}
+
+model Reminder {
+  id        String         @id @default(cuid())
+  patientId String
+  patient   PatientProfile @relation(fields: [patientId], references: [id])
+  kind      String // medication | follow_up | appointment
+  title     String
+  message   String
+  dueAt     DateTime
+  done      Boolean        @default(false)
+  sourceId  String?
+  createdAt DateTime       @default(now())
+
+  @@index([patientId, dueAt])
+}
+
+// ── AI ────────────────────────────────────────────────────
+
+model AIOutput {
+  id            String          @id @default(cuid())
+  serviceType   String
+  patientId     String?
+  patient       PatientProfile? @relation(fields: [patientId], references: [id])
+  appointmentId String?
+  status        String          @default("completed") // completed | failed
+  provider      String // anthropic | mock
+  model         String
+  content       Json
+  confidence    Float?
+  sources       Json             // [{type, id, label}]
+  reviewStatus  String          @default("pending") // pending | approved | edited | rejected
+  reviewedBy    String?
+  reviewedAt    DateTime?
+  error         String?
+  latencyMs     Int?
+  createdAt     DateTime        @default(now())
+
+  @@index([serviceType, createdAt])
+}
+
+model ChatMessage {
+  id        String         @id @default(cuid())
+  patientId String
+  patient   PatientProfile @relation(fields: [patientId], references: [id])
+  role      String // user | assistant
+  content   String
+  sources   Json           
+  escalate  Boolean        @default(false)
+  createdAt DateTime       @default(now())
+}
+
+// ── Platform ──────────────────────────────────────────────
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String // appointment | result | reminder | system | alert
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String
+  resource   String
+  resourceId String?
+  details    String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// ══ Migration module: hospitals / radiology centers onboarding ══
+
+model Hospital {
+  id          String              @id @default(cuid())
+  name        String
+  nameAr      String?
+  type        String              @default("hospital") // hospital | radiology_center | lab
+  city        String?
+  status      String              @default("onboarding") // onboarding | active | inactive
+  createdAt   DateTime            @default(now())
+  patients    PatientProfile[]
+  identifiers PatientIdentifier[]
+  batches     ImportBatch[]
+  mappings    CodeMapping[]
+}
+
+// A patient's record number at a given hospital (one patient can have an MRN at several hospitals)
+model PatientIdentifier {
+  id         String         @id @default(cuid())
+  patientId  String
+  patient    PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  hospitalId String
+  hospital   Hospital       @relation(fields: [hospitalId], references: [id])
+  system        String         @default("mrn") // mrn | pacs_patient_id
+  value         String
+  importBatchId String?
+  createdAt     DateTime       @default(now())
+
+  @@unique([hospitalId, system, value])
+}
+
+model ImportBatch {
+  id          String           @id @default(cuid())
+  hospitalId  String
+  hospital    Hospital         @relation(fields: [hospitalId], references: [id])
+  sourceType  String // fhir | csv_patients | csv_labs | csv_imaging | dicom | dicomweb
+  fileName    String
+  status      String           @default("preview") // preview | committed | rolled_back
+  mapping     Json             // column -> field map used (CSV) / options
+  preview     Json             // PreviewRow[] (validated + matched, not yet written)
+  counts      Json             // {total, new, matched, review, rejected, created...}
+  createdById String?
+  createdAt   DateTime         @default(now())
+  committedAt DateTime?
+  rolledBackAt DateTime?
+  quarantine  QuarantineItem[]
+
+  @@index([hospitalId, createdAt])
+}
+
+model QuarantineItem {
+  id         String      @id @default(cuid())
+  batchId    String
+  batch      ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  rowIndex   Int
+  kind       String // patient | observation | imaging
+  raw        Json
+  reason     String
+  status     String      @default("pending") // pending | resolved | discarded
+  resolvedBy String?
+  createdAt  DateTime    @default(now())
+}
+
+// Hospital-local code -> standard code (e.g. lab "FBS" -> LOINC 1558-6)
+model CodeMapping {
+  id             String   @id @default(cuid())
+  hospitalId     String
+  hospital       Hospital @relation(fields: [hospitalId], references: [id])
+  localCode      String
+  standardSystem String   @default("LOINC")
+  standardCode   String
+  platformCode   String // the Observation.code used inside the app (glucose, hba1c, ...)
+  label          String
+  unit           String?
+
+  @@unique([hospitalId, localCode])
+}

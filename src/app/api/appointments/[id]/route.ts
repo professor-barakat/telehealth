@@ -1,0 +1,30 @@
+import { z } from "zod";
+import { db } from "@/server/db";
+import { handle, ok, ApiError, clientIp } from "@/server/http";
+import { requireUser } from "@/server/auth";
+import { audit } from "@/server/audit";
+
+const Body = z.object({ status: z.enum(["cancelled", "confirmed", "completed", "no-show"]) });
+
+export const PATCH = handle(async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
+  const user = await requireUser("patient", "doctor");
+  const { id } = await params;
+  const { status } = Body.parse(await req.json());
+  const apt = await db.appointment.findUnique({ where: { id } });
+  if (!apt) throw new ApiError(404, "Not found");
+  const isOwnerPatient = user.role === "patient" && apt.patientId === user.patientId;
+  const isOwnerDoctor = user.role === "doctor" && apt.doctorId === user.doctorId;
+  if (!isOwnerPatient && !isOwnerDoctor) throw new ApiError(403, "Forbidden");
+  if (isOwnerPatient && status !== "cancelled") throw new ApiError(403, "Patients can only cancel");
+  if (["completed", "cancelled"].includes(apt.status)) throw new ApiError(409, `Appointment already ${apt.status}`);
+
+  const updated = await db.appointment.update({
+    where: { id },
+    data: { status, ...(status === "cancelled" ? { slotKey: null } : {}) }, // free the slot
+  });
+  if (status === "cancelled") {
+    await db.reminder.deleteMany({ where: { sourceId: id, kind: "appointment", done: false } });
+  }
+  await audit(user.id, "UPDATE", "appointments", id, `Status → ${status}`, clientIp(req));
+  return ok(updated);
+});

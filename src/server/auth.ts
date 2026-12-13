@@ -1,0 +1,69 @@
+import "server-only";
+import { cookies } from "next/headers";
+import { db } from "./db";
+import { ApiError } from "./http";
+import { SESSION_COOKIE, verifySession, type Role } from "@/lib/session-token";
+
+export interface CurrentUser {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  patientId: string | null;
+  doctorId: string | null;
+}
+
+export async function getCurrentUser(): Promise<CurrentUser | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const session = await verifySession(token);
+  if (!session) return null;
+  const user = await db.user.findUnique({
+    where: { id: session.uid },
+    include: { patient: { select: { id: true } }, doctor: { select: { id: true } } },
+  });
+  // Re-check in the DB so deactivated accounts lose access immediately.
+  if (!user || user.status !== "active") return null;
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role as Role,
+    patientId: user.patient?.id ?? null,
+    doctorId: user.doctor?.id ?? null,
+  };
+}
+
+export async function requireUser(...roles: Role[]): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) throw new ApiError(401, "Not signed in");
+  if (roles.length && !roles.includes(user.role)) throw new ApiError(403, "Forbidden");
+  return user;
+}
+
+export async function requirePatient() {
+  const u = await requireUser("patient");
+  if (!u.patientId) throw new ApiError(403, "No patient profile");
+  return u as CurrentUser & { patientId: string };
+}
+
+export async function requireDoctor() {
+  const u = await requireUser("doctor");
+  if (!u.doctorId) throw new ApiError(403, "No doctor profile");
+  return u as CurrentUser & { doctorId: string };
+}
+
+/**
+ * Row-level access: a patient can only touch their own record; a doctor can touch a patient
+ * they have (or had) an appointment with; admins are excluded from clinical data on purpose.
+ */
+export async function assertCanAccessPatient(user: CurrentUser, patientId: string) {
+  if (user.role === "patient" && user.patientId === patientId) return;
+  if (user.role === "doctor" && user.doctorId) {
+    const link = await db.appointment.findFirst({
+      where: { patientId, doctorId: user.doctorId },
+      select: { id: true },
+    });
+    if (link) return;
+  }
+  throw new ApiError(403, "No access to this patient");
+}

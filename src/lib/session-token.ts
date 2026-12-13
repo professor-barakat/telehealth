@@ -1,0 +1,77 @@
+// Signed session token shared by proxy.ts (optimistic route checks) and the server (real checks).
+// Format: base64url(JSON payload) + "." + base64url(HMAC-SHA256(payload)). Works in any JS runtime.
+
+export type Role = "patient" | "doctor" | "admin";
+
+export interface SessionPayload {
+  uid: string; // User.id
+  role: Role;
+  name: string;
+  exp: number; // unix seconds
+}
+
+export const SESSION_COOKIE = "th_session";
+export const SESSION_TTL_SECONDS = 60 * 60 * 8; // one clinical shift
+
+function secret(): string {
+  const s = process.env.SESSION_SECRET;
+  if (s && s.length >= 32) return s;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET must be set (32+ chars) in production");
+  }
+  return "dev-only-insecure-session-secret-change-me-please!!";
+}
+
+const enc = new TextEncoder();
+
+function b64url(bytes: Uint8Array): string {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromB64url(s: string): Uint8Array {
+  const pad = s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4);
+  const bin = atob(pad);
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+async function hmac(data: string): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret()),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(data)));
+}
+
+export async function signSession(p: Omit<SessionPayload, "exp">): Promise<string> {
+  const payload: SessionPayload = { ...p, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS };
+  const body = b64url(enc.encode(JSON.stringify(payload)));
+  return `${body}.${b64url(await hmac(body))}`;
+}
+
+export async function verifySession(token: string | undefined): Promise<SessionPayload | null> {
+  if (!token) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const expected = b64url(await hmac(body));
+  // constant-time compare
+  if (expected.length !== sig.length) return null;
+  let diff = 0;
+  for (let i = 0; i < sig.length; i++) diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
+  if (diff !== 0) return null;
+  try {
+    const payload = JSON.parse(new TextDecoder().decode(fromB64url(body))) as SessionPayload;
+    if (payload.exp < Date.now() / 1000) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export function homeForRole(role: Role): string {
+  return role === "patient" ? "/patient/dashboard" : role === "doctor" ? "/doctor/dashboard" : "/admin/dashboard";
+}
