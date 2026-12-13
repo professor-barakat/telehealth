@@ -57,3 +57,39 @@ describe("risk score and vitals", () => {
     expect(alerts[0]?.level).toBe("critical");
   });
 });
+
+import { parseDoseMg } from "@/server/clinical/drugs";
+import { egfrCkdEpi2021 } from "@/lib/egfr";
+
+describe("drug engine v2 (T-062)", () => {
+  const base = { currentDrugs: [] as string[], allergies: [] as string[], ageYears: 50 };
+  it("warns about NSAIDs in kidney disease, from conditions or from eGFR", () => {
+    expect(checkMedicationSafety({ ...base, newDrugs: ["Brufen"], conditions: ["CKD stage 3"] }).alerts[0]).toMatchObject({ kind: "condition", severity: "severe" });
+    expect(checkMedicationSafety({ ...base, newDrugs: ["Cataflam"], egfr: 40 }).alerts.some((a) => a.kind === "condition")).toBe(true);
+    expect(checkMedicationSafety({ ...base, newDrugs: ["Cataflam"], egfr: 95 }).alerts).toEqual([]);
+  });
+  it("stops metformin when eGFR is under 30", () => {
+    const r = checkMedicationSafety({ ...base, newDrugs: ["Glucophage"], egfr: 25 }).alerts;
+    expect(r.some((a) => a.severity === "severe" && a.message.includes("eGFR 25"))).toBe(true);
+  });
+  it("flags pregnancy contraindications, including Arabic condition text", () => {
+    expect(checkMedicationSafety({ ...base, newDrugs: ["Capoten"], conditions: ["حامل في الشهر الخامس"] }).alerts[0].severity).toBe("severe");
+    expect(checkMedicationSafety({ ...base, newDrugs: ["Lipitor"], pregnant: true }).alerts.some((a) => a.kind === "condition")).toBe(true);
+  });
+  it("flags a daily dose above the usual maximum", () => {
+    const r = checkMedicationSafety({ ...base, newDrugs: ["Panadol"], doses: [{ medication: "Panadol", dosage: "1 g", timesPerDay: 6 }] });
+    expect(r.alerts[0]).toMatchObject({ kind: "dose", severity: "moderate" });
+    expect(checkMedicationSafety({ ...base, newDrugs: ["Panadol"], doses: [{ medication: "Panadol", dosage: "500mg", timesPerDay: 4 }] }).alerts).toEqual([]);
+  });
+  it("reads doses in English and Arabic", () => {
+    expect(parseDoseMg("500mg")).toBe(500);
+    expect(parseDoseMg("1 g")).toBe(1000);
+    expect(parseDoseMg("٥٠٠ ملجم")).toBe(500);
+    expect(parseDoseMg("1 tablet")).toBeNull();
+  });
+  it("computes eGFR with CKD-EPI 2021", () => {
+    expect(egfrCkdEpi2021(1.0, 50, "male")).toBe(92);
+    expect(egfrCkdEpi2021(1.0, 50, "female")).toBe(69);
+    expect(egfrCkdEpi2021(2.0, 70, "male")).toBe(35);
+  });
+});

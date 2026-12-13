@@ -3,6 +3,7 @@ import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireUser, requireDoctor, assertCanAccessPatient } from "@/server/auth";
 import { safetyCheck } from "@/server/prescribing";
+import { sealPrescription, verifyUrl } from "@/server/erx";
 import { createMedicationReminders } from "@/server/reminders";
 import { audit, notify } from "@/server/audit";
 import type { Prisma } from "@/generated/prisma/client";
@@ -43,7 +44,7 @@ export const POST = handle(async (req: Request) => {
   await assertCanAccessPatient(user, b.patientId);
 
   // Server re-checks — the UI check can't be bypassed.
-  const check = await safetyCheck(b.patientId, b.items.map((i) => i.medication));
+  const check = await safetyCheck(b.patientId, b.items.map((i) => i.medication), b.items);
   const severe = check.alerts.filter((a) => a.severity === "severe");
   if (severe.length && !b.overrideReason) {
     throw new ApiError(422, "Severe safety alerts — give an override reason to prescribe anyway", check.alerts);
@@ -58,9 +59,11 @@ export const POST = handle(async (req: Request) => {
     },
     include: { items: true, patient: true },
   });
+  // T-055: the doctor's submit is the signature. From here the content cannot change.
+  const sealed = await sealPrescription(rx.id);
   const reminders = await createMedicationReminders(b.patientId, rx.items);
   await audit(user.id, severe.length ? "PRESCRIBE_OVERRIDE" : "PRESCRIBE", "prescriptions", rx.id,
     `${rx.items.length} item(s)${severe.length ? `; override: ${b.overrideReason}` : ""}`, clientIp(req));
   await notify(rx.patient.userId, "روشتة جديدة", `الدكتور كتبلك روشتة فيها ${rx.items.length} دوا. التذكيرات اتظبطت تلقائي.`, "result");
-  return ok({ prescription: rx, remindersCreated: reminders, alerts: check.alerts }, { status: 201 });
+  return ok({ prescription: { ...rx, number: sealed.number, signedAt: sealed.signedAt, verifyUrl: verifyUrl(sealed.number!, sealed.signature!) }, remindersCreated: reminders, alerts: check.alerts }, { status: 201 });
 });

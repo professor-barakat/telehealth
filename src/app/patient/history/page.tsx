@@ -87,7 +87,7 @@ export default function PatientHistoryPage() {
           <div className="space-y-4">
             {hist.data.prescriptions.map((r) => (
               <div key={r.id}>
-                <p className="text-xs text-slate-500">{formatDate(r.date)} · {r.doctorName}</p>
+                <p className="text-xs text-slate-500">{formatDate(r.date)} · {r.doctorName} · <a href={`/print/rx/${r.id}`} target="_blank" className="text-blue-600">طباعة / PDF</a></p>
                 <ul className="text-sm text-slate-800 mt-1 space-y-0.5">{r.items.map((i) => <li key={i.id}>• <b>{i.medication}</b> {i.dosage} — {i.frequency} × {i.durationDays}d{i.instructions ? ` (${i.instructions})` : ""}</li>)}</ul>
               </div>
             ))}

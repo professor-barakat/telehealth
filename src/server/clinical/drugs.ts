@@ -10,7 +10,7 @@ export type Severity = "severe" | "moderate" | "minor";
 
 export interface SafetyAlert {
   severity: Severity;
-  kind: "allergy" | "interaction" | "duplicate" | "age" | "condition";
+  kind: "allergy" | "interaction" | "duplicate" | "age" | "condition" | "dose";
   drugs: string[];
   message: string;
   messageAr: string;
@@ -159,6 +159,65 @@ export interface CheckInput {
   currentDrugs: string[];
   allergies: string[];
   ageYears: number;
+  // T-062 (engine v2): optional extra context
+  conditions?: string[]; // the patient's chronic conditions, as written in the profile
+  pregnant?: boolean;
+  egfr?: number | null; // latest eGFR, mL/min/1.73m²
+  doses?: { medication: string; dosage: string; timesPerDay: number }[]; // for daily-dose limits
+}
+
+// ── T-062: drug–condition rules, daily dose limits, kidney function ───────────
+
+const CONDITION_WORDS: Record<string, string[]> = {
+  ckd: ["ckd", "kidney", "renal", "كلى", "الكلي", "فشل كلوي", "قصور كلوي"],
+  pregnancy: ["pregnan", "حامل"],
+  asthma: ["asthma", "ربو", "حساسية صدر"],
+  peptic_ulcer: ["ulcer", "قرحه", "قرحة", "نزيف معده"],
+  heart_failure: ["heart failure", "hf", "هبوط في القلب", "ضعف عضلة القلب"],
+  liver: ["cirrhosis", "liver disease", "تليف", "الكبد"],
+};
+
+interface ConditionRule { condition: string; drug: string; severity: Severity; message: string; messageAr: string }
+const CONDITION_RULES: ConditionRule[] = [
+  { condition: "ckd", drug: "nsaid", severity: "severe", message: "NSAIDs can worsen chronic kidney disease.", messageAr: "المسكنات دي ممكن تضر الكلى عند مريض الكلى." },
+  { condition: "ckd", drug: "metformin", severity: "moderate", message: "Metformin needs a kidney-function check (stop if eGFR < 30, reduce if < 45).", messageAr: "الميتفورمين محتاج متابعة وظائف الكلى." },
+  { condition: "pregnancy", drug: "ace-inhibitor", severity: "severe", message: "ACE inhibitors are contraindicated in pregnancy (fetal harm).", messageAr: "ممنوع في الحمل: بيضر الجنين." },
+  { condition: "pregnancy", drug: "arb", severity: "severe", message: "ARBs are contraindicated in pregnancy (fetal harm).", messageAr: "ممنوع في الحمل: بيضر الجنين." },
+  { condition: "pregnancy", drug: "warfarin", severity: "severe", message: "Warfarin is teratogenic; avoid in pregnancy.", messageAr: "الوارفارين ممنوع في الحمل." },
+  { condition: "pregnancy", drug: "methotrexate", severity: "severe", message: "Methotrexate is contraindicated in pregnancy.", messageAr: "الميثوتريكسات ممنوع في الحمل." },
+  { condition: "pregnancy", drug: "statin", severity: "severe", message: "Statins are avoided in pregnancy.", messageAr: "أدوية الكوليسترول دي بتتجنب في الحمل." },
+  { condition: "pregnancy", drug: "fluoroquinolone", severity: "moderate", message: "Fluoroquinolones are generally avoided in pregnancy.", messageAr: "الكينولونات بتتجنب في الحمل." },
+  { condition: "pregnancy", drug: "nsaid", severity: "moderate", message: "NSAIDs are avoided in pregnancy, especially from 20 weeks.", messageAr: "المسكنات دي بتتجنب في الحمل خصوصًا من الأسبوع العشرين." },
+  { condition: "asthma", drug: "beta-blocker", severity: "moderate", message: "Beta-blockers can trigger bronchospasm in asthma (prefer cardioselective, low dose).", messageAr: "حاصرات بيتا ممكن تعمل أزمة ربو." },
+  { condition: "peptic_ulcer", drug: "nsaid", severity: "severe", message: "NSAIDs with a history of peptic ulcer: high GI bleeding risk.", messageAr: "المسكنات دي مع تاريخ قرحة: خطر نزيف معدة." },
+  { condition: "heart_failure", drug: "nsaid", severity: "moderate", message: "NSAIDs cause fluid retention and can worsen heart failure.", messageAr: "المسكنات دي بتحبس مية وممكن تتعب القلب." },
+  { condition: "liver", drug: "paracetamol", severity: "moderate", message: "Liver disease: keep paracetamol at or below 2 g a day.", messageAr: "مريض الكبد: الباراسيتامول ميزدش عن 2 جرام في اليوم." },
+];
+
+/** Usual adult maximum per day, mg. A teaching subset; a licensed drug database replaces this. */
+const MAX_DAILY_MG: Record<string, number> = {
+  paracetamol: 4000, ibuprofen: 2400, diclofenac: 150, naproxen: 1250, celecoxib: 400, ketoprofen: 200,
+  aspirin: 4000, tramadol: 400, metformin: 2550, ciprofloxacin: 1500, levofloxacin: 750, azithromycin: 500,
+  clarithromycin: 1000, amoxicillin: 3000, "amoxicillin-clavulanate": 3000, metronidazole: 4000,
+  omeprazole: 80, esomeprazole: 80, simvastatin: 40, atorvastatin: 80, rosuvastatin: 40, amlodipine: 10,
+  bisoprolol: 20, lisinopril: 80, losartan: 100, valsartan: 320, sertraline: 200, fluoxetine: 80, escitalopram: 20,
+  prednisolone: 60, domperidone: 30, ondansetron: 24,
+};
+
+/** "500mg", "1 g", "500 ملجم", "1000mg (2 tabs)" → mg; null when it cannot be read. */
+export function parseDoseMg(dosage: string): number | null {
+  const t = dosage.toLowerCase().replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(",", ".");
+  const m = t.match(/(\d+(?:\.\d+)?)\s*(mg|ملجم|مجم|g|gm|جم|جرام|mcg|µg)/);
+  if (!m) return null;
+  const v = Number(m[1]);
+  if (["g", "gm", "جم", "جرام"].includes(m[2])) return v * 1000;
+  if (m[2] === "mcg" || m[2] === "µg") return v / 1000;
+  return v;
+}
+
+function hasCondition(conditions: string[], key: string): boolean {
+  const words = CONDITION_WORDS[key] ?? [];
+  return conditions.some((c) => { const l = c.toLowerCase(); return words.some((w) => (w.length <= 3 ? new RegExp(`\\b${w}\\b`).test(l) : l.includes(w))); });
 }
 
 export function checkMedicationSafety(input: CheckInput): { alerts: SafetyAlert[]; unknownDrugs: string[] } {
@@ -240,6 +299,40 @@ export function checkMedicationSafety(input: CheckInput): { alerts: SafetyAlert[
         severity: "moderate", kind: "age", drugs: [d.name],
         message: "Fluoroquinolones are generally avoided in children.",
         messageAr: "الكينولونات بتتجنب عادة في الأطفال.",
+      });
+    }
+  }
+
+  // 4. T-062: conditions, kidney function, pregnancy
+  const conds = input.conditions ?? [];
+  const has = (k: string) => (k === "pregnancy" && input.pregnant) || (k === "ckd" && input.egfr != null && input.egfr < 60) || hasCondition(conds, k);
+  for (const d of resolvedNew) {
+    if (!d.info) continue;
+    for (const r of CONDITION_RULES) {
+      const drugMatch = matches(d.info, r.drug) || (r.drug === "statin" && /statin$/.test(d.info.generic));
+      if (drugMatch && has(r.condition)) alerts.push({ severity: r.severity, kind: "condition", drugs: [d.name], message: r.message, messageAr: r.messageAr });
+    }
+    if (d.info.generic === "metformin" && input.egfr != null && input.egfr < 30) {
+      alerts.push({ severity: "severe", kind: "condition", drugs: [d.name], message: `Metformin is contraindicated with eGFR ${input.egfr} (< 30).`, messageAr: "الميتفورمين ممنوع مع وظائف كلى بالشكل ده." });
+    }
+    // Older adults (Beers criteria subset)
+    if (input.ageYears >= 65 && (d.info.classes.includes("nsaid") && !d.info.classes.includes("antiplatelet"))) {
+      alerts.push({ severity: "minor", kind: "age", drugs: [d.name], message: "Age 65+: NSAIDs raise GI bleeding and kidney risk; use the lowest dose for the shortest time.", messageAr: "فوق 65 سنة: أقل جرعة لأقصر مدة." });
+    }
+  }
+
+  // 5. T-062: daily dose above the usual maximum
+  for (const dose of input.doses ?? []) {
+    const info = lookupDrug(dose.medication);
+    const per = parseDoseMg(dose.dosage);
+    const max = info ? MAX_DAILY_MG[info.generic] : undefined;
+    if (!info || per == null || !max) continue;
+    const daily = per * dose.timesPerDay;
+    if (daily > max) {
+      alerts.push({
+        severity: daily > max * 1.5 ? "severe" : "moderate", kind: "dose", drugs: [dose.medication],
+        message: `${dose.medication}: ${daily} mg a day is above the usual maximum of ${max} mg.`,
+        messageAr: `${dose.medication}: ${daily} ملجم في اليوم أكتر من الحد المعتاد ${max} ملجم.`,
       });
     }
   }

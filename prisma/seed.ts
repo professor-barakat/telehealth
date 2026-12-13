@@ -4,6 +4,7 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { hashPassword } from "../src/server/password";
 import { clinicLocalToUtc, clinicToday, dayOfWeek } from "../src/lib/time";
+import { newRxNumber, signRx } from "../src/lib/erx-sign";
 
 const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./prisma/dev.db" }) });
 const PASSWORD = hashPassword("Demo@1234");
@@ -192,6 +193,12 @@ async function main() {
       { userId: sarah.userId, title: "Urgent triage", message: "Omar Khaled was triaged as URGENT (very high glucose).", type: "alert" },
     ],
   });
+  // T-055: seeded prescriptions are signed like real ones.
+  for (const rx of await db.prescription.findMany({ where: { signature: null }, include: { items: { orderBy: { id: "asc" } } } })) {
+    const number = newRxNumber(rx.createdAt);
+    const signature = signRx({ number, patientId: rx.patientId, doctorId: rx.doctorId, issuedAt: rx.createdAt.toISOString(), items: rx.items });
+    await db.prescription.update({ where: { id: rx.id }, data: { number, signature, signedAt: rx.createdAt } });
+  }
   // T-079: a consent record for every seeded patient, matching their profile.
   for (const p of await db.patientProfile.findMany()) {
     await db.consentRecord.createMany({

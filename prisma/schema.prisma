@@ -305,6 +305,13 @@ model Prescription {
   overrideReason String?
   createdAt      DateTime           @default(now())
   items          PrescriptionItem[]
+  // T-055: e-prescription. Signed when issued, never edited afterwards; can only be cancelled.
+  number         String?            @unique // RX-2026-XXXXXXXX, printed and checked by the verify page
+  signature      String? // HMAC-SHA256 over the issued content
+  signedAt       DateTime?
+  status         String             @default("active") // active | cancelled
+  cancelledAt    DateTime?
+  cancelReason   String?
 }
 
 model PrescriptionItem {
