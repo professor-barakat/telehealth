@@ -28,6 +28,7 @@ async function reset() {
   // children first
   // labs module tables (see prisma/seed-labs.ts)
   await db.consentRecord.deleteMany(); await db.loginOtp.deleteMany(); await db.waitlistEntry.deleteMany(); await db.timeOff.deleteMany();
+  await db.patientMerge.deleteMany(); await db.mpiNotDuplicate.deleteMany();
   await db.labOrderEvent.deleteMany(); await db.labOrderItem.deleteMany(); await db.labOrder.deleteMany();
   await db.labTest.deleteMany(); await db.labSettings.deleteMany(); await db.labStaff.deleteMany();
   // migration module tables (see prisma/seed-migration.ts)
@@ -92,6 +93,8 @@ async function main() {
   const fatma = await mkPatient("fatma.ali@email.com", "Fatma Ali", "1985-11-20", "female", { bloodType: "O+", nationalId: "28511201234567", mrn: "CUH-2026-0002", currentMedications: ["Warfarin 5mg"], chronicConditions: ["Atrial fibrillation"] });
   const omar = await mkPatient("omar.khaled@email.com", "Omar Khaled", "1952-03-08", "male", { bloodType: "B+", allergies: ["Aspirin", "Sulfa"], chronicConditions: ["Type 2 diabetes", "CKD stage 2"], currentMedications: ["Metformin 1000mg"], nationalId: "25203081234567", mrn: "CUH-2026-0003" });
   const mona = await mkPatient("mona.ibrahim@email.com", "Mona Ibrahim", "1995-07-25", "female", { bloodType: "AB-" });
+  // T-090 demo: Mona signed up a second time with another email, so the duplicate review has a pair to show
+  await mkPatient("mona.ebrahim95@email.com", "Mona Ebraheem", "1995-07-25", "female", { allergies: ["Latex"] });
 
   // ── Observations: Ahmed's BP is trending up (shows deterioration alert); Omar's glucose high
   const obs: { patientId: string; code: string; label: string; unit: string; values: number[]; source: string; verified: boolean }[] = [

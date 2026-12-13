@@ -46,6 +46,9 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/admin/api-keys` | admin |
 | `/admin/audit` | admin |
 | `/admin/audit/verify` | admin |
+| `/admin/mpi/duplicates` | admin |
+| `/admin/mpi/merge` | admin |
+| `/admin/mpi/not-duplicate` | admin |
 | `/admin/stats` | admin |
 | `/admin/users/[id]` | admin |
 | `/admin/users` | admin |
@@ -116,6 +119,7 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/labs/[id]/home-slots` | lab, patient |
 | `/labs` | doctor, patient |
 | `/labs/test-codes` | doctor, patient |
+| `/mpi/lookup` | admin, doctor |
 | `/notifications/preferences` | any |
 | `/notifications` | any |
 | `/observations/[id]` | doctor |
@@ -127,10 +131,13 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/patient/overview` | patient |
 | `/patient/profile` | patient |
 | `/patients/[id]/observations` | doctor, patient |
+| `/prescriptions/[id]/cancel` | doctor |
+| `/prescriptions/[id]` | doctor, patient |
 | `/prescriptions/check` | doctor |
 | `/prescriptions` | doctor, patient |
 | `/reminders/[id]` | patient |
 | `/reminders` | patient |
+| `/rx/verify/[number]` | public |
 | `/soap/[id]` | doctor |
 | `/soap/generate` | doctor |
 | `/soap` | doctor |

@@ -11,10 +11,13 @@ const asStrings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x 
 export async function fhirPatient(patientId: string): Promise<FhirResource> {
   const p = await db.patientProfile.findUnique({ where: { id: patientId }, include: { user: true } });
   if (!p) throw new ApiError(404, "Patient not found");
-  return toFhirPatient({
+  const r = toFhirPatient({
     id: p.id, name: p.user.name, email: p.user.email, phone: p.user.phone, dateOfBirth: p.dateOfBirth, gender: p.gender,
-    nationalId: p.nationalId, mrn: p.mrn, bloodType: p.bloodType, active: p.user.status === "active",
+    nationalId: p.nationalId, mrn: p.mrn, bloodType: p.bloodType, active: p.user.status === "active" && !p.mergedIntoId,
   });
+  // T-090: a merged-away record points to the live one, as FHIR expects
+  if (p.mergedIntoId) r.link = [{ other: { reference: `Patient/${p.mergedIntoId}` }, type: "replaced-by" }];
+  return r;
 }
 
 /** Patient/$everything: the patient's whole record as FHIR resources (signed clinical data only). */

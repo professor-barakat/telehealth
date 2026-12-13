@@ -10,6 +10,7 @@ import {
   FileSearch,
   Settings,
   DatabaseZap,
+  GitMerge,
 } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shared/AppShell";
 
@@ -37,6 +38,12 @@ const navItems: NavItem[] = [
     labelAr: "الأقسام",
     href: "/admin/departments",
     icon: <Building2 className="w-4 h-4" />,
+  },
+  {
+    label: "Duplicate Patients",
+    labelAr: "المرضى المكررين",
+    href: "/admin/patients",
+    icon: <GitMerge className="w-4 h-4" />,
   },
   {
     label: "Data Migration",

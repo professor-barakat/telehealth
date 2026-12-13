@@ -77,6 +77,10 @@ model PatientProfile {
   importBatchId  String?
   identifiers    PatientIdentifier[]
   labOrders      LabOrder[]
+
+  // ── T-090 master patient index ──
+  mergedIntoId String? // set when this record was merged into another one; follow it to the live record
+  mergedAt     DateTime?
 }
 
 model DoctorProfile {
@@ -742,4 +746,29 @@ model WaitlistEntry {
 
   @@index([status, doctorId])
   @@index([status, specialty])
+}
+
+// T-090: every merge of two patient records, so it can be explained and audited later.
+model PatientMerge {
+  id         String   @id @default(cuid())
+  survivorId String
+  mergedId   String   @unique
+  byUserId   String
+  reason     String
+  moved      Json // { appointments: 3, observations: 12, ... }
+  score      Float?
+  createdAt  DateTime @default(now())
+
+  @@index([survivorId])
+}
+
+// T-090: a pair someone checked and said are two different people, so the scan stops showing it.
+model MpiNotDuplicate {
+  id        String   @id @default(cuid())
+  aId       String // the smaller id of the pair
+  bId       String
+  byUserId  String
+  createdAt DateTime @default(now())
+
+  @@unique([aId, bId])
 }
