@@ -3,7 +3,7 @@ import { SESSION_COOKIE, verifySession, homeForRole, type Role } from "@/lib/ses
 
 // Optimistic route protection: every portal requires a signed session with the matching role.
 // Real authorization is enforced again inside every API route (src/server/auth.ts).
-const PORTAL_ROLE: Record<string, Role> = { patient: "patient", doctor: "doctor", admin: "admin" };
+const PORTAL_ROLE: Record<string, Role> = { patient: "patient", doctor: "doctor", admin: "admin", lab: "lab" };
 
 export async function proxy(request: NextRequest) {
   const portal = request.nextUrl.pathname.split("/")[1];
@@ -23,5 +23,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/patient/:path*", "/doctor/:path*", "/admin/:path*"],
+  matcher: ["/patient/:path*", "/doctor/:path*", "/admin/:path*", "/lab/:path*"],
 };

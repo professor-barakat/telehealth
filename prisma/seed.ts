@@ -25,6 +25,9 @@ function nextOn(days: number[], offset = 0, allowToday = true) {
 
 async function reset() {
   // children first
+  // labs module tables (see prisma/seed-labs.ts)
+  await db.labOrderEvent.deleteMany(); await db.labOrderItem.deleteMany(); await db.labOrder.deleteMany();
+  await db.labTest.deleteMany(); await db.labSettings.deleteMany(); await db.labStaff.deleteMany();
   // migration module tables (see prisma/seed-migration.ts)
   await db.quarantineItem.deleteMany(); await db.patientIdentifier.deleteMany(); await db.codeMapping.deleteMany(); await db.importBatch.deleteMany();
   await db.chatMessage.deleteMany(); await db.reminder.deleteMany(); await db.aIOutput.deleteMany();

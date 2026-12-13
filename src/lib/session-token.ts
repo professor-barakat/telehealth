@@ -1,7 +1,7 @@
 // Signed session token shared by proxy.ts (optimistic route checks) and the server (real checks).
 // Format: base64url(JSON payload) + "." + base64url(HMAC-SHA256(payload)). Works in any JS runtime.
 
-export type Role = "patient" | "doctor" | "admin";
+export type Role = "patient" | "doctor" | "admin" | "lab";
 
 export interface SessionPayload {
   uid: string; // User.id
@@ -73,5 +73,6 @@ export async function verifySession(token: string | undefined): Promise<SessionP
 }
 
 export function homeForRole(role: Role): string {
-  return role === "patient" ? "/patient/dashboard" : role === "doctor" ? "/doctor/dashboard" : "/admin/dashboard";
+  const home: Record<Role, string> = { patient: "/patient/dashboard", doctor: "/doctor/dashboard", admin: "/admin/dashboard", lab: "/lab/dashboard" };
+  return home[role] ?? "/login";
 }

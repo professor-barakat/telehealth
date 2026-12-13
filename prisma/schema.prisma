@@ -26,13 +26,14 @@ model User {
   email        String          @unique
   passwordHash String
   name         String
-  role         String // patient | doctor | admin
+  role         String // patient | doctor | admin | lab
   phone        String?
   status       String          @default("active") // active | inactive
   createdAt    DateTime        @default(now())
   patient      PatientProfile?
   doctor       DoctorProfile?
   auditLogs    AuditLog[]
+  labStaff     LabStaff?
 }
 
 model PatientProfile {
@@ -69,6 +70,7 @@ model PatientProfile {
   homeHospital   Hospital?           @relation(fields: [homeHospitalId], references: [id])
   importBatchId  String?
   identifiers    PatientIdentifier[]
+  labOrders      LabOrder[]
 }
 
 model DoctorProfile {
@@ -86,6 +88,7 @@ model DoctorProfile {
   availability      Availability[]
   appointments      Appointment[]
   prescriptions     Prescription[]
+  labOrders         LabOrder[]
 }
 
 model Availability {
@@ -402,6 +405,11 @@ model Hospital {
   identifiers PatientIdentifier[]
   batches     ImportBatch[]
   mappings    CodeMapping[]
+  // labs module (type = lab)
+  labTests    LabTest[]
+  labSettings LabSettings?
+  labStaff    LabStaff[]
+  labOrders   LabOrder[]
 }
 
 // A patient's record number at a given hospital (one patient can have an MRN at several hospitals)
@@ -464,4 +472,132 @@ model CodeMapping {
   unit           String?
 
   @@unique([hospitalId, localCode])
+}
+
+// ══ Labs module: test orders, in-lab or home sample collection, results ══
+// A lab is a Hospital row with type = "lab". Pharmacy features are out of scope (dropped).
+
+model LabStaff {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  labId     String
+  lab       Hospital   @relation(fields: [labId], references: [id])
+  kind      String     @default("technician") // technician | collector | manager
+  phone     String?
+  active    Boolean    @default(true)
+  visits    LabOrder[] @relation("collector")
+}
+
+// The lab's own price list. loinc links results to the shared terminology (lib/migration/codes.ts).
+model LabTest {
+  id                    String         @id @default(cuid())
+  labId                 String
+  lab                   Hospital       @relation(fields: [labId], references: [id])
+  code                  String // lab-local code, e.g. "FBS"
+  loinc                 String?
+  name                  String
+  nameAr                String
+  sampleType            String         @default("blood") // blood | urine | stool | swab
+  fastingHours          Int?
+  priceEgp              Int
+  turnaroundHours       Int            @default(24)
+  unit                  String?
+  refLow                Float?
+  refHigh               Float?
+  homeCollection        Boolean        @default(true) // can be collected at home
+  active                Boolean        @default(true)
+  items                 LabOrderItem[]
+
+  @@unique([labId, code])
+}
+
+// Home-visit rules for one lab.
+model LabSettings {
+  id               String   @id @default(cuid())
+  labId            String   @unique
+  lab              Hospital @relation(fields: [labId], references: [id])
+  homeVisits       Boolean  @default(true)
+  homeVisitFeeEgp  Int      @default(100)
+  areas            Json // string[] of covered areas / districts
+  dayStart         String   @default("07:00") // clinic local time
+  dayEnd           String   @default("13:00")
+  slotMinutes      Int      @default(60)
+  visitsPerSlot    Int      @default(2) // collectors working in parallel
+  workDays         Json // number[] 0=Sun..6=Sat
+  address          String?
+  phone            String?
+}
+
+model LabOrder {
+  id               String         @id @default(cuid())
+  number           String         @unique // human-readable accession, e.g. LAB-2612-0001
+  patientId        String
+  patient          PatientProfile @relation(fields: [patientId], references: [id])
+  doctorId         String? // null when the patient requested the tests themselves
+  doctor           DoctorProfile? @relation(fields: [doctorId], references: [id])
+  appointmentId    String?
+  labId            String? // chosen by the patient when booking
+  lab              Hospital?      @relation(fields: [labId], references: [id])
+  status           String         @default("requested") // requested | booked | collector_assigned | on_the_way | sample_collected | processing | resulted | cancelled
+  mode             String? // in_lab | home
+  clinicalNotes    String?
+  // home visit
+  address          String?
+  area             String?
+  addressNotes     String?
+  contactPhone     String?
+  visitStart       DateTime? // UTC
+  visitEnd         DateTime?
+  slotKey          String? // labId|visitStart|n — unique per collector seat, prevents overbooking
+  collectorId      String?
+  collector        LabStaff?      @relation("collector", fields: [collectorId], references: [id])
+  homeVisitFeeEgp  Int            @default(0)
+  testsTotalEgp    Int            @default(0)
+  totalEgp         Int            @default(0)
+  addressConsent   Boolean        @default(false) // patient agreed to share address with this lab
+  bookedAt         DateTime?
+  collectedAt      DateTime?
+  resultedAt       DateTime?
+  cancelledAt      DateTime?
+  cancelReason     String?
+  createdById      String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  items            LabOrderItem[]
+  events           LabOrderEvent[]
+
+  @@unique([slotKey])
+  @@index([labId, status])
+  @@index([patientId, createdAt])
+  @@index([collectorId, visitStart])
+}
+
+model LabOrderItem {
+  id            String    @id @default(cuid())
+  orderId       String
+  order         LabOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  testId        String?
+  test          LabTest?  @relation(fields: [testId], references: [id])
+  // what the doctor asked for, before a lab is chosen (matched to the lab's catalog at booking)
+  requestedCode String // platform code or LOINC, e.g. "hba1c" or "4548-4"
+  requestedName String
+  priceEgp      Int       @default(0)
+  value         Float?
+  valueText     String?
+  unit          String?
+  refLow        Float?
+  refHigh       Float?
+  flag          String? // low | high | critical | normal
+  observationId String?
+}
+
+model LabOrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     LabOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String?
+  byUserId  String?
+  createdAt DateTime @default(now())
 }
