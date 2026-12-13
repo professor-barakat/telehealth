@@ -104,10 +104,12 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/documents/[id]/analyze` | doctor |
 | `/documents/[id]/extract` | doctor, patient |
 | `/documents/[id]/file` | doctor, patient |
+| `/documents/[id]/link` | doctor, patient |
 | `/documents` | doctor, patient |
 | `/fhir/Patient/[id]/everything` | doctor, patient |
 | `/fhir/Patient/[id]` | doctor, patient |
 | `/fhir/metadata` | public |
+| `/files/[token]` | public |
 | `/followups` | doctor, patient |
 | `/import/analyze` | admin |
 | `/import/batches/[id]/commit` | admin |

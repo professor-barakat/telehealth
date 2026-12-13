@@ -1,11 +1,12 @@
 import "server-only";
-import { mkdir, writeFile, readFile } from "node:fs/promises";
-import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { ApiError } from "./http";
+import { objectStore } from "./storage";
 
-// Uploaded files live OUTSIDE /public and are only served through an authorised route.
-export const UPLOAD_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.UPLOAD_DIR || "./uploads");
+export { UPLOAD_DIR } from "./storage";
+
+// Uploaded files never live under /public: they go to the object store (T-007) and are served
+// only through an authorised route or a short-lived signed link.
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 const ALLOWED: Record<string, { ext: string; magic?: number[] }> = {
@@ -25,15 +26,11 @@ export async function saveUpload(file: File): Promise<{ storagePath: string; sha
     throw new ApiError(415, "File content does not match its type");
   }
   const sha256 = createHash("sha256").update(buf).digest("hex");
-  const rel = path.join(/*turbopackIgnore: true*/ new Date().toISOString().slice(0, 7), `${randomUUID()}.${spec.ext}`);
-  const abs = path.join(/*turbopackIgnore: true*/ UPLOAD_DIR, rel);
-  await mkdir(path.dirname(abs), { recursive: true });
-  await writeFile(abs, buf);
+  const rel = `${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${spec.ext}`;
+  await objectStore().put(rel, buf, file.type);
   return { storagePath: rel, sha256, sizeBytes: buf.length, mimeType: file.type };
 }
 
 export async function readUpload(storagePath: string): Promise<Buffer> {
-  const abs = path.resolve(/*turbopackIgnore: true*/ UPLOAD_DIR, storagePath);
-  if (!abs.startsWith(UPLOAD_DIR + path.sep)) throw new ApiError(400, "Bad path");
-  return readFile(abs);
+  return objectStore().get(storagePath);
 }
