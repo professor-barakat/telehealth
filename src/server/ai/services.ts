@@ -5,6 +5,8 @@ import { ApiError } from "../http";
 import { generateStructured, AIProviderError, type StructuredRequest } from "./provider";
 import { promptVersion } from "./prompts";
 import { applyGuardrails } from "@/lib/ai-guardrails";
+import { metrics } from "@/lib/metrics";
+import { log } from "@/lib/log";
 import { buildPatientContext, pickSources, type SourceRef } from "./context";
 import { mockTriage, mockSoap } from "./mock";
 import type { Prisma } from "@/generated/prisma/client";
@@ -40,6 +42,8 @@ async function run<S extends z.ZodType>(
 ) {
   try {
     const raw = await generateStructured(req);
+    metrics.aiCalls.inc({ service: serviceType, provider: raw.provider, outcome: raw.fallbackUsed ? "fallback" : "ok" });
+    metrics.aiDuration.observe({ service: serviceType, provider: raw.provider }, raw.latencyMs / 1000);
     const guarded = applyGuardrails(serviceType, raw.data, meta.allowedKeys);
     const result = { ...raw, data: guarded.data as z.infer<S> };
     const conf = getConfidence(result.data);
@@ -63,6 +67,8 @@ async function run<S extends z.ZodType>(
     return { data: result.data, output };
   } catch (err) {
     const message = err instanceof Error ? err.message : "AI failure";
+    metrics.aiCalls.inc({ service: serviceType, provider: "unknown", outcome: "failed" });
+    log.error("AI call failed", { service: serviceType, err });
     await db.aIOutput.create({
       data: {
         serviceType, patientId: meta.patientId ?? null, appointmentId: meta.appointmentId ?? null,

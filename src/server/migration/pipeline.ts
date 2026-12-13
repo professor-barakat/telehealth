@@ -14,6 +14,7 @@ import type {
   PreviewRow, RowDecision, SourceType,
 } from "@/lib/migration/types";
 import { stowToOrthanc, viewerUrlFor } from "./dicom";
+import { log } from "@/lib/log";
 
 // Probabilistic matching thresholds (only used when national ID / MRN can't decide)
 const AUTO_MERGE = 0.95; // name ≥ 0.95 AND same DOB AND same gender AND same mobile
@@ -497,7 +498,7 @@ export async function commitBatch(batchId: string, decisions: Record<number, Row
       const files = await Promise.all(s.files.map((f) => readFile(f)));
       if (await stowToOrthanc(files.map((b) => new Uint8Array(b)))) stowed++;
     } catch (e) {
-      console.error("STOW failed for", s.uid, e);
+      log.error("STOW failed", { studyInstanceUid: s.uid, err: e });
     }
   }
   await audit(userId, "import.commit", "ImportBatch", batchId,

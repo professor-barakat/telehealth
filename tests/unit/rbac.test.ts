@@ -25,6 +25,7 @@ function accessOf(src: string): string[] {
   if (src.includes("requireDoctor(")) roles.add("doctor");
   for (const m of src.matchAll(/requireApiKey\(req, "([^"]+)"/g)) roles.add(`key:${m[1]}`);
   if (src.includes("CRON_SECRET")) roles.add("cron");
+  if (src.includes("METRICS_TOKEN")) roles.add("metrics");
   if (src.includes("getCurrentUser") && !roles.size) roles.add("any");
   if (!roles.size) roles.add("public");
   return [...roles].sort();

@@ -139,6 +139,7 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/labs/[id]/home-slots` | lab, patient |
 | `/labs` | doctor, patient |
 | `/labs/test-codes` | doctor, patient |
+| `/metrics` | metrics |
 | `/mpi/lookup` | admin, doctor, receptionist |
 | `/notifications/preferences` | any |
 | `/notifications` | any |

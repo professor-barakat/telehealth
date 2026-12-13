@@ -4,6 +4,7 @@ import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireDoctor } from "@/server/auth";
 import { audit, notify } from "@/server/audit";
 import { patientSummary } from "@/server/ai/services";
+import { log } from "@/lib/log";
 
 const Icd = z.object({ code: z.string(), description: z.string(), confidence: z.number().optional(), accepted: z.boolean() });
 const Body = z.object({
@@ -62,7 +63,7 @@ export const PATCH = handle(async (req: Request, { params }: { params: Promise<{
       const { data } = await patientSummary(note.appointment.patientId, note.appointmentId, fields, rxText);
       await db.soapNote.update({ where: { id }, data: { patientSummaryAr: JSON.stringify(data) } });
     } catch (e) {
-      console.error("patient summary failed", e); // signing must not fail because the summary failed
+      log.error("patient summary failed", { err: e }); // signing must not fail because the summary failed
     }
     await notify(note.appointment.patient.userId, "ملخص زيارتك جاهز", "الدكتور وقّع ملاحظات الزيارة. تقدر تقرأ الملخص في السجل الطبي.", "result");
   }

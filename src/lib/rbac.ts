@@ -10,7 +10,7 @@
 // have an appointment with, lab staff only orders sent to their lab, and admins never see
 // clinical content (assertCanAccessPatient, src/server/labs.ts).
 
-export type Access = "patient" | "doctor" | "admin" | "lab" | "nurse" | "receptionist" | "any" | "public" | "cron" | `key:${string}`;
+export type Access = "patient" | "doctor" | "admin" | "lab" | "nurse" | "receptionist" | "any" | "public" | "cron" | "metrics" | `key:${string}`;
 
 export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/admin/ai": ["admin"],
@@ -106,6 +106,7 @@ export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/labs/[id]/home-slots": ["lab", "patient"],
   "/labs": ["doctor", "patient"],
   "/labs/test-codes": ["doctor", "patient"],
+  "/metrics": ["metrics"],
   "/mpi/lookup": ["admin", "doctor", "receptionist"],
   "/notifications/preferences": ["any"],
   "/notifications": ["any"],

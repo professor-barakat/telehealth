@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { GENESIS_HASH, entryHash, verifyChain, type ChainReport } from "@/lib/audit-chain";
+import { log } from "@/lib/log";
 
 // Writes are queued so each entry links to the one before it (one writer per process).
 // The unique seq column catches the rare race between processes; the write is then retried.
@@ -35,7 +36,7 @@ export async function audit(
   try {
     await run;
   } catch (e) {
-    console.error("audit log failed", e); // never block the clinical action on logging
+    log.error("audit log failed", { err: e }); // never block the clinical action on logging
   }
 }
 
@@ -57,6 +58,6 @@ export async function notify(userId: string, title: string, message: string, typ
     const { enqueueUserNotification } = await import("./outbox");
     await enqueueUserNotification(userId, type, title);
   } catch (e) {
-    console.error("notification copy failed", e); // in-app notification is already saved
+    log.error("notification copy failed", { err: e }); // in-app notification is already saved
   }
 }

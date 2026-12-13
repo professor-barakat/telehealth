@@ -2,6 +2,7 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { db } from "./db";
 import { ApiError } from "./http";
+import { currentRequest } from "./request-context";
 import { SESSION_COOKIE, verifySession, type Role } from "@/lib/session-token";
 
 export interface CurrentUser {
@@ -52,6 +53,8 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 export async function requireUser(...roles: Role[]): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) throw new ApiError(401, "Not signed in");
+  const ctx = currentRequest();
+  if (ctx) ctx.userId = user.id; // T-027: log lines for this request name the user
   if (roles.length && !roles.includes(user.role)) throw new ApiError(403, "Forbidden");
   return user;
 }

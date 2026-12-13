@@ -3,6 +3,7 @@ import { requireApiKey } from "@/server/partners";
 import { audit } from "@/server/audit";
 import { buildAck, hl7ToRows, splitMessages } from "@/lib/migration/hl7";
 import { createPreviewBatch } from "@/server/migration/pipeline";
+import { log } from "@/lib/log";
 
 // T-056: HTTP listener for HL7 v2 (ADT / ORU). The HIS or lab system posts raw messages with its
 // API key; they land in an import preview batch that a hospital admin reviews and commits.
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
   } catch (e) {
     const status = e instanceof ApiError ? e.status : 500;
     const note = e instanceof ApiError ? e.message : "internal error";
-    if (status === 500) console.error("hl7 listener failed", e);
+    if (status === 500) log.error("hl7 listener failed", { err: e });
     return hl7Response(buildAck(text || "MSH|^~\\&|", status >= 500 ? "AE" : "AR", note), status);
   }
 }
