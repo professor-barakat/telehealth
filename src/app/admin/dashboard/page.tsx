@@ -5,6 +5,7 @@ import { Users, Stethoscope, Calendar, Cpu, AlertTriangle, ShieldAlert, Siren, F
 import { useApi } from "@/lib/api";
 import { formatDateTime } from "@/lib/utils";
 import { Card, ErrorBox, Loading, PageHeader } from "@/components/ui";
+import { KpiPanel } from "@/components/admin/KpiPanel";
 
 interface Stats {
   patients: number; doctors: number; aptsToday: number; completedToday: number; aiTotal: number; aiFailed: number; overrides: number; escalations: number;
@@ -28,6 +29,7 @@ export default function AdminDashboard() {
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map(([l, v, Icon]) => <div key={l} className="bg-white border border-slate-200 rounded-xl p-4 flex items-center gap-3"><Icon className="w-5 h-5 text-slate-500" /><div><p className="text-xs text-slate-500">{l}</p><p className="text-xl font-bold text-slate-900">{v}</p></div></div>)}
       </div>
+      <KpiPanel />
       <div className="grid lg:grid-cols-2 gap-6">
         <Card title="AI services (quality oversight)" icon={<Cpu className="w-4 h-4 text-indigo-600" />}>
           <table className="w-full text-sm">

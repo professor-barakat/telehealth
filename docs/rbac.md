@@ -42,6 +42,7 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | Route | Who |
 |---|---|
 | `/admin/ai` | admin |
+| `/admin/analytics` | admin |
 | `/admin/api-keys/[id]` | admin |
 | `/admin/api-keys` | admin |
 | `/admin/audit` | admin |

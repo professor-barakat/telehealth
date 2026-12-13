@@ -14,6 +14,7 @@ export type Access = "patient" | "doctor" | "admin" | "lab" | "any" | "public" |
 
 export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/admin/ai": ["admin"],
+  "/admin/analytics": ["admin"],
   "/admin/api-keys/[id]": ["admin"],
   "/admin/api-keys": ["admin"],
   "/admin/audit": ["admin"],
