@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { db } from "@/server/db";
-import { sealPrescription, verifyPrescription, verifyCode, newRxNumber } from "@/server/erx";
+import QRCode from "qrcode";
+import { sealPrescription, verifyPrescription, verifyCode, newRxNumber, verifyQrSvg, verifyUrl } from "@/server/erx";
 import { makeDoctor, makePatient } from "../support/factory";
 
 async function issue() {
@@ -45,5 +46,17 @@ describe("e-prescription (T-055)", () => {
     const rx = await issue();
     await expect(sealPrescription(rx.id)).rejects.toThrow(/already signed/);
     expect(new Set(Array.from({ length: 50 }, () => newRxNumber())).size).toBe(50);
+  });
+
+  it("prints a QR code that holds the verify link", async () => {
+    const rx = await issue();
+    const url = verifyUrl(rx.number!, rx.signature!);
+    const svg = await verifyQrSvg(url);
+    expect(svg.startsWith("<svg")).toBe(true);
+    expect(svg).toContain("<path");
+    const symbol = QRCode.create(url, { errorCorrectionLevel: "M" });
+    expect(symbol.segments.map((seg) => Buffer.from(seg.data).toString()).join("")).toBe(url);
+    const r = await verifyPrescription(rx.number!, new URL(url).searchParams.get("c")!);
+    expect(r.valid).toBe(true);
   });
 });

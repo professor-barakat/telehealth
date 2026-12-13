@@ -6,7 +6,7 @@ import { useApi } from "@/lib/api";
 import { ErrorBox, Loading } from "@/components/ui";
 
 interface Rx {
-  id: string; number: string | null; status: string; issuedAt: string; notes: string | null; verifyUrl: string | null;
+  id: string; number: string | null; status: string; issuedAt: string; notes: string | null; verifyUrl: string | null; verifyQrSvg?: string | null;
   doctor: { name: string; specialty: string; licenseNumber: string };
   patient: { name: string; dateOfBirth: string };
   items: { id: string; medication: string; dosage: string; frequency: string; durationDays: number; instructions: string | null }[];
@@ -38,10 +38,16 @@ export function PrintRx({ id }: { id: string }) {
       </ol>
       {data.notes && <p className="mt-4 text-sm">Notes: {data.notes}</p>}
       {data.verifyUrl && (
-        <div className="mt-8 border-t border-slate-300 pt-4 text-xs space-y-1">
-          <p>Signed electronically. Check this prescription at:</p>
-          <p className="font-mono break-all">{data.verifyUrl}</p>
-          <p>Verification code: <span className="font-mono font-semibold">{code}</span></p>
+        <div className="mt-8 border-t border-slate-300 pt-4 text-xs flex items-start gap-4">
+          {data.verifyQrSvg && (
+            // eslint-disable-next-line @next/next/no-img-element -- an inline SVG made on the server, not a file to optimise
+            <img src={`data:image/svg+xml;utf8,${encodeURIComponent(data.verifyQrSvg)}`} alt="QR code to check this prescription" width={112} height={112} className="shrink-0" />
+          )}
+          <div className="space-y-1">
+            <p>Signed electronically. Scan the code or open:</p>
+            <p className="font-mono break-all">{data.verifyUrl}</p>
+            <p>Verification code: <span className="font-mono font-semibold">{code}</span></p>
+          </div>
         </div>
       )}
       <button onClick={() => window.print()} className="mt-6 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm print:hidden">Print / Save as PDF</button>

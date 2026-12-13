@@ -1,5 +1,6 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
+import QRCode from "qrcode";
 import { newRxNumber, signRx, rxSignatureMatches, verifyCode } from "@/lib/erx-sign";
 export { newRxNumber, signRx, verifyCode, canonical, type RxContent } from "@/lib/erx-sign";
 import { db } from "./db";
@@ -47,4 +48,9 @@ export async function verifyPrescription(number: string, code: string) {
 export function verifyUrl(number: string, signature: string): string {
   const base = process.env.APP_URL ?? "http://localhost:3000";
   return `${base}/rx/${encodeURIComponent(number)}?c=${verifyCode(signature)}`;
+}
+
+/** The verify link as a QR code (SVG), printed on the prescription so a pharmacist can scan it. */
+export function verifyQrSvg(url: string): Promise<string> {
+  return QRCode.toString(url, { type: "svg", errorCorrectionLevel: "M", margin: 1 });
 }
