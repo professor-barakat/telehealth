@@ -4864,6 +4864,54 @@
         }
       }
     },
+    "/api/lab/tests/import": {
+      "post": {
+        "tags": [
+          "lab"
+        ],
+        "operationId": "postLabTestsImport",
+        "description": "T-041: upload the whole price list as a CSV file. apply=false shows what would change; apply=true saves it.",
+        "x-access": [
+          "lab"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
     "/api/lab/tests": {
       "get": {
         "tags": [

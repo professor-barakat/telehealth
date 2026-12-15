@@ -54,6 +54,56 @@ function SettingsForm({ initial }: { initial: S }) {
   );
 }
 
+interface ImportSummary { rows: number; added: string[]; changed: { code: string; fields: { field: string; from: unknown; to: unknown }[] }[]; unchanged: number; errors: { line: number; code: string; problems: string[] }[]; applied: boolean }
+
+/** T-041: download the list, edit it in Excel, upload it, check what changes, then save. */
+function PriceListFile({ onSaved }: { onSaved: () => void }) {
+  const [csv, setCsv] = useState<string | null>(null);
+  const [fileName, setFileName] = useState("");
+  const [sum, setSum] = useState<ImportSummary | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const send = async (text: string, apply: boolean) => {
+    setBusy(true); setErr(null);
+    try {
+      const r = await api<ImportSummary>("/api/lab/tests/import", { method: "POST", json: { csv: text, apply } });
+      setSum(r);
+      if (r.applied) { onSaved(); setCsv(null); }
+    } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
+  };
+  const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 500_000) { setErr("الملف كبير، الحد 500 كيلوبايت."); return; }
+    const text = await file.text();
+    setFileName(file.name); setCsv(text); setSum(null);
+    void send(text, false);
+  };
+  return (
+    <div className="rounded-lg border border-dashed border-slate-300 p-3 space-y-2">
+      <p className="text-sm font-medium">قائمة الأسعار كملف</p>
+      <p className="text-xs text-slate-500">نزّل القائمة، عدّل الأسعار أو زوّد تحاليل في Excel، واحفظها CSV، وارفعها. هتشوف التغييرات قبل ما تتحفظ. التحاليل اللي مش في الملف بتفضل زي ما هي.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <a href="/api/lab/tests?format=csv"><Button type="button" variant="secondary">نزّل القائمة</Button></a>
+        <label className="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 focus-within:ring-2 focus-within:ring-blue-500">
+          ارفع ملف CSV<input type="file" accept=".csv,text/csv" className="sr-only" onChange={pick} />
+        </label>
+        {fileName && <span className="text-xs text-slate-500" dir="ltr">{fileName}</span>}
+      </div>
+      <ErrorBox error={err} />
+      {sum && (
+        <div className="text-sm space-y-1" aria-live="polite">
+          <p>{sum.applied ? "اتحفظ: " : "لو حفظت: "}{sum.added.length} تحليل جديد، {sum.changed.length} اتغير، {sum.unchanged} زي ما هو{sum.errors.length ? `، و${sum.errors.length} سطر فيه مشكلة ومش هيتحفظ` : ""}.</p>
+          {sum.changed.length > 0 && <ul className="text-xs text-slate-600 list-disc ps-5" dir="ltr">{sum.changed.slice(0, 20).map((c) => <li key={c.code}><b>{c.code}</b>: {c.fields.map((f) => `${f.field} ${String(f.from ?? "—")} → ${String(f.to ?? "—")}`).join(", ")}</li>)}{sum.changed.length > 20 && <li>…</li>}</ul>}
+          {sum.errors.length > 0 && <ul className="text-xs text-rose-700 list-disc ps-5" dir="ltr">{sum.errors.slice(0, 20).map((e) => <li key={e.line}>Line {e.line}{e.code && ` (${e.code})`}: {e.problems.join("; ")}</li>)}{sum.errors.length > 20 && <li>…</li>}</ul>}
+          {!sum.applied && csv && (sum.added.length > 0 || sum.changed.length > 0) && <Button type="button" loading={busy} onClick={() => send(csv, true)}>احفظ التغييرات</Button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Tests({ manager }: { manager: boolean }) {
   const { data, error, loading, reload } = useApi<T[]>("/api/lab/tests");
   const [f, setF] = useState(NEW_TEST);
@@ -92,6 +142,7 @@ function Tests({ manager }: { manager: boolean }) {
           <Button type="submit" disabled={!f.code || !f.name || !f.nameAr}>أضف أو عدّل</Button>
         </form>
       )}
+      {manager && <PriceListFile onSaved={reload} />}
     </div>
   );
 }

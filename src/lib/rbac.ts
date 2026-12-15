@@ -107,6 +107,7 @@ export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/lab-orders": ["doctor", "lab", "patient"],
   "/lab/settings": ["lab"],
   "/lab/staff": ["lab"],
+  "/lab/tests/import": ["lab"],
   "/lab/tests": ["lab"],
   "/labs/[id]/home-slots": ["lab", "patient"],
   "/labs": ["doctor", "patient"],

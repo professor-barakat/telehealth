@@ -52,7 +52,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-038 | W3 | AI2 | OCR API and human review flow | Partly | Extraction API with doctor review before saving; no separate OCR queue. |
 | T-039 | W3 | BE1 | Doctor schedules and advanced booking | Done | Schedules, time off and reschedule, with a reschedule screen for the patient. |
 | T-040 | W3 | BE1 | Waitlist and automatic rebooking | Done | Waitlist with automatic offers when a slot frees up. |
-| T-041 | W3 | BE2 | Onboarding for hospitals and imaging centers | Partly | Onboarding checklist, go-live and switch-off. No self sign-up, no price-list file upload. `docs/onboarding.md` |
+| T-041 | W3 | BE2 | Onboarding for hospitals and imaging centers | Partly | Onboarding checklist, go-live, switch-off, and a lab price list uploaded as a CSV file with a preview. No self sign-up for new centers. `docs/onboarding.md` |
 | T-042 | W3 | BE2 | CSV/FHIR import hardening | Done | Quarantine, code mappings and reconciliation. |
 | T-043 | W3 | DQ | E2E tests: login, booking, tenancy | Partly | Login, booking and tenancy covered by API integration tests; no browser tests. |
 | T-044 | W3 | DQ | Full staging environment and seed | Not done | Needs the server. |

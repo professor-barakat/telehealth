@@ -29,3 +29,14 @@ Built from the data itself (`src/server/tenants.ts`), so it can't drift from rea
 - Self sign-up by an organization (today an admin starts every onboarding).
 - Uploading a lab's price list as a file; tests are added one by one.
 - Separate databases per tenant. All organizations share one database, separated by `hospitalId`/`labId` in every query.
+
+## Lab price list as a file (T-041)
+
+The lab manager can keep the whole price list in Excel:
+
+1. **نزّل القائمة** on the lab settings page downloads `price-list.csv` (`GET /api/lab/tests?format=csv`), with a BOM so Excel shows the Arabic names.
+2. Edit prices, add rows, save as CSV, and upload it. Column names may be English or Arabic (`code`/`الكود`, `name`, `name_ar`/`الاسم`, `price_egp`/`السعر`, and the optional `loinc`, `sample_type`, `fasting_hours`, `turnaround_hours`, `home_collection`, `active`). Arabic digits and "ج.م" are understood.
+3. The upload first shows what would change (`POST /api/lab/tests/import` with `apply: false`): new tests, changed fields, and rows with problems with their line numbers.
+4. **احفظ التغييرات** saves every good row in one transaction (`apply: true`) and writes one audit entry.
+
+Rows with problems are never saved. A column the file leaves out, or a blank cell, keeps what the lab already has. Tests that aren't in the file are left alone; switch one off with the active column or the button in the list. At most 1000 rows per file.

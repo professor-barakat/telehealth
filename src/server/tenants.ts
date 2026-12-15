@@ -7,6 +7,7 @@ import { ApiError } from "@/server/http";
 import { audit } from "@/server/audit";
 import { hashPassword } from "@/server/password";
 import { byLoinc } from "@/lib/migration/codes";
+import { parsePriceList } from "@/lib/price-list";
 
 export interface Step { key: string; label: string; done: boolean; required: boolean; hint: string }
 
@@ -154,4 +155,49 @@ export async function upsertLabTest(labId: string, b: z.infer<typeof LabTestBody
   const t = await db.labTest.upsert({ where: { labId_code: { labId, code: b.code } }, create: { labId, ...data }, update: data });
   await audit(byUserId, "lab.test_upsert", "LabTest", t.id, `${b.code} ${b.priceEgp} EGP`);
   return t;
+}
+
+const PRICE_LIST_MAX_ROWS = 1000;
+const COMPARED = ["name", "nameAr", "priceEgp", "loinc", "sampleType", "fastingHours", "turnaroundHours", "homeCollection", "active"] as const;
+
+/**
+ * T-041: brings in a whole price list from CSV. With `apply: false` it only reports what would change
+ * (new tests, changed fields, rows with problems); with `apply: true` it saves every good row in one
+ * transaction. Rows with problems are never saved. Tests missing from the file are left as they are.
+ */
+export async function importPriceList(labId: string, csv: string, byUserId: string, apply: boolean) {
+  const parsed = parsePriceList(csv);
+  if (parsed.missing.length) throw new ApiError(400, `The file needs these columns: ${parsed.missing.join(", ")}`);
+  if (parsed.rows.length > PRICE_LIST_MAX_ROWS) throw new ApiError(400, `At most ${PRICE_LIST_MAX_ROWS} rows per file`);
+  const existing = new Map((await db.labTest.findMany({ where: { labId } })).map((t) => [t.code.toLowerCase(), t]));
+  const seen = new Set<string>();
+  const errors: { line: number; code: string; problems: string[] }[] = [];
+  const added: string[] = [];
+  const changed: { code: string; fields: { field: string; from: unknown; to: unknown }[] }[] = [];
+  let unchanged = 0;
+  const good: z.infer<typeof LabTestBody>[] = [];
+  for (const row of parsed.rows) {
+    const problems = [...row.problems];
+    const code = String(row.value.code ?? "");
+    if (code && seen.has(code.toLowerCase())) problems.push("this code appears twice in the file");
+    seen.add(code.toLowerCase());
+    const before = existing.get(code.toLowerCase());
+    // A column the file leaves out, or a blank cell, keeps what the lab already has for that test.
+    const kept = before ? Object.fromEntries(COMPARED.map((f) => [f, before[f] ?? undefined]).filter(([, v]) => v !== undefined)) : {};
+    const r = LabTestBody.safeParse({ ...kept, ...row.value, ...(before ? { code: before.code } : {}) });
+    if (!r.success) problems.push(...r.error.issues.map((i) => `${i.path.join(".") || "row"}: ${i.message}`));
+    if (problems.length || !r.success) { errors.push({ line: row.line, code, problems: [...new Set(problems)] }); continue; }
+    if (!before) { added.push(r.data.code); good.push(r.data); continue; }
+    const fields = COMPARED.filter((f) => (r.data[f] ?? null) !== (before[f] ?? null)).map((f) => ({ field: f, from: before[f], to: r.data[f] }));
+    if (fields.length) { changed.push({ code: before.code, fields }); good.push(r.data); } else unchanged++;
+  }
+  const summary = { rows: parsed.rows.length, added, changed, unchanged, errors, applied: false };
+  if (!apply || (!added.length && !changed.length)) return summary;
+  await db.$transaction(good.map((b) => {
+    const std = b.loinc ? byLoinc(b.loinc) : undefined;
+    const data = { ...b, unit: b.unit ?? std?.unit ?? undefined };
+    return db.labTest.upsert({ where: { labId_code: { labId, code: b.code } }, create: { labId, ...data }, update: data });
+  }));
+  await audit(byUserId, "lab.price_list_import", "LabTest", labId, `${added.length} added, ${changed.length} changed, ${errors.length} rows skipped`);
+  return { ...summary, applied: true };
 }
