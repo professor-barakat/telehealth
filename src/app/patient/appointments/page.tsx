@@ -8,9 +8,10 @@ import { formatDate, formatTime, getStatusColor, getInitials, cn } from "@/lib/u
 import { clinicToday } from "@/lib/time";
 import { AIMeta, Badge, Button, Card, Empty, ErrorBox, Field, Loading, PageHeader, inputCls } from "@/components/ui";
 import { useSpeech } from "@/components/useSpeech";
+import { Reschedule } from "@/components/patient/Reschedule";
 
 interface Doctor { id: string; name: string; specialty: string; bio: string | null; rating: number | null; yearsOfExperience: number | null; consultationFee: number | null; workingDays: number[] }
-interface Apt { id: string; scheduledAt: string; status: string; type: string; doctorName: string; doctorSpecialty: string; fee: number | null; payment: { status: string; refundedEgp: number } | null }
+interface Apt { id: string; doctorId: string; scheduledAt: string; status: string; type: string; doctorName: string; doctorSpecialty: string; fee: number | null; payment: { status: string; refundedEgp: number } | null }
 const PAY_AR: Record<string, string> = { pending: "مستني الدفع", paid: "مدفوع", failed: "الدفع فشل", partially_refunded: "رجعلك جزء", refunded: "رجعلك المبلغ" };
 interface Triage { id: string; specialty: string; urgency: "emergency" | "urgent" | "routine"; redFlags: string[]; adviceAr: string; followUpQuestionsAr: string[]; confidence: number; provider: string; model: string }
 interface Slot { time: string; startsAt: string; available: boolean }
@@ -24,6 +25,7 @@ export default function PatientAppointmentsPage() {
   const mine = useApi<Apt[]>("/api/appointments");
   const waits = useApi<WaitEntry[]>("/api/waitlist");
   const [autoBook, setAutoBook] = useState(true);
+  const [moving, setMoving] = useState<string | null>(null);
 
   // ── Step 1: AI symptom triage
   const [symptoms, setSymptoms] = useState("");
@@ -219,7 +221,8 @@ export default function PatientAppointmentsPage() {
         {mine.loading ? <Loading /> : !mine.data?.length ? <Empty>مفيش مواعيد.</Empty> : (
           <div className="divide-y divide-slate-100">
             {mine.data.map((a) => (
-              <div key={a.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div key={a.id} className="py-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2"><p className="text-sm font-semibold text-slate-900">{a.doctorName}</p><Badge className={getStatusColor(a.status)}>{a.status}</Badge></div>
                   <p className="text-xs text-slate-500">{a.doctorSpecialty} · {a.type}</p>
@@ -232,9 +235,17 @@ export default function PatientAppointmentsPage() {
                     <button onClick={() => pay(a.id)} className="text-blue-600 hover:underline">ادفع {a.fee} ج</button>
                   )}
                   {["scheduled", "confirmed"].includes(a.status) && new Date(a.scheduledAt) > new Date() && (
-                    <button onClick={() => cancel(a.id)} className="text-rose-600 hover:underline">إلغاء</button>
+                    <>
+                      <button onClick={() => setMoving(moving === a.id ? null : a.id)} className="text-blue-600 hover:underline">غير الميعاد</button>
+                      <button onClick={() => cancel(a.id)} className="text-rose-600 hover:underline">إلغاء</button>
+                    </>
                   )}
                 </div>
+              </div>
+              {moving === a.id && (
+                <Reschedule appointmentId={a.id} doctorId={a.doctorId} onCancel={() => setMoving(null)}
+                  onDone={(text) => { setMoving(null); setMsg({ ok: true, text }); mine.reload(); }} />
+              )}
               </div>
             ))}
           </div>
