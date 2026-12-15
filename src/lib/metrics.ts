@@ -39,6 +39,7 @@ export const metrics = {
   httpRequests: new Counter("telehealth_http_requests_total", "API requests by route, method and status"),
   httpDuration: new Histogram("telehealth_http_request_duration_seconds", "API request time", [0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]),
   aiCalls: new Counter("telehealth_ai_calls_total", "AI service calls by service, provider and outcome"),
+  aiTokens: new Counter("telehealth_ai_tokens_total", "AI tokens by service and kind (input, output, cacheRead, cacheWrite)"),
   aiDuration: new Histogram("telehealth_ai_call_duration_seconds", "AI service call time", [0.5, 1, 2, 5, 10, 20, 40, 60]),
 };
 

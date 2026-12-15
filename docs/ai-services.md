@@ -40,3 +40,15 @@ All AI calls go through `src/server/ai`. AI never diagnoses: every answer is a d
 1. Edit it in `requests.ts` or `prompts.ts`.
 2. Run `npm run eval`. With `AI_PROVIDER=anthropic` and a key it scores the real model (costs API credit).
 3. The prompt fingerprint in `AIOutput` changes by itself, so logs show which version answered.
+
+## Cost: prompt caching (T-099)
+
+Each call is built by `buildCachedRequest` in `src/server/ai/provider.ts`:
+
+1. The system prompt (fixed per service, no patient data) is cached.
+2. The patient record goes in `context` and is cached too, so a doctor's second question about the same record, a patient's next chat message or the SOAP draft after the pre-visit brief reads it from the cache at about a tenth of the input price.
+3. The part that changes (the question, the transcript, the new message) comes last and is not cached.
+
+The cache lasts about 5 minutes. Anything that changes the system text or the record text, even a timestamp, starts a new cache, so keep timestamps out of both. Short system prompts (under the model's minimum cacheable length) are not cached; that is expected.
+
+Tokens are counted in `/api/metrics` as `telehealth_ai_tokens_total{service, kind}` with kinds `input`, `output`, `cacheRead` and `cacheWrite`. A healthy setup shows `cacheRead` growing for `record_qa` and `patient_chat`.

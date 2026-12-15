@@ -26,7 +26,13 @@ export type Attachment =
   | { kind: "pdf"; base64: string };
 
 export interface StructuredRequest<S extends z.ZodType> {
+  /** Fixed per service, so it is cached across calls (T-099). Never put patient data here. */
   system: string;
+  /**
+   * T-099: the part of the input that repeats across calls, such as the patient record that several
+   * questions in a row are asked about. It is sent first and cached; `prompt` follows it.
+   */
+  context?: string;
   prompt: string;
   schema: S;
   attachments?: Attachment[];
@@ -44,6 +50,26 @@ export interface StructuredResult<T> {
   fallbackUsed: boolean;
   /** Number of identifiers removed from the prompt before it left the platform. */
   redactions: number;
+  /** T-099: tokens billed for the call; cacheRead tokens cost about a tenth of normal input. */
+  usage?: TokenUsage;
+}
+
+export interface TokenUsage { input: number; output: number; cacheRead: number; cacheWrite: number }
+
+/** Builds the request content with cache breakpoints on the stable parts (T-099). */
+export function buildCachedRequest(system: string, context: string | undefined, prompt: string, attachments: Attachment[] = []) {
+  const systemBlocks: Anthropic.Beta.BetaTextBlockParam[] = [{ type: "text", text: system, cache_control: { type: "ephemeral" } }];
+  const content: Anthropic.Beta.BetaContentBlockParam[] = [];
+  for (const a of attachments) {
+    if (a.kind === "image") {
+      content.push({ type: "image", source: { type: "base64", media_type: a.mediaType, data: a.base64 } });
+    } else {
+      content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: a.base64 } });
+    }
+  }
+  if (context) content.push({ type: "text", text: context, cache_control: { type: "ephemeral" } });
+  content.push({ type: "text", text: prompt });
+  return { system: systemBlocks, content };
 }
 
 /**
@@ -85,28 +111,21 @@ export async function generateStructured<S extends z.ZodType>(
   // T-001: direct identifiers never leave the platform.
   const redactedPrompt = redactIdentifiers(req.prompt);
   const redactedSystem = redactIdentifiers(req.system);
-  const redactions = redactedPrompt.count + redactedSystem.count;
+  const redactedContext = req.context ? redactIdentifiers(req.context) : null;
+  const redactions = redactedPrompt.count + redactedSystem.count + (redactedContext?.count ?? 0);
 
   if (!aiCircuit.canRequest()) {
     if (fallbackEnabled()) return runMock(req, started, true, redactions);
     throw new AIProviderError("AI provider is temporarily unavailable");
   }
 
-  const content: Anthropic.Beta.BetaContentBlockParam[] = [];
-  for (const a of req.attachments ?? []) {
-    if (a.kind === "image") {
-      content.push({ type: "image", source: { type: "base64", media_type: a.mediaType, data: a.base64 } });
-    } else {
-      content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: a.base64 } });
-    }
-  }
-  content.push({ type: "text", text: redactedPrompt.text });
+  const { system, content } = buildCachedRequest(redactedSystem.text, redactedContext?.text, redactedPrompt.text, req.attachments);
 
   try {
     const response = await anthropic().beta.messages.parse({
       model: AI_MODEL,
       max_tokens: 16000,
-      system: redactedSystem.text,
+      system,
       messages: [{ role: "user", content }],
       output_config: { effort: req.effort ?? "medium", format: betaZodOutputFormat(req.schema) },
       // If a safety classifier declines (e.g. a medical-sounding false positive),
@@ -128,6 +147,12 @@ export async function generateStructured<S extends z.ZodType>(
       latencyMs: Date.now() - started,
       fallbackUsed: false,
       redactions,
+      usage: {
+        input: response.usage.input_tokens,
+        output: response.usage.output_tokens,
+        cacheRead: response.usage.cache_read_input_tokens ?? 0,
+        cacheWrite: response.usage.cache_creation_input_tokens ?? 0,
+      },
     };
   } catch (err) {
     if (err instanceof AIProviderError) throw err;

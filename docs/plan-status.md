@@ -110,7 +110,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-096 | W6 | TL | Sprint W6 ceremonies | Team | Meeting, people or decision work. |
 | T-097 | W6 | TL | Scale: read replicas, partitioning, caching | Not done | Needs the server. |
 | T-098 | W7 | AI1 | AI safety sign-off (model cards, kill switch) | Partly | AI can be switched off with one setting; model cards are a team task. |
-| T-099 | W7 | AI1 | Prompt caching and cost reduction | Not done | Not started. |
+| T-099 | W7 | AI1 | Prompt caching and cost reduction | Done | System prompt and patient record cached; token counts in metrics. `docs/ai-services.md` |
 | T-100 | W7 | AI1 | Pharmacist AI: substitutes and interaction check at dispensing | Dropped by Omar | Pharmacy work dropped; labs with home visits instead. |
 | T-101 | W7 | AI2 | Imaging assist in OHIF and evaluation | Not done | Imaging AI postponed by the client. |
 | T-102 | W7 | AI2 | Drift monitoring | Not done | Needs production data. |
