@@ -4,8 +4,8 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 
 | Status | Tasks | Meaning |
 |---|---|---|
-| Done | 55 | Built and tested here |
-| Partly | 32 | Built in part; the note says what is missing |
+| Done | 56 | Built and tested here |
+| Partly | 31 | Built in part; the note says what is missing |
 | Not done | 46 | Needs a server, real data, the mobile app or a package not yet approved |
 | Team | 52 | Meetings, decisions, legal work or work with real people |
 | Dropped by Omar | 6 | Pharmacy tasks; labs with home visits were built instead |
@@ -178,7 +178,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-164 | W11 | AI2 | Turn on models for doctors after shadow | Not done | Needs production. |
 | T-165 | W11 | AI2 | First drift report | Not done | Needs production. |
 | T-166 | W11 | BE1 | Core fixes from feedback | Team | Meeting, people or decision work. |
-| T-167 | W11 | BE1 | Monthly hospital reports (PDF/Excel) | Partly | KPI CSV export exists; no monthly PDF or Excel report. |
+| T-167 | W11 | BE1 | Monthly hospital reports (PDF/Excel) | Done | Monthly report page with Excel download (4 sheets) and print to PDF; per-doctor table. `docs/reports.md` |
 | T-168 | W11 | BE2 | Onboard a second hospital (template) | Partly | The onboarding checklist is the template; the second hospital is a team task. |
 | T-169 | W11 | BE2 | Import and DICOM sync performance | Not done | Needs the server. |
 | T-170 | W11 | DQ | DR drill on production | Not done | Needs production. |

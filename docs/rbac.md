@@ -56,6 +56,7 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/admin/mpi/merge` | admin |
 | `/admin/mpi/not-duplicate` | admin |
 | `/admin/payments/[id]/refund` | admin |
+| `/admin/reports/monthly` | admin |
 | `/admin/stats` | admin |
 | `/admin/tenants/[id]` | admin |
 | `/admin/tenants/[id]/staff` | admin |

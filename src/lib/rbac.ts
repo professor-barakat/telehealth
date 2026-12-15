@@ -23,6 +23,7 @@ export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/admin/mpi/merge": ["admin"],
   "/admin/mpi/not-duplicate": ["admin"],
   "/admin/payments/[id]/refund": ["admin"],
+  "/admin/reports/monthly": ["admin"],
   "/admin/stats": ["admin"],
   "/admin/tenants/[id]": ["admin"],
   "/admin/tenants/[id]/staff": ["admin"],
