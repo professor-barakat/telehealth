@@ -7,6 +7,7 @@ import { cn, formatDate } from "@/lib/utils";
 import { VITALS } from "@/lib/vitals";
 import { AIMeta, Badge, Button, Card, Empty, ErrorBox, Field, Loading, PageHeader, Sources, inputCls, type SourceRef } from "@/components/ui";
 import { VitalsChart } from "@/components/VitalsChart";
+import { RecordEditor } from "@/components/doctor/RecordEditor";
 
 interface PatientRow { id: string; name: string; age: number; gender: string; allergies: string[]; lastAppointment: string | null }
 interface Obs { id: string; code: string; label: string; value: number; unit: string | null; source: string; verified: boolean; takenAt: string }
@@ -86,6 +87,7 @@ export default function DoctorPatientsPage() {
                 <div><p className="text-xs text-slate-500">Allergies</p><p className={r.allergies.length ? "text-rose-700 font-semibold" : ""}>{r.allergies.join(", ") || "None recorded"}</p></div>
                 <div><p className="text-xs text-slate-500">Chronic</p><p>{r.chronicConditions.join(", ") || "—"}</p></div>
                 <div><p className="text-xs text-slate-500">Regular meds</p><p>{r.currentMedications.join(", ") || "—"}</p></div>
+                <RecordEditor key={r.id} patientId={r.id} value={r} onSaved={rec.reload} />
               </div>
 
               <Card title="Ask the record" icon={<MessageSquareText className="w-4 h-4 text-indigo-600" />}>

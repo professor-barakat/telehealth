@@ -2631,6 +2631,7 @@
           "doctor"
         ],
         "operationId": "getDoctorPatientsById",
+        "description": "T-024: the treating doctor keeps allergies, conditions, regular medicines and blood type current.",
         "x-access": [
           "doctor"
         ],
@@ -2655,6 +2656,64 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "doctor"
+        ],
+        "operationId": "patchDoctorPatientsById",
+        "description": "T-024: the treating doctor keeps allergies, conditions, regular medicines and blood type current.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
           },
           "401": {
             "description": "Not signed in, or a missing or wrong key"
