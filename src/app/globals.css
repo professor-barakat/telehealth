@@ -1,28 +1,31 @@
 @import "tailwindcss";
 
+/* Design tokens (T-012, docs/design-system.md). The app has one light theme: the old dark-mode block
+   made inherited text near-white on the white cards, so it is gone, and the browser is told so. */
 :root {
+  color-scheme: light;
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a; /* slate-900 */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* System fonts that cover Arabic as well as Latin; no web font to download on a slow connection. */
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Sans", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* A visible focus ring for keyboard users on anything that doesn't draw its own (WCAG 2.4.7). */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid #2563eb; /* blue-600 */
+  outline-offset: 2px;
 }
 
 /* T-167: printing a report (Save as PDF) shows the report only. */

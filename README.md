@@ -59,10 +59,15 @@ CI runs these plus security scans on every push. Details in `docs/testing.md`.
 | `docs/ai-services.md`, `docs/ai-evals.md`, `docs/triage-rules.md` | AI features, their tests and the emergency rules |
 | `docs/i18n.md` | Arabic and English |
 | `docs/accessibility.md` | Accessibility checks and what was fixed |
+| `docs/developer-guide.md` | Where code goes and how to add a route or a table |
+| `docs/design-system.md` | Colours, components and writing rules for screens |
+| `docs/model-cards.md` | One card per AI feature: what it does, limits, sign-off |
 | `docs/database.md` | SQLite or PostgreSQL, migrations |
 | `docs/mobile-api.md` | For mobile app developers |
 | `docs/payments.md`, `docs/storage.md`, `docs/onboarding.md`, `docs/migration.md`, `docs/mpi.md` | Modules |
 | `docs/security-testing.md`, `docs/security-keys.md`, `docs/rate-limits.md`, `docs/observability.md` | Security and running the app |
+| `docs/runbooks/` | What to do when something breaks |
+| `docs/migration-playbook.md` | Moving a hospital's existing records in, step by step |
 
 ## AI
 

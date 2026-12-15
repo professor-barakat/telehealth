@@ -8,7 +8,7 @@
 // "cron" = the scheduler, with the CRON_SECRET bearer token.
 // Row-level rules sit on top: a patient only sees their own record, a doctor only patients they
 // have an appointment with, lab staff only orders sent to their lab, and admins never see
-// clinical content (assertCanAccessPatient, src/server/labs.ts).
+// clinical content (assertCanAccessPatient, src/server/auth.ts).
 
 export type Access = "patient" | "doctor" | "admin" | "lab" | "nurse" | "receptionist" | "any" | "public" | "cron" | "metrics" | `key:${string}`;
 
@@ -80,6 +80,7 @@ export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/fhir/metadata": ["public"],
   "/files/[token]": ["public"],
   "/followups": ["doctor", "patient"],
+  "/health": ["public"],
   "/imaging-orders/[id]": ["doctor"],
   "/imaging-orders/check": ["doctor"],
   "/imaging-orders": ["doctor", "patient"],

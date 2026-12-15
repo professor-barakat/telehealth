@@ -50,12 +50,12 @@ export function Badge({ children, className }: { children: React.ReactNode; clas
 }
 
 export function Loading({ label = "Loading…" }: { label?: string }) {
-  return <div className="flex items-center gap-2 text-sm text-slate-500 p-6"><Loader2 className="w-4 h-4 animate-spin" />{label}</div>;
+  return <div role="status" className="flex items-center gap-2 text-sm text-slate-500 p-6"><Loader2 className="w-4 h-4 animate-spin" />{label}</div>;
 }
 
 export function ErrorBox({ error }: { error: string | null | undefined }) {
   if (!error) return null;
-  return <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"><AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />{error}</div>;
+  return <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"><AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />{error}</div>;
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
@@ -85,7 +85,7 @@ export function AIMeta({ provider, model, confidence, note }: { provider?: strin
       {pct != null && (
         <span className="inline-flex items-center gap-1.5">
           confidence
-          <span className="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden"><span className={cn("block h-full", color)} style={{ width: `${pct}%` }} /></span>
+          <span className="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden" aria-hidden><span className={cn("block h-full", color)} style={{ width: `${pct}%` }} /></span>
           {pct}%
         </span>
       )}

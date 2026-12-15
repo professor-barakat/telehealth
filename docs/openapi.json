@@ -4297,6 +4297,28 @@
         }
       }
     },
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "operationId": "getHealth",
+        "description": "T-141: health check for the load balancer and uptime monitor. No sign-in and no details beyond whether the database answers: 200 when it does, 503 when it doesn't.",
+        "x-access": [
+          "public"
+        ],
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
     "/api/imaging-orders/{id}": {
       "patch": {
         "tags": [

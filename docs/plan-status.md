@@ -4,9 +4,9 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 
 | Status | Tasks | Meaning |
 |---|---|---|
-| Done | 57 | Built and tested here |
-| Partly | 32 | Built in part; the note says what is missing |
-| Not done | 44 | Needs a server, real data, the mobile app or a package not yet approved |
+| Done | 61 | Built and tested here |
+| Partly | 30 | Built in part; the note says what is missing |
+| Not done | 42 | Needs a server, real data, the mobile app or a package not yet approved |
 | Team | 52 | Meetings, decisions, legal work or work with real people |
 | Dropped by Omar | 6 | Pharmacy tasks; labs with home visits were built instead |
 
@@ -23,7 +23,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-009 | W1 | BE2 | Review migration module and write gaps | Done | Module reviewed and hardened: quarantine, code mappings, rollback, reconciliation. `docs/migration.md` |
 | T-010 | W1 | DQ | Infrastructure as code (Terraform, Kubernetes) | Not done | Needs the cloud account and server. |
 | T-011 | W1 | DQ | CI/CD pipeline | Partly | CI done (checks, tests, evals, build, security). Deployment (CD) needs the server. |
-| T-012 | W1 | FE | Design system and tokens | Partly | Shared components in `src/components/ui.tsx` and Tailwind; no written token set. |
+| T-012 | W1 | FE | Design system and tokens | Done | Tokens, components, right-to-left and writing rules in `docs/design-system.md`. |
 | T-013 | W1 | FE | i18n framework (ar/en) | Done | Message files with Arabic plurals, direction and Cairo dates. `docs/i18n.md` |
 | T-014 | W1 | TL | Architecture and ADRs | Done | `docs/architecture.md` and seven decisions in `docs/adr/`. |
 | T-015 | W1 | TL | Sprint W1 ceremonies | Team | Meeting, people or decision work. |
@@ -109,7 +109,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-095 | W6 | TL | Mobile architecture review | Team | Meeting, people or decision work. |
 | T-096 | W6 | TL | Sprint W6 ceremonies | Team | Meeting, people or decision work. |
 | T-097 | W6 | TL | Scale: read replicas, partitioning, caching | Not done | Needs the server. |
-| T-098 | W7 | AI1 | AI safety sign-off (model cards, kill switch) | Partly | AI can be switched off with one setting; model cards are a team task. |
+| T-098 | W7 | AI1 | AI safety sign-off (model cards, kill switch) | Partly | Eight model cards in `docs/model-cards.md`; the clinical sign-off is the team’s. |
 | T-099 | W7 | AI1 | Prompt caching and cost reduction | Done | System prompt and patient record cached; token counts in metrics. `docs/ai-services.md` |
 | T-100 | W7 | AI1 | Pharmacist AI: substitutes and interaction check at dispensing | Dropped by Omar | Pharmacy work dropped; labs with home visits instead. |
 | T-101 | W7 | AI2 | Imaging assist in OHIF and evaluation | Not done | Imaging AI postponed by the client. |
@@ -146,13 +146,13 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-132 | W9 | AI1 | AI final evals and prompt freeze | Team | Meeting, people or decision work. |
 | T-133 | W9 | AI1 | LLM services documentation | Done | `docs/ai-services.md` |
 | T-134 | W9 | AI2 | ML models freeze and model cards | Not done | No trained models yet. |
-| T-135 | W9 | AI2 | Model runbook | Partly | How to switch AI off and change prompts is in `docs/ai-services.md`; no full runbook. |
+| T-135 | W9 | AI2 | Model runbook | Done | `docs/runbooks/ai.md`: switching AI off, changing prompts, checking quality. |
 | T-136 | W9 | BE1 | UAT fixes (core) | Team | Meeting, people or decision work. |
 | T-137 | W9 | BE1 | API documentation (OpenAPI) | Done | `docs/openapi.json` built from the code, with the exact request body of 62 operations from Zod; a test keeps it in sync. `docs/api.md` |
 | T-138 | W9 | BE2 | UAT fixes (interop) | Team | Meeting, people or decision work. |
 | T-139 | W9 | BE2 | Pilot migration dry run on staging | Not done | Needs staging. |
 | T-140 | W9 | DQ | RC testing and release checklist | Team | Meeting, people or decision work. |
-| T-141 | W9 | DQ | Runbooks and on-call | Not done | Needs the server. |
+| T-141 | W9 | DQ | Runbooks and on-call | Partly | Runbooks in `docs/runbooks/` and a health check at `/api/health`; the on-call rota needs the team and servers. |
 | T-142 | W9 | FE | UAT fixes (web and mobile) | Team | Meeting, people or decision work. |
 | T-143 | W9 | FE | Prepare Google Play and TestFlight release | Not done | Mobile app not started. |
 | T-144 | W9 | TL | UAT with real doctors and users | Team | Meeting, people or decision work. |
@@ -193,13 +193,13 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-179 | W12 | AI2 | Automatic retraining pipeline | Not done | Needs the ML service. |
 | T-180 | W12 | AI2 | Final ML results report | Team | Meeting, people or decision work. |
 | T-181 | W12 | BE1 | Tech debt and dependency upgrades | Team | Meeting, people or decision work. |
-| T-182 | W12 | BE1 | Developer onboarding guide | Partly | README, `docs/testing.md` and `docs/architecture.md`; no separate guide. |
-| T-183 | W12 | BE2 | Hospital migration playbook | Partly | `docs/migration.md` covers the tools; the playbook needs the pilot. |
+| T-182 | W12 | BE1 | Developer onboarding guide | Done | `docs/developer-guide.md`: where code goes, adding a route or a table, checks before a push. |
+| T-183 | W12 | BE2 | Hospital migration playbook | Partly | Step-by-step playbook in `docs/migration-playbook.md`; it needs the pilot hospital to run. |
 | T-184 | W12 | BE2 | Interop conformance report | Team | Meeting, people or decision work. |
 | T-185 | W12 | DQ | Maintenance plan, SLOs, on-call handover | Team | Meeting, people or decision work. |
 | T-186 | W12 | DQ | Test suite handover (docs/testing.md) | Done | `docs/testing.md` |
 | T-187 | W12 | FE | Mobile release v1.0.1 and store submission | Not done | Mobile app not started. |
-| T-188 | W12 | FE | Design system documentation | Not done | Not started. |
+| T-188 | W12 | FE | Design system documentation | Done | Done with T-012: `docs/design-system.md`. |
 | T-189 | W12 | TL | Handover pack and final documentation | Team | Meeting, people or decision work. |
 | T-190 | W12 | TL | Sprint W12 ceremonies | Team | Meeting, people or decision work. |
 | T-191 | W12 | TL | M6 handover and final presentation | Team | Meeting, people or decision work. |

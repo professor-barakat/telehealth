@@ -3,7 +3,7 @@
  * A small logistic model with hand-set weights based on factors reported in the no-show literature
  * (lead time, previous no-shows, first visit, early slots, no pre-visit intake).
  * It is deliberately transparent: every factor is returned so staff can see *why*.
- * Once real attendance data exists, the weights should be re-fitted (see docs/AI.md).
+ * Once real attendance data exists, the weights should be re-fitted (see docs/model-cards.md).
  */
 export interface NoShowInput {
   leadTimeDays: number;

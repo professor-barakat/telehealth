@@ -31,7 +31,7 @@ function accessOf(src: string): string[] {
   return [...roles].sort();
 }
 
-const PUBLIC_ALLOWED = ["/auth/login", "/auth/logout", "/auth/mfa", "/auth/otp/request", "/auth/otp/verify", "/auth/register", "/files/[token]", "/fhir/metadata", "/payments/callback/fake", "/payments/callback/fawry", "/payments/callback/paymob", "/rx/verify/[number]", "/v1/auth/token"];
+const PUBLIC_ALLOWED = ["/health", "/auth/login", "/auth/logout", "/auth/mfa", "/auth/otp/request", "/auth/otp/verify", "/auth/register", "/files/[token]", "/fhir/metadata", "/payments/callback/fake", "/payments/callback/fawry", "/payments/callback/paymob", "/rx/verify/[number]", "/v1/auth/token"];
 
 describe("RBAC matrix", () => {
   const files = routeFiles(API);
