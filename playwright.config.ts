@@ -37,5 +37,9 @@ export default defineConfig({
     url: `http://localhost:${PORT}/login`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
+    // The suite signs in more than 10 times a minute from one address, which the
+    // sign-in rate limit would block. Rate limits are covered by unit tests and the
+    // dynamic security scan instead.
+    env: { RATE_LIMIT: "off" },
   },
 });

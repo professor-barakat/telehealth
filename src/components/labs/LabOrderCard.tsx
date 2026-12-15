@@ -33,7 +33,7 @@ export function VisitWindow({ start, end }: { start: string | null; end: string 
 export function LabOrderCard({ order, actions, showPatient }: { order: LabOrderView; actions?: React.ReactNode; showPatient?: boolean }) {
   const showResults = order.status === "resulted";
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
+    <article aria-label={`Lab order ${order.number}`} className="bg-white rounded-xl border border-slate-200 shadow-sm">
       <div className="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <FlaskConical className="w-4 h-4 text-violet-600" />{order.number}
@@ -82,6 +82,6 @@ export function LabOrderCard({ order, actions, showPatient }: { order: LabOrderV
           <ul className="mt-1 space-y-0.5">{order.events.map((e, k) => <li key={k}>{formatDate(e.at)} {formatTime(e.at)} · {e.status}{e.note ? ` · ${e.note}` : ""}</li>)}</ul>
         </details>
       </div>
-    </div>
+    </article>
   );
 }

@@ -54,7 +54,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-040 | W3 | BE1 | Waitlist and automatic rebooking | Done | Waitlist with automatic offers when a slot frees up. |
 | T-041 | W3 | BE2 | Onboarding for hospitals and imaging centers | Partly | Onboarding checklist, go-live, switch-off, and a lab price list uploaded as a CSV file with a preview. No self sign-up for new centers. `docs/onboarding.md` |
 | T-042 | W3 | BE2 | CSV/FHIR import hardening | Done | Quarantine, code mappings and reconciliation. |
-| T-043 | W3 | DQ | E2E tests: login, booking, tenancy | Done | Browser tests for sign-in and booking in `tests/e2e`, run by CI’s e2e job; tenancy covered by the integration tests. |
+| T-043 | W3 | DQ | E2E tests: login, booking, tenancy | Done | Browser tests in `tests/e2e` for sign-in, booking, the video visit, prescriptions, a lab home visit and the admin screens, run by CI’s e2e job; tenancy covered by the integration tests. |
 | T-044 | W3 | DQ | Full staging environment and seed | Not done | Needs the server. |
 | T-045 | W3 | FE | Full booking UI | Done | From the original code, linked to triage. |
 | T-046 | W3 | FE | Doctor portal schedule and patient record | Done | From the original code, with schedule settings added. |
@@ -70,7 +70,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-056 | W4 | BE2 | HL7 v2 listener (ADT/ORU) | Partly | ADT and ORU parsing and a partner HTTP endpoint; a raw MLLP listener needs a server. |
 | T-057 | W4 | BE2 | Orthanc and OHIF in the cloud | Not done | Needs the server. |
 | T-058 | W4 | DQ | k6 load test baseline | Not done | Needs a staging server. |
-| T-059 | W4 | DQ | E2E video and prescription flow | Partly | Browser test for joining the video visit with transcription consent; prescription flow tested at the API level; real two-way video needs a Jitsi server. |
+| T-059 | W4 | DQ | E2E video and prescription flow | Partly | Browser tests for joining the video visit with transcription consent and for writing a prescription with the allergy check; real two-way video needs a Jitsi server. |
 | T-060 | W4 | FE | Video UI for patient and doctor | Partly | Video screen exists; real calls need a video server. |
 | T-061 | W4 | FE | Prescription and SOAP editor UI | Done | From the original code. |
 | T-062 | W4 | TL | Drug interaction and allergy engine v2 | Done | Allergies, conditions, pregnancy, kidney function (eGFR) and dose limits. |
