@@ -19,3 +19,18 @@ Outbox → notifications (SMS, e-mail, push), partner webhooks
 ```
 
 Decisions are recorded in `docs/adr/`.
+
+## Module boundaries (T-006)
+
+`eslint.config.mjs` turns these into lint errors, so CI stops a change that breaks them:
+
+| Code | May not import | Why |
+|---|---|---|
+| `src/lib/**` | `@/server`, `@/app`, `@/components` | Shared code that runs in the browser and on the server. |
+| `src/components/**` | `@/server`, the Prisma client (types are fine) | UI talks to the server only through `src/lib/api`. |
+| Pages in `src/app/**/*.tsx` | `@/server`, the Prisma client | Pages call the API. Server-rendered pages are listed in the rule's ignore list (today only `src/app/rx`). |
+| `src/app/api/**` | `@/components`, AI internals | Route handlers stay thin and use modules. |
+| `src/server/**` | `@/app`, `@/components`, AI internals | Modules don't depend on routes or UI. |
+| `src/server/clinical/**` | anything in `src/server` or the database | Clinical rules stay pure functions that are easy to test. |
+
+The AI module's public entry is `@/server/ai/services`. `provider` and `prompts` may be read for status (the admin AI page); `mock`, `requests` and `context` are internal.

@@ -12,7 +12,7 @@
 
 ## 001 One app
 
-**Context:** seven people, twelve weeks. **Decision:** one Next.js app; modules are folders under `src/server`. **Why:** one deploy, one set of tests, no network calls between parts. **Cost:** modules can reach into each other; a boundary lint (T-006) is still to do.
+**Context:** seven people, twelve weeks. **Decision:** one Next.js app; modules are folders under `src/server`. **Why:** one deploy, one set of tests, no network calls between parts. **Cost:** modules can reach into each other; the boundary lint in `eslint.config.mjs` (T-006) now stops that.
 
 ## 002 AI drafts only
 
