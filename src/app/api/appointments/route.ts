@@ -5,6 +5,7 @@ import { requireUser, requirePatient } from "@/server/auth";
 import { bookAppointment } from "@/server/scheduling";
 import { audit, notify } from "@/server/audit";
 import { createAppointmentReminder } from "@/server/reminders";
+import { addNoShowNudge } from "@/server/noshow";
 import { formatDateTime } from "@/lib/utils";
 
 export const GET = handle(async () => {
@@ -50,5 +51,6 @@ export const POST = handle(async (req: Request) => {
   await audit(user.id, "CREATE", "appointments", apt.id, `Booked with ${apt.doctor.user.name}`, clientIp(req));
   await notify(apt.doctor.userId, "New appointment", `${user.name} booked ${formatDateTime(apt.scheduledAt)}`, "appointment");
   await createAppointmentReminder(user.patientId, apt.id, apt.scheduledAt, apt.doctor.user.name);
+  await addNoShowNudge(apt.id); // T-067: one extra "please confirm" reminder for a likely no-show
   return ok({ id: apt.id, scheduledAt: apt.scheduledAt }, { status: 201 });
 });

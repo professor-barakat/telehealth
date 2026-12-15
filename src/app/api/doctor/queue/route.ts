@@ -2,7 +2,7 @@ import { db } from "@/server/db";
 import { handle, ok, strArray } from "@/server/http";
 import { requireDoctor } from "@/server/auth";
 import { riskScore, ageFrom } from "@/server/clinical/risk";
-import { predictNoShow } from "@/server/clinical/noshow";
+import { scoreAppointment } from "@/server/noshow";
 import { clinicLocalToUtc, clinicToday, CLINIC_TZ } from "@/lib/time";
 
 // Upcoming appointments (today + next 7 days) with a risk score (sort order) and no-show prediction.
@@ -35,15 +35,7 @@ export const GET = handle(async () => {
       urgency: a.triage?.urgency, redFlags: strArray(a.triage?.redFlags ?? []), ageYears: age,
       chronicConditions: strArray(p.chronicConditions), observations: p.observations,
     });
-    const past = p.appointments.filter((x) => x.scheduledAt < new Date());
-    const hourLocal = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: CLINIC_TZ }).format(a.scheduledAt));
-    const noShow = predictNoShow({
-      leadTimeDays: (a.scheduledAt.getTime() - a.createdAt.getTime()) / 86400_000,
-      previousNoShows: past.filter((x) => x.status === "no-show").length,
-      previousCompleted: past.filter((x) => x.status === "completed").length,
-      isFirstVisit: a.type === "initial" && past.filter((x) => x.status === "completed").length === 0,
-      hourLocal, hasIntake: a.intake.length > 0, ageYears: age,
-    });
+    const noShow = scoreAppointment(a);
     return {
       id: a.id, scheduledAt: a.scheduledAt, status: a.status, checkedInAt: a.checkedInAt, type: a.type, reason: a.reason,
       isToday: dayKey(a.scheduledAt) === todayKey,

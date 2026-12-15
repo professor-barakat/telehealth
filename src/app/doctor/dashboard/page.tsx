@@ -15,6 +15,24 @@ interface Row {
   noShow: { probability: number; level: "high" | "medium" | "low"; factors: string[] };
 }
 
+interface Overbook { date: string; booked: number; freeSlots: number; expectedNoShows: number; suggestExtra: number }
+
+// T-067: expected no-shows for the queue day, and a suggestion to add patients when the day is full.
+function OverbookHint({ date }: { date: string }) {
+  const { data } = useApi<Overbook>(`/api/doctor/overbooking?date=${date}`);
+  if (!data || data.booked === 0 || data.expectedNoShows < 0.5) return null;
+  return (
+    <div className="rounded-xl border border-purple-200 bg-purple-50 p-3 text-sm text-purple-900 flex items-start gap-2">
+      <UserX className="w-4 h-4 mt-0.5 shrink-0" />
+      <p>
+        About <b>{data.expectedNoShows}</b> of {data.booked} patients on {data.date} may not come.
+        {data.suggestExtra > 0 ? <> The day is full, so you could add <b>{data.suggestExtra}</b> extra booking{data.suggestExtra > 1 ? "s" : ""}.</> : data.freeSlots > 0 ? <> {data.freeSlots} slot{data.freeSlots > 1 ? "s are" : " is"} still free.</> : null}
+        {" "}Likely no-shows get an extra reminder 3 hours before.
+      </p>
+    </div>
+  );
+}
+
 const riskCls = { high: "bg-rose-100 text-rose-800", medium: "bg-amber-100 text-amber-800", low: "bg-emerald-100 text-emerald-800" };
 
 export default function DoctorDashboard() {
@@ -72,6 +90,7 @@ export default function DoctorDashboard() {
           ["Missing intake", today.filter((r) => !r.hasIntake).length, "text-amber-700"],
         ].map(([l, v, c]) => <div key={l as string} className="bg-white rounded-xl border border-slate-200 p-4"><p className="text-xs text-slate-500">{l}</p><p className={cn("text-2xl font-bold", c as string)}>{v}</p></div>)}
       </div>
+      {today[0] && <OverbookHint date={today[0].queueDay} />}
       <Card title={`Queue for ${today[0]?.queueDay === new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date()) ? "today" : today[0]?.queueDay ?? "today"} — risk-sorted`} icon={<ListOrdered className="w-4 h-4 text-blue-600" />}>
         {!today.length ? <Empty>No appointments today.</Empty> : <div className="divide-y divide-slate-100">{today.map((r, i) => <RowView key={r.id} r={r} rank={i + 1} />)}</div>}
       </Card>

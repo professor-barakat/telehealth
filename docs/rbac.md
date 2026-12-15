@@ -92,6 +92,7 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/consultations/[appointmentId]/start` | doctor |
 | `/cron/outbox` | cron |
 | `/doctor/brief/[appointmentId]` | doctor |
+| `/doctor/overbooking` | doctor |
 | `/doctor/patients/[id]/qa` | doctor |
 | `/doctor/patients/[id]` | doctor |
 | `/doctor/patients` | doctor |

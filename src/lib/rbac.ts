@@ -59,6 +59,7 @@ export const ROUTE_ACCESS: Record<string, Access[]> = {
   "/consultations/[appointmentId]/start": ["doctor"],
   "/cron/outbox": ["cron"],
   "/doctor/brief/[appointmentId]": ["doctor"],
+  "/doctor/overbooking": ["doctor"],
   "/doctor/patients/[id]/qa": ["doctor"],
   "/doctor/patients/[id]": ["doctor"],
   "/doctor/patients": ["doctor"],
