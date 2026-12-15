@@ -17,7 +17,7 @@ test("doctor writes a prescription after the allergy check, and the patient sees
   expect(ahmed, "Ahmed is one of the doctor's patients in the demo data").toBeTruthy();
 
   await page.goto(`/doctor/prescription?patient=${ahmed!.id}`);
-  await expect(page.getByLabel("Patient")).toHaveValue(ahmed!.id);
+  await expect(page.getByLabel("Patient", { exact: true })).toHaveValue(ahmed!.id);
 
   // 1. Augmentin contains amoxicillin: a severe allergy alert, and the button needs a reason.
   await page.getByLabel("Medicine (generic or brand)").fill("Augmentin");

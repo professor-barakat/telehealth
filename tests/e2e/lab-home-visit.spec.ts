@@ -39,7 +39,8 @@ test("lab order with a home visit goes from the doctor's order to results the pa
   const ahmed = patients.find((p) => p.name === "Ahmed Hassan")!;
   const before = new Set(((await (await doctor.request.get(`/api/lab-orders?patientId=${ahmed.id}`)).json()) as Order[]).map((o) => o.id));
 
-  await doctor.getByLabel("Patient", { exact: true }).selectOption(ahmed.id);
+  // The label wraps the select, so its name also carries the chosen option: match the start only.
+  await doctor.getByLabel(/^Patient/).selectOption(ahmed.id);
   await doctor.getByRole("button", { name: "HbA1c", exact: true }).click();
   await doctor.getByRole("button", { name: "Hemoglobin", exact: true }).click();
   await doctor.getByRole("button", { name: "Send order (2)" }).click();
@@ -62,9 +63,9 @@ test("lab order with a home visit goes from the doctor's order to results the pa
 
   const mine = patient.getByRole("article", { name: `Lab order ${order.number}` });
   await mine.getByRole("button", { name: /معمل النيل/ }).click();
-  await mine.getByRole("button", { name: "زيارة منزلية" }).click();
+  await mine.getByRole("button", { name: "زيارة منزلية", exact: true }).click();
   await mine.getByLabel("المنطقة").selectOption(nile.areas[0]);
-  await mine.getByLabel("اليوم", { exact: true }).fill(slot.date);
+  await mine.getByLabel(/^اليوم/).fill(slot.date);
   await mine.getByRole("button", { name: slot.time, exact: true }).click();
   await mine.getByLabel("العنوان بالتفصيل").fill("12 شارع النيل، الدور التالت، شقة 5");
   const book = mine.getByRole("button", { name: "تأكيد الحجز" });
