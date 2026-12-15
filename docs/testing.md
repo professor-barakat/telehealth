@@ -11,9 +11,10 @@ Everything runs with no server and no API keys.
 | `npm run lint` | ESLint | about 30 s |
 | `npm run security:scan` | Code and secret patterns (`docs/security-testing.md`) | seconds |
 | `npm run security:audit` | Known-vulnerable packages, with a dated allowlist | seconds |
+| `npm run e2e` | Browser tests (Playwright, Chromium): sign-in, booking, the video visit | about 20 s, after `npm run setup` and `npm run build` |
 | `npm run security:dast -- http://localhost:3000` | Calls every route on a running app and checks access, headers and request limits | about 30 s |
 
-CI (`.github/workflows/ci.yml`) runs all of these on every push: job **check** (typecheck, lint, tests, evals, build) and job **security** (scans, audit, then the dynamic scan against a built app).
+CI (`.github/workflows/ci.yml`) runs all of these on every push: job **check** (typecheck, lint, tests, evals, build), job **security** (scans, audit, then the dynamic scan against a built app), job **postgres** (the tests on PostgreSQL 16) and job **e2e** (the browser tests).
 
 ## How the tests are built
 
@@ -30,8 +31,16 @@ CI (`.github/workflows/ci.yml`) runs all of these on every push: job **check** (
 - `tests/unit/openapi.test.ts`: `docs/openapi.json` matches the code. Run `npm run openapi` after changing a route.
 - `tests/unit/i18n.test.ts`: Arabic and English messages have the same keys.
 
+## Browser tests (T-043, T-059)
+
+`tests/e2e/` drives Chromium through the built app with the demo data (`playwright.config.ts` starts `next start` on port 3100):
+
+- `login.spec.ts`: each portal's sign-in lands on its dashboard, a patient can't open the doctor portal, a wrong password shows an error, and the page switches to Arabic right to left.
+- `booking-and-video.spec.ts`: a signed-out patient is sent to sign-in and back, books a free slot tomorrow in the page, joins the video room with a fake camera, has transcription on, and the doctor then sees the patient's line on their screen.
+
+The tests change the database (they book a slot), so run them on a fresh one: `DATABASE_URL=file:./prisma/e2e.db npm run setup`, then build and run with the same `DATABASE_URL` and `FIELD_ENCRYPTION_KEYS`. On a failure in CI, the screenshots and trace are attached to the run as `playwright-report`.
+
 ## Not covered yet
 
-- Browser tests (Playwright) for login, booking and video (T-043, T-059, T-091). Flows are covered at the API level by the integration tests.
-- Load tests (k6, T-058, T-109) need a staging server.
-- Postgres: tests run on SQLite until the move in T-005.
+- Browser tests for writing a prescription, lab orders and the admin screens. These flows are covered at the API level by the integration tests.
+- Two-way video through Jitsi: the tests use the local camera preview, since no Jitsi server is set up.

@@ -57,7 +57,7 @@ Demo accounts are in the README. No API keys are needed: the AI runs on the offl
 npm run typecheck && npm run lint && npm test && npm run eval && npm run security:scan && npm run build
 ```
 
-CI runs the same, plus the dependency audit, the dynamic scan and the whole test suite on Postgres. Lint has warnings today but must have no errors.
+CI runs the same, plus the dependency audit, the dynamic scan, the whole test suite on Postgres and the browser tests (`npm run e2e`, see `docs/testing.md`). Lint has warnings today but must have no errors.
 
 ## Running it in production
 
