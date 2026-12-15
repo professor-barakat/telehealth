@@ -15,11 +15,18 @@ export function initialLocale(): Locale {
   return pickLocale(readCookie(LOCALE_COOKIE) ?? (isLocale(legacy) ? legacy : null), navigator.languages?.join(","));
 }
 
+/** Sets <html lang dir> to match. Writes nothing, so it is safe to run on every render. */
+export function applyLocale(locale: Locale) {
+  document.documentElement.lang = locale;
+  document.documentElement.dir = dirOf(locale);
+}
+
+/** Remembers the choice. Only a real choice calls this: the first render after hydration uses the
+ *  server's English snapshot, and saving that would wipe a saved Arabic choice before it is read. */
 export function saveLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
   localStorage.setItem(LOCALE_COOKIE, locale);
-  document.documentElement.lang = locale;
-  document.documentElement.dir = dirOf(locale);
+  applyLocale(locale);
 }
 
 interface I18n {
@@ -57,7 +64,7 @@ function subscribe(onChange: () => void) {
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   // The server renders English; the browser switches to the saved choice right after hydration.
   const locale = useSyncExternalStore(subscribe, initialLocale, () => DEFAULT_LOCALE);
-  useEffect(() => saveLocale(locale), [locale]);
+  useEffect(() => applyLocale(locale), [locale]);
   const setLocale = useCallback((l: Locale) => {
     saveLocale(l);
     window.dispatchEvent(new Event(CHANGE_EVENT));
