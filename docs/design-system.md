@@ -71,7 +71,8 @@ needs no download, which matters on slow mobile connections.
 | `Card` | A block of content with an optional title, icon and actions | The title is an `h2` |
 | `Button` | Every action. Variants: `primary`, `secondary`, `danger`, `ghost`, `ai` | `loading` shows a spinner and disables it. An icon-only button needs `aria-label` |
 | `Field` | A label around one input | Wraps the input in a `<label>`, so the two are tied |
-| `inputCls` | The class for `input`, `select` and `textarea` | |
+| `inputCls` | The class for `input`, `select` and `textarea` | 16px text on phones (iOS zooms into smaller fields), 14px from `sm` up; 40px tall |
+| `TableScroll` | Around any table with more than three or four columns | The table scrolls sideways inside its card on a phone; give a wide table a `min-w-[..rem]` so its columns don't crush |
 | `Badge` | A short status (booked, urgent, normal) | Pass the meaning colours |
 | `Loading` | While data loads | `role="status"`, so screen readers announce it |
 | `ErrorBox` | An error message | `role="alert"`; renders nothing when there is no error |
@@ -81,6 +82,18 @@ needs no download, which matters on slow mobile connections.
 
 The app frame (`src/components/shared/AppShell.tsx`) gives every portal its menu, language switch,
 notifications, skip link and the `main` landmark. Pages render inside it and don't add their own frame.
+
+## Phones, tablets and laptops
+
+- Below 1024px (`lg`) the side menu becomes a drawer, and a bottom bar holds the portal's first four
+  pages plus More, which opens the drawer. So put a portal's most used pages first in its `navItems`.
+- From `lg` up the side menu is always on screen and stays put while the page scrolls.
+- The top bar shows the current page's name from the menu, in the chosen language.
+- Rows of buttons, chips and filters use `flex-wrap`, and side-by-side fields stack below `sm`
+  (`flex-col sm:flex-row`, `grid sm:grid-cols-2`).
+- Touch targets are at least 40px high. The frame pads for the notch and the home bar (`safe-area-inset`).
+- `tests/e2e/responsive.spec.ts` opens every page of every portal on a 360px wide phone and fails if any
+  page is wider than the screen, naming the element that sticks out.
 
 ## Arabic and right-to-left
 
@@ -100,4 +113,5 @@ notifications, skip link and the `main` landmark. Pages render inside it and don
 ## Checks
 
 `npx eslint .` (jsx-a11y rules) and `tests/unit/a11y.test.ts` (names and labels) run on every push.
+The browser tests check that no page is wider than a phone screen, in English and in Arabic.
 Contrast and the look of a new screen are checked by eye against this page.

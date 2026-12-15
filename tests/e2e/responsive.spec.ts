@@ -88,12 +88,14 @@ test.describe("on a phone (360 × 740)", () => {
     test.setTimeout(120_000);
     await signInByApi(page, PATIENT);
     await page.goto("/patient/dashboard");
+    await settle(page); // wait for the page to be live before pressing the switch
     await page.getByRole("button", { name: "عربي" }).click(); // the switch is remembered for the next pages
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     const problems: string[] = [];
     for (const path of PORTALS[0].pages) {
       await page.goto(path);
       await settle(page);
-      await expect(page.locator("[dir=rtl]").first()).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
       const o = await overflow(page);
       if (o.extra > 1) problems.push(`${path} (Arabic): ${o.extra}px too wide\n    ${o.culprits.join("\n    ")}`);
     }

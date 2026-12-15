@@ -123,3 +123,11 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+      # Screenshots of the main screens on a phone and a laptop, to look at the design (screenshots.spec.ts).
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/
+          if-no-files-found: ignore
+          retention-days: 30

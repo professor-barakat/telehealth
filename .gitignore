@@ -53,3 +53,4 @@ evals/results/
 # Playwright
 /test-results/
 /playwright-report/
+/screenshots/
