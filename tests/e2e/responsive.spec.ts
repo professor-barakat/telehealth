@@ -86,9 +86,9 @@ test.describe("on a phone (360 × 740)", () => {
 
   test("the patient pages fit the screen in Arabic too", async ({ page }) => {
     test.setTimeout(120_000);
-    await page.goto("/login");
-    await page.context().addCookies([{ name: "th_lang", value: "ar", url: page.url() }]); // the language switch's cookie
     await signInByApi(page, PATIENT);
+    await page.goto("/patient/dashboard");
+    await page.getByRole("button", { name: "عربي" }).click(); // the switch is remembered for the next pages
     const problems: string[] = [];
     for (const path of PORTALS[0].pages) {
       await page.goto(path);
@@ -138,7 +138,7 @@ test.describe("on a laptop (1280 × 800)", () => {
     await expect(link).toHaveAttribute("aria-current", "page");
     // The side menu stays on screen when a long page scrolls.
     await page.mouse.wheel(0, 2000);
-    await expect(page.locator("#app-sidebar").getByRole("link", { name: "Dashboard" })).toBeInViewport();
+    await expect(page.locator("#app-sidebar").getByRole("link", { name: "Schedule" })).toBeInViewport();
     const o = await overflow(page);
     expect(o.extra, o.culprits.join("\n")).toBeLessThanOrEqual(1);
   });

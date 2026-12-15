@@ -34,7 +34,7 @@ export default function MonthlyReportPage() {
   return (
     <div className="space-y-6" data-print="page">
       <PageHeader title="Monthly report · التقرير الشهري" subtitle={d ? `${d.from} to ${d.to}` : "Appointments, labs, imaging, money and doctors for one month"}>
-        <div className="flex items-end gap-2" data-print="hide">
+        <div className="flex flex-wrap items-end gap-2" data-print="hide">
           <Field label="Month"><input type="month" className={inputCls} value={month} max={clinicToday().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} /></Field>
           <a href={`/api/admin/reports/monthly?month=${month}&format=xlsx`}><Button variant="secondary" type="button"><Download className="w-4 h-4" />Excel</Button></a>
           <Button type="button" onClick={() => window.print()}><Printer className="w-4 h-4" />Print / PDF</Button>
