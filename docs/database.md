@@ -52,4 +52,24 @@ DB_PROVIDER=postgresql TEST_DATABASE_URL=postgresql://…/telehealth_test npm te
 
 - Text search with `contains` ignores case on SQLite but not on Postgres (the audit log search is the one place this shows).
 - Connection pool size: `DATABASE_POOL_MAX` (default 10 per server).
-- Row-level security per hospital (T-031) is the next step on Postgres and is not built yet.
+
+## Row-level security per tenant (T-031)
+
+On Postgres, the 8 tables that belong to one lab or hospital have row-level security switched on and forced
+(migration `20261215010000_tenant_rls`): `LabTest`, `LabStaff`, `LabSettings`, `PatientIdentifier`,
+`ImportBatch`, `CodeMapping`, `ApiKey` and `WebhookEndpoint`.
+
+- Code that works for one tenant wraps its queries in `withTenant(tenantId, (tx) => …)` (`src/server/tenant-db.ts`).
+  It sets `app.tenant_id` for that one transaction, so Postgres hides every other tenant's rows and refuses a
+  write into another tenant, even if a `WHERE` clause is wrong. The lab portal's price list, staff list and
+  settings already read this way.
+- With no tenant set, queries run at platform scope and see every row. Admin screens, the import pipeline,
+  scheduled jobs and the seeds work this way, so nothing changed for them.
+- Patients, doctors, appointments and records are not on the list on purpose: one patient can be seen at
+  several hospitals, so those stay under the app's own rules (`docs/rbac.md`).
+- **Production must connect as an ordinary database user.** Postgres superusers, and roles with `BYPASSRLS`,
+  skip every policy. Run migrations as the owner, and give the app a separate role with only
+  `SELECT, INSERT, UPDATE, DELETE` on the tables.
+- On SQLite there is no RLS; `withTenant` runs a plain transaction and the `WHERE` clauses do the work.
+- `tests/integration/tenant-rls.test.ts` checks the policies on every Postgres test run, switching to an
+  ordinary role for each check because the test user is a superuser.

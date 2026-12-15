@@ -34,6 +34,7 @@ Admins run the platform but never read clinical content. That is on purpose: the
 - A doctor only reaches a patient they have, or had, an appointment with (`assertCanAccessPatient`).
 - Lab staff only reach orders sent to their own lab, and a collector only the home visits assigned to them (`src/server/labs.ts`).
 - A partner API key is tied to one hospital and only has the scopes it was given.
+- On Postgres, the database itself also keeps each lab and hospital to its own price list, staff, settings, code mappings, imports and API keys (row-level security, `docs/database.md`).
 
 ## Sign-in (T-023)
 

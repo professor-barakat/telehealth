@@ -5,8 +5,8 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | Status | Tasks | Meaning |
 |---|---|---|
 | Done | 57 | Built and tested here |
-| Partly | 30 | Built in part; the note says what is missing |
-| Not done | 46 | Needs a server, real data, the mobile app or a package not yet approved |
+| Partly | 31 | Built in part; the note says what is missing |
+| Not done | 45 | Needs a server, real data, the mobile app or a package not yet approved |
 | Team | 52 | Meetings, decisions, legal work or work with real people |
 | Dropped by Omar | 6 | Pharmacy tasks; labs with home visits were built instead |
 
@@ -42,7 +42,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-028 | W2 | DQ | Test automation framework (Vitest, Playwright, factories, coverage) | Partly | Vitest with a seeded test database, factories and coverage. Playwright not set up yet. `docs/testing.md` |
 | T-029 | W2 | FE | Patient portal dashboard, profile, history | Done | From the original code. |
 | T-030 | W2 | FE | OTP and 2FA login screens | Done | Code and 2FA screens. |
-| T-031 | W2 | TL | Multi-tenancy with Postgres RLS | Not done | Postgres is ready (T-005); row-level security per hospital is not built yet. |
+| T-031 | W2 | TL | Multi-tenancy with Postgres RLS | Partly | Row-level security on the 8 tables that belong to one lab or hospital, with a test on Postgres that one lab can’t read or write another’s rows. Patients, doctors and visits stay under the app’s own rules, since one patient can be seen at several hospitals. Production must connect as an ordinary database user. `docs/database.md` |
 | T-032 | W2 | TL | Sprint W2 ceremonies | Team | Meeting, people or decision work. |
 | T-033 | W2 | TL | Detailed RBAC permissions matrix | Done | Access table for every route, kept in sync by a test. `docs/rbac.md` |
 | T-034 | W3 | AI1 | Link triage v2 to booking (specialty filter, emergency block) | Done | Specialty filter, and emergencies blocked from normal booking. |

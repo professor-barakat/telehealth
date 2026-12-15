@@ -95,6 +95,10 @@ function encValue(v: unknown): unknown {
 export function encryptArgs(node: unknown): unknown {
   if (Array.isArray(node)) return node.map(encryptArgs);
   if (!node || typeof node !== "object" || node instanceof Date || Buffer.isBuffer(node)) return node;
+  // Only plain objects are query arguments. Anything else (Prisma's Sql template, Decimal) is passed as is:
+  // copying it into a plain object would drop its getters and break the query.
+  const proto = Object.getPrototypeOf(node);
+  if (proto !== Object.prototype && proto !== null) return node;
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(node)) {
     if (ENCRYPTED_FIELDS.has(k)) out[k] = encValue(v);
@@ -122,7 +126,9 @@ export function decryptResult(node: unknown): unknown {
 export const fieldEncryption = Prisma.defineExtension({
   name: "field-encryption",
   query: {
-    async $allOperations({ args, query }) {
+    async $allOperations({ operation, args, query }) {
+      // Raw SQL ($queryRaw, $executeRaw and their Unsafe forms) carries its own values; leave them untouched.
+      if (operation.startsWith("$")) return decryptResult(await query(args));
       return decryptResult(await query(encryptArgs(args) as typeof args));
     },
   },

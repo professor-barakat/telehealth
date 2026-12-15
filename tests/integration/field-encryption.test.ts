@@ -74,3 +74,12 @@ describe("national ID encryption at rest (T-131)", () => {
     }
   });
 });
+
+describe("raw SQL through the encrypted client", () => {
+  // The extension used to copy Prisma's Sql template into a plain object, which dropped its text,
+  // so every tagged $queryRaw / $executeRaw with a value failed. T-031's tenant setting needs them.
+  it("passes tagged raw queries through untouched", async () => {
+    const rows = await db.$queryRaw<{ v: unknown }[]>`SELECT ${"ok"} AS v`;
+    expect(String(rows[0].v)).toBe("ok");
+  });
+});

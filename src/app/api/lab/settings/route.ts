@@ -1,5 +1,5 @@
 // T-041: the lab manager keeps the lab's hours, address and home-visit rules.
-import { db } from "@/server/db";
+import { withTenant } from "@/server/tenant-db";
 import { handle, ok, ApiError } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { requireLabStaff } from "@/server/labs";
@@ -8,7 +8,7 @@ import { LabSettingsBody } from "@/lib/schemas/tenants";
 
 export const GET = handle(async () => {
   const me = await requireLabStaff(await requireUser("lab"));
-  return ok(await db.labSettings.findUnique({ where: { labId: me.labId } }));
+  return ok(await withTenant(me.labId, (tx) => tx.labSettings.findUnique({ where: { labId: me.labId } })));
 });
 
 export const PUT = handle(async (req: Request) => {
