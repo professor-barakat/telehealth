@@ -26,7 +26,8 @@ test("lab staff sign in and land on the lab dashboard", async ({ page }) => {
 test("a wrong password shows an error and stays on the sign-in page", async ({ page }) => {
   await page.goto("/login");
   await signIn(page, "fatma.ali@email.com", "not-the-password");
-  await expect(page.getByRole("alert")).toContainText("Wrong email or password");
+  // Next.js keeps an empty route announcer with role="alert" too, so pick ours by its text.
+  await expect(page.getByRole("alert").filter({ hasText: "Wrong email or password" })).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
 });
 

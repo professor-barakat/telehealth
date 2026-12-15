@@ -10,7 +10,8 @@ export default defineConfig({
   // One database, so one test at a time and in file order.
   fullyParallel: false,
   workers: 1,
-  retries: process.env.CI ? 1 : 0,
+  // No retries: a second run of the booking test would meet the first run's booking.
+  retries: 0,
   timeout: 60_000,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {

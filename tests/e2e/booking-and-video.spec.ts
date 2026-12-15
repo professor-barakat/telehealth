@@ -40,9 +40,12 @@ test("patient books, joins the video room, and the doctor sees the transcript", 
   expect(track).toBe("live");
 
   // Agree to transcription, then add one line of speech as the browser's speech API would.
-  await expect(page.getByText("Transcription is off.")).toBeVisible();
-  await page.getByRole("button", { name: "أوافق" }).click();
-  await expect(page.getByRole("button", { name: "إلغاء الموافقة" })).toBeVisible();
+  // Ahmed agreed to transcription in his settings, so a new visit may start with consent on.
+  const agree = page.getByRole("button", { name: "أوافق" });
+  const withdraw = page.getByRole("button", { name: "إلغاء الموافقة" });
+  await expect(agree.or(withdraw)).toBeVisible();
+  if (await agree.isVisible()) await agree.click();
+  await expect(withdraw).toBeVisible();
   const said = "عندي صداع من يومين";
   const posted = await page.request.post(`/api/consultations/${booked!.id}/segments`, { data: { text: said } });
   expect(posted.ok()).toBe(true);
