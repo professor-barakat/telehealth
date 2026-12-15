@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { UserPlus } from "lucide-react";
 import { api, useApi } from "@/lib/api";
 import { formatDate, getStatusColor, cn } from "@/lib/utils";
-import { Badge, Button, Card, ErrorBox, Field, Loading, PageHeader, inputCls } from "@/components/ui";
+import { Badge, Button, Card, ErrorBox, Field, Loading, PageHeader, inputCls, TableScroll } from "@/components/ui";
 
 interface U { id: string; name: string; email: string; role: string; status: string; createdAt: string; doctor: { specialty: string } | null; staffAssignments?: { doctorId: string }[] }
 const SPECIALTIES = ["Internal Medicine", "Cardiology", "Orthopedics", "Dermatology", "Pediatrics"];
@@ -55,9 +55,9 @@ export default function AdminUsers() {
         </form>
       </Card>
       <Card>
-        <div className="flex gap-2 mb-4">{["all", "patient", "doctor", "nurse", "receptionist", "admin"].map((r) => <button key={r} onClick={() => setFilter(r)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium capitalize", filter === r ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-600")}>{r}</button>)}</div>
+        <div className="flex flex-wrap gap-2 mb-4">{["all", "patient", "doctor", "nurse", "receptionist", "admin"].map((r) => <button key={r} onClick={() => setFilter(r)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium capitalize", filter === r ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-600")}>{r}</button>)}</div>
         {loading ? <Loading /> : (
-          <table className="w-full text-sm">
+          <TableScroll><table className="w-full min-w-[40rem] text-sm">
             <thead><tr className="text-xs text-slate-500"><th className="text-start py-2">Name</th><th className="text-start">Email</th><th className="text-start">Role</th><th className="text-start">Status</th><th className="text-start">Created</th><th /></tr></thead>
             <tbody>{rows.map((u) => (
               <tr key={u.id} className="border-t border-slate-100">
@@ -66,7 +66,7 @@ export default function AdminUsers() {
                 <td className="text-end"><Button variant="ghost" className="!px-2 !py-1 text-xs" onClick={() => toggle(u)}>{u.status === "active" ? "Deactivate" : "Activate"}</Button></td>
               </tr>
             ))}</tbody>
-          </table>
+          </table></TableScroll>
         )}
       </Card>
     </div>

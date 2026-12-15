@@ -6,11 +6,11 @@ import { cn } from "@/lib/utils";
 export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 text-balance">{title}</h1>
         {subtitle && <p className="text-sm text-slate-500 mt-1">{subtitle}</p>}
       </div>
-      {children && <div className="flex items-center gap-2 flex-wrap">{children}</div>}
+      {children && <div className="flex items-center gap-2 flex-wrap [&>select]:max-w-full">{children}</div>}
     </div>
   );
 }
@@ -19,12 +19,12 @@ export function Card({ title, icon, actions, children, className }: { title?: Re
   return (
     <div className={cn("bg-white rounded-xl border border-slate-200 shadow-sm", className)}>
       {title && (
-        <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">{icon}{title}</h2>
           {actions}
         </div>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-4 sm:p-5">{children}</div>
     </div>
   );
 }
@@ -38,7 +38,7 @@ export function Button({ variant = "primary", loading, className, children, ...p
     ai: "bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100",
   }[variant];
   return (
-    <button {...props} disabled={props.disabled || loading} className={cn("inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50", styles, className)}>
+    <button {...props} disabled={props.disabled || loading} className={cn("inline-flex items-center justify-center gap-2 px-4 py-2 min-h-10 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed", styles, className)}>
       {loading && <Loader2 className="w-4 h-4 animate-spin" />}
       {children}
     </button>
@@ -72,7 +72,13 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export const inputCls = "w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500";
+// 16px text on phones: iOS Safari zooms the page into any field with smaller text.
+export const inputCls = "w-full min-w-0 px-3 py-2 min-h-10 text-base sm:text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500";
+
+/** Wraps a wide table so it scrolls sideways inside its card instead of widening the page on a phone. */
+export function TableScroll({ children }: { children: React.ReactNode }) {
+  return <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">{children}</div>;
+}
 
 /** Shows where an AI output came from and how confident it is — required next to every AI output. */
 export function AIMeta({ provider, model, confidence, note }: { provider?: string | null; model?: string | null; confidence?: number | null; note?: string }) {

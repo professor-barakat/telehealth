@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { FlaskConical, Settings, Users } from "lucide-react";
 import { api, useApi } from "@/lib/api";
-import { Badge, Button, Card, ErrorBox, Field, Loading, PageHeader, inputCls } from "@/components/ui";
+import { Badge, Button, Card, ErrorBox, Field, Loading, PageHeader, inputCls, TableScroll } from "@/components/ui";
 
 interface S { address: string | null; phone: string | null; dayStart: string; dayEnd: string; workDays: number[]; homeVisits: boolean; homeVisitFeeEgp: number; areas: string[]; slotMinutes: number; visitsPerSlot: number }
 interface T { id: string; code: string; loinc: string | null; name: string; nameAr: string; sampleType: string; priceEgp: number; turnaroundHours: number; fastingHours: number | null; homeCollection: boolean; active: boolean }
@@ -117,7 +117,7 @@ function Tests({ manager }: { manager: boolean }) {
     <div className="space-y-3">
       <ErrorBox error={error || err} />
       {loading ? <Loading /> : (
-        <table className="w-full text-sm">
+        <TableScroll><table className="w-full text-sm">
           <thead><tr className="text-xs text-slate-500"><th className="text-start">الكود</th><th className="text-start">التحليل</th><th>السعر</th><th>النتيجة بعد</th><th /></tr></thead>
           <tbody>
             {(data ?? []).map((t) => (
@@ -130,7 +130,7 @@ function Tests({ manager }: { manager: boolean }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></TableScroll>
       )}
       {manager && (
         <form onSubmit={(e) => { e.preventDefault(); save({ ...f, loinc: f.loinc || undefined }); }} className="grid sm:grid-cols-6 gap-2 items-end">

@@ -4,6 +4,8 @@ export const en = {
   "common.signOut": "Sign out",
   "common.openMenu": "Open menu",
   "common.closeMenu": "Close menu",
+  "common.more": "More",
+  "common.quickNav": "Quick navigation",
   "common.skipToContent": "Skip to main content",
   "common.loading": "Loading…",
   "common.save": "Save",

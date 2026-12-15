@@ -73,6 +73,17 @@ function Shell({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [sidebarOpen, notifOpen]);
+  // While the mobile menu is open the page behind it should not scroll.
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [sidebarOpen]);
+  const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
+  const current = navItems.find((i) => isActive(i.href));
+  // T-108/UX: on phones the first four pages sit in a bottom bar, the rest stay in the menu.
+  const tabs = navItems.slice(0, 4);
   const toggleLang = () => setLocale(isArabic ? "en" : "ar");
   const openNotifications = async () => {
     setNotifOpen((o) => !o);
@@ -139,7 +150,7 @@ function Shell({
       {/* Sidebar */}
       <aside id="app-sidebar" data-print="hide"
         className={cn(
-          "fixed lg:static inset-y-0 z-50 w-64 bg-white border-e border-slate-200 flex flex-col transition-transform duration-200",
+          "fixed lg:sticky lg:top-0 lg:h-screen inset-y-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white border-e border-slate-200 flex flex-col transition-transform duration-200 motion-reduce:transition-none",
           isArabic ? "right-0" : "left-0",
           sidebarOpen
             ? "translate-x-0"
@@ -167,7 +178,7 @@ function Shell({
             type="button"
             onClick={() => setSidebarOpen(false)}
             aria-label={t("common.closeMenu")}
-            className="lg:hidden p-1 text-slate-500 hover:text-slate-800"
+            className="lg:hidden p-2 -me-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100"
           >
             <X className="w-5 h-5" aria-hidden />
           </button>
@@ -176,17 +187,16 @@ function Shell({
         {/* Navigation */}
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
-            const isActive =
-              pathname === item.href ||
-              (item.href !== "/" && pathname.startsWith(item.href + "/"));
+            const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 onClick={() => setSidebarOpen(false)}
                 className={cn(
-                  "flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
-                  isActive
+                  "flex items-center justify-between px-3 py-3 lg:py-2.5 rounded-lg text-sm font-medium transition-colors",
+                  active
                     ? colorClasses.accentLight + " border"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 )}
@@ -211,7 +221,7 @@ function Shell({
         </nav>
 
         {/* User Footer */}
-        <div className="p-4 border-t border-slate-200 space-y-3">
+        <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-slate-200 space-y-3">
           <div className="flex items-center gap-3">
             <div
               className={cn(
@@ -235,7 +245,7 @@ function Shell({
           </div>
           <button
             onClick={logout}
-            className="w-full flex items-center gap-2 text-xs text-slate-500 hover:text-slate-800 px-2 py-1.5 rounded-md hover:bg-slate-100 transition-colors"
+            className="w-full flex items-center gap-2 text-sm lg:text-xs text-slate-600 hover:text-slate-800 px-2 py-2 lg:py-1.5 rounded-md hover:bg-slate-100 transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>{t("common.signOut")}</span>
@@ -246,8 +256,8 @@ function Shell({
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar */}
-        <header data-print="hide" className="h-16 bg-white border-b border-slate-200 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-30">
-          <div className="flex items-center gap-3">
+        <header data-print="hide" className="h-14 lg:h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2 sticky top-0 z-30">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
@@ -258,20 +268,21 @@ function Shell({
             >
               <Menu className="w-5 h-5" aria-hidden />
             </button>
-            <div className="hidden sm:flex items-center gap-1.5 text-sm text-slate-500">
-              <span>{isArabic ? portalNameAr : portalName}</span>
-              <ChevronRight className="w-4 h-4" />
-              <span className="font-medium text-slate-900 capitalize">
-                {pathname.split("/").filter(Boolean).slice(-1)[0] || t("common.dashboard")}
+            {/* Where am I: the page's name from the menu, not the raw address */}
+            <div className="flex items-center gap-1.5 text-sm text-slate-500 min-w-0">
+              <span className="hidden sm:inline whitespace-nowrap">{isArabic ? portalNameAr : portalName}</span>
+              <ChevronRight className="hidden sm:block w-4 h-4 shrink-0 rtl:rotate-180" aria-hidden />
+              <span className="font-semibold sm:font-medium text-slate-900 truncate">
+                {current ? (isArabic ? current.labelAr : current.label) : (isArabic ? portalNameAr : portalName)}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Language Toggle */}
             <button
               onClick={toggleLang}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors"
               title={t("common.switchLanguageTitle")}
             >
               <Globe className="w-3.5 h-3.5" />
@@ -283,11 +294,11 @@ function Shell({
               <button type="button" onClick={openNotifications} aria-expanded={notifOpen} className="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" aria-label={unreadCount ? t("common.unread", { count: unreadCount }) : t("common.notifications")}>
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
+                  <span className="absolute top-1.5 end-1.5 w-2 h-2 bg-red-500 rounded-full" />
                 )}
               </button>
               {notifOpen && (
-                <div className="absolute end-0 mt-2 w-80 max-h-96 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-50 divide-y divide-slate-100">
+                <div className="absolute end-0 mt-2 w-[calc(100vw-1.5rem)] max-w-80 max-h-[70vh] sm:max-h-96 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-50 divide-y divide-slate-100">
                   {notifs.length === 0 ? (
                     <p className="p-4 text-sm text-slate-500">{t("common.noNotifications")}</p>
                   ) : (
@@ -306,9 +317,35 @@ function Shell({
         </header>
 
         {/* Page Body */}
-        <main id="main-content" tabIndex={-1} className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto focus:outline-none">
+        <main id="main-content" tabIndex={-1} className="flex-1 px-3 py-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-7xl w-full mx-auto focus:outline-none">
           {mounted ? children : null}
         </main>
+
+        {/* Bottom bar on phones and small tablets: the main pages one tap away, the rest under More. */}
+        <nav aria-label={t("common.quickNav")} data-print="hide"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 pb-[env(safe-area-inset-bottom)]">
+          <ul className={cn("grid", ["grid-cols-1", "grid-cols-2", "grid-cols-3", "grid-cols-4", "grid-cols-5"][tabs.length])}>
+            {tabs.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <li key={item.href}>
+                  <Link href={item.href} aria-current={active ? "page" : undefined}
+                    className={cn("flex flex-col items-center justify-center gap-0.5 h-16 px-1 text-[11px] font-medium", active ? "text-slate-900" : "text-slate-500")}>
+                    <span className={cn("flex items-center justify-center w-10 h-7 rounded-full", active && colorClasses.accentLight)}>{item.icon}</span>
+                    <span className="w-full truncate text-center">{isArabic ? item.labelAr : item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+            <li>
+              <button type="button" onClick={() => setSidebarOpen(true)} aria-controls="app-sidebar" aria-expanded={sidebarOpen}
+                className={cn("w-full flex flex-col items-center justify-center gap-0.5 h-16 px-1 text-[11px] font-medium", current && !tabs.includes(current) ? "text-slate-900" : "text-slate-500")}>
+                <span className={cn("flex items-center justify-center w-10 h-7 rounded-full", current && !tabs.includes(current) && colorClasses.accentLight)}><Menu className="w-4 h-4" aria-hidden /></span>
+                <span>{t("common.more")}</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
       </div>
     </div>
   );

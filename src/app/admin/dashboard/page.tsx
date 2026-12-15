@@ -4,7 +4,7 @@ import React from "react";
 import { Users, Stethoscope, Calendar, Cpu, AlertTriangle, ShieldAlert, Siren, FileSearch } from "lucide-react";
 import { useApi } from "@/lib/api";
 import { formatDateTime } from "@/lib/utils";
-import { Card, ErrorBox, Loading, PageHeader } from "@/components/ui";
+import { Card, ErrorBox, Loading, PageHeader, TableScroll } from "@/components/ui";
 import { KpiPanel } from "@/components/admin/KpiPanel";
 
 interface Stats {
@@ -32,10 +32,10 @@ export default function AdminDashboard() {
       <KpiPanel />
       <div className="grid lg:grid-cols-2 gap-6">
         <Card title="AI services (quality oversight)" icon={<Cpu className="w-4 h-4 text-indigo-600" />}>
-          <table className="w-full text-sm">
+          <TableScroll><table className="w-full text-sm">
             <thead><tr className="text-xs text-slate-500 text-start"><th className="text-start py-1">Service</th><th>Calls</th><th>Avg conf.</th><th>Avg latency</th></tr></thead>
             <tbody>{data.aiByService.map((s) => <tr key={s.serviceType} className="border-t border-slate-100"><td className="py-1.5">{s.serviceType}</td><td className="text-center">{s.count}</td><td className="text-center">{s.avgConfidence != null ? `${Math.round(s.avgConfidence * 100)}%` : "—"}</td><td className="text-center">{s.avgLatencyMs != null ? `${Math.round(s.avgLatencyMs)} ms` : "—"}</td></tr>)}</tbody>
-          </table>
+          </table></TableScroll>
           <p className="text-xs text-slate-500 mt-3">SOAP drafts reviewed: {totalReviewed} — {Object.entries(data.soapReview).map(([k, v]) => `${k}: ${v}`).join(" · ") || "none yet"}. A high &ldquo;edited&rdquo;/&ldquo;rejected&rdquo; share means the drafts need prompt tuning.</p>
         </Card>
         <Card title="Recent activity" icon={<FileSearch className="w-4 h-4 text-slate-500" />}>

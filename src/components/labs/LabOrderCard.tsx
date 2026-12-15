@@ -53,7 +53,7 @@ export function LabOrderCard({ order, actions, showPatient }: { order: LabOrderV
         </div>
         {order.address && <p className="text-xs text-slate-600" dir="auto">📍 {order.address}{order.addressNotes ? ` — ${order.addressNotes}` : ""}{order.contactPhone ? ` · ${order.contactPhone}` : ""}</p>}
         {order.clinicalNotes && <p className="text-xs text-slate-500">Clinical notes: {order.clinicalNotes}</p>}
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-sm">
           <thead><tr className="text-xs text-slate-500"><th className="text-start py-1">Test</th>{showResults ? <><th className="text-start">Result</th><th className="text-start">Range</th><th /></> : <th className="text-end">EGP</th>}</tr></thead>
           <tbody>
             {order.items.map((i) => (
@@ -69,7 +69,7 @@ export function LabOrderCard({ order, actions, showPatient }: { order: LabOrderV
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
         {order.totalEgp > 0 && (
           <p className="text-xs text-slate-600 text-end">
             التحاليل {order.testsTotalEgp} ج{order.homeVisitFeeEgp ? ` + الزيارة ${order.homeVisitFeeEgp} ج` : ""} = <b>{order.totalEgp} ج.م</b> (تدفع في المعمل أو للمندوب)

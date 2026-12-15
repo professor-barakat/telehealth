@@ -16,7 +16,15 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Jumping to an anchor or a focused field stops below the sticky top bar. */
+  scroll-padding-top: 4.5rem;
+}
+
 body {
+  -webkit-tap-highlight-color: transparent;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -26,6 +34,19 @@ body {
 :where(a, button, summary, [tabindex]):focus-visible {
   outline: 2px solid #2563eb; /* blue-600 */
   outline-offset: 2px;
+}
+
+/* Phones: form fields at 16px, or iOS Safari zooms the whole page in when one gets focus.
+   Unlayered, so it wins over Tailwind's text-sm/text-xs utilities on small screens only. */
+@media (max-width: 639px) {
+  :is(input, select, textarea):is(.text-sm, .text-xs) {
+    font-size: 16px;
+  }
+}
+
+/* Respect "reduce motion" in the operating system. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 /* T-167: printing a report (Save as PDF) shows the report only. */
