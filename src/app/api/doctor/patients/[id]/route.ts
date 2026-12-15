@@ -1,11 +1,11 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, strArray, clientIp } from "@/server/http";
 import { requireDoctor, assertCanAccessPatient } from "@/server/auth";
 import { ageFrom } from "@/server/clinical/risk";
 import { assessAll } from "@/lib/vitals";
 import { audit } from "@/server/audit";
-import { updateClinicalRecord, BLOOD_TYPES } from "@/server/emr";
+import { updateClinicalRecord } from "@/server/emr";
+import { RecordBody } from "./schema";
 
 export const GET = handle(async (_req: Request, { params }: { params: Promise<{ id: string }> }) => {
   const user = await requireDoctor();
@@ -34,12 +34,6 @@ export const GET = handle(async (_req: Request, { params }: { params: Promise<{ 
 });
 
 // T-024: the treating doctor keeps allergies, conditions, regular medicines and blood type current.
-const RecordBody = z.object({
-  allergies: z.array(z.string().max(60)).max(30).optional(),
-  chronicConditions: z.array(z.string().max(80)).max(30).optional(),
-  currentMedications: z.array(z.string().max(80)).max(30).optional(),
-  bloodType: z.enum(BLOOD_TYPES).nullable().optional(),
-});
 
 export const PATCH = handle(async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
   const user = await requireDoctor();

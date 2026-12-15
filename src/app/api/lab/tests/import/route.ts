@@ -1,11 +1,9 @@
 // T-041: upload the whole price list as a CSV file. apply=false shows what would change; apply=true saves it.
-import { z } from "zod";
 import { handle, ok, ApiError } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { requireLabStaff } from "@/server/labs";
 import { importPriceList } from "@/server/tenants";
-
-const Body = z.object({ csv: z.string().min(1).max(500_000), apply: z.boolean().default(false) });
+import { Body } from "./schema";
 
 export const POST = handle(async (req: Request) => {
   const me = await requireLabStaff(await requireUser("lab"));

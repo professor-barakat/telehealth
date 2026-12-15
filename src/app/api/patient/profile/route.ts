@@ -1,9 +1,9 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, strArray, clientIp } from "@/server/http";
 import { requirePatient } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { recordConsents } from "@/server/consent";
+import { Body } from "./schema";
 
 export const GET = handle(async () => {
   const user = await requirePatient();
@@ -13,15 +13,6 @@ export const GET = handle(async () => {
     allergies: strArray(p.allergies), chronicConditions: strArray(p.chronicConditions), currentMedications: strArray(p.currentMedications),
     consentTelehealth: p.consentTelehealth, consentTranscription: p.consentTranscription, consentAiProcessing: p.consentAiProcessing,
   });
-});
-
-const Body = z.object({
-  phone: z.string().max(30).optional(),
-  allergies: z.array(z.string().max(60)).max(30).optional(),
-  chronicConditions: z.array(z.string().max(80)).max(30).optional(),
-  currentMedications: z.array(z.string().max(80)).max(30).optional(),
-  consentTranscription: z.boolean().optional(),
-  consentAiProcessing: z.boolean().optional(),
 });
 
 export const PATCH = handle(async (req: Request) => {

@@ -1,12 +1,10 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok } from "@/server/http";
 import { requireDoctor } from "@/server/auth";
 import { loadConsultation } from "@/server/consultation";
 import { soapDraft } from "@/server/ai/services";
 import { audit } from "@/server/audit";
-
-const Body = z.object({ appointmentId: z.string(), doctorNotes: z.string().max(10000).default("") });
+import { Body } from "./schema";
 
 export const POST = handle(async (req: Request) => {
   const user = await requireDoctor();

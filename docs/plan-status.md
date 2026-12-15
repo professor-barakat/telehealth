@@ -4,8 +4,8 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 
 | Status | Tasks | Meaning |
 |---|---|---|
-| Done | 56 | Built and tested here |
-| Partly | 31 | Built in part; the note says what is missing |
+| Done | 57 | Built and tested here |
+| Partly | 30 | Built in part; the note says what is missing |
 | Not done | 46 | Needs a server, real data, the mobile app or a package not yet approved |
 | Team | 52 | Meetings, decisions, legal work or work with real people |
 | Dropped by Omar | 6 | Pharmacy tasks; labs with home visits were built instead |
@@ -148,7 +148,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-134 | W9 | AI2 | ML models freeze and model cards | Not done | No trained models yet. |
 | T-135 | W9 | AI2 | Model runbook | Partly | How to switch AI off and change prompts is in `docs/ai-services.md`; no full runbook. |
 | T-136 | W9 | BE1 | UAT fixes (core) | Team | Meeting, people or decision work. |
-| T-137 | W9 | BE1 | API documentation (OpenAPI) | Partly | `docs/openapi.json` built from the code with a sync test. Request bodies aren't described yet. `docs/api.md` |
+| T-137 | W9 | BE1 | API documentation (OpenAPI) | Done | `docs/openapi.json` built from the code, with the exact request body of 62 operations from Zod; a test keeps it in sync. `docs/api.md` |
 | T-138 | W9 | BE2 | UAT fixes (interop) | Team | Meeting, people or decision work. |
 | T-139 | W9 | BE2 | Pilot migration dry run on staging | Not done | Needs staging. |
 | T-140 | W9 | DQ | RC testing and release checklist | Team | Meeting, people or decision work. |

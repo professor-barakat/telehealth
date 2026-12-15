@@ -1,9 +1,9 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError } from "@/server/http";
 import { requireUser, requireDoctor, assertCanAccessPatient } from "@/server/auth";
 import { createFollowUpReminder } from "@/server/reminders";
 import { audit, notify } from "@/server/audit";
+import { Body } from "./schema";
 
 export const GET = handle(async (req: Request) => {
   const user = await requireUser("patient", "doctor");
@@ -20,13 +20,6 @@ export const GET = handle(async (req: Request) => {
     include: { patient: { include: { user: { select: { name: true } } } } },
   });
   return ok(list.map((f) => ({ ...f, patientName: f.patient.user.name, patient: undefined })));
-});
-
-const Body = z.object({
-  patientId: z.string(),
-  appointmentId: z.string().optional(),
-  instructions: z.string().min(5),
-  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
 export const POST = handle(async (req: Request) => {

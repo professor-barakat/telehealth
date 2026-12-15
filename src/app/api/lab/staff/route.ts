@@ -2,7 +2,8 @@ import { db } from "@/server/db";
 import { handle, ok, ApiError } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { requireLabStaff } from "@/server/labs";
-import { addLabStaff, StaffBody } from "@/server/tenants";
+import { addLabStaff } from "@/server/tenants";
+import { StaffBody } from "@/lib/schemas/tenants";
 
 // The lab's own staff (for the desk to assign collectors) and who is signed in.
 export const GET = handle(async () => {

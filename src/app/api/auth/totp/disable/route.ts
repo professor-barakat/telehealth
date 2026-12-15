@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireUser } from "@/server/auth";
@@ -6,9 +5,9 @@ import { audit } from "@/server/audit";
 import { verifyPassword } from "@/server/password";
 import { startSession } from "@/server/signin";
 import { verifyTotp } from "@/lib/totp";
+import { Body } from "./schema";
 
 // T-023: turning 2FA off needs both the password and a current code.
-const Body = z.object({ password: z.string().min(1), code: z.string().regex(/^\d{6}$/) });
 
 export const POST = handle(async (req: Request) => {
   const me = await requireUser();

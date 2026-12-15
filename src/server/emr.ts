@@ -9,7 +9,9 @@ import { safetyCheck } from "./prescribing";
 import { checkMedicationSafety, type SafetyAlert } from "./clinical/drugs";
 import { ageFrom } from "./clinical/risk";
 
-export const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
+import { BLOOD_TYPES } from "@/lib/schemas/emr";
+
+export { BLOOD_TYPES };
 export type ClinicalList = "allergies" | "chronicConditions" | "currentMedications";
 export const CLINICAL_LISTS: ClinicalList[] = ["allergies", "chronicConditions", "currentMedications"];
 

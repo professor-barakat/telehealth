@@ -1,7 +1,9 @@
 // T-137: builds docs/openapi.json from the route files and the access table in src/lib/rbac.ts.
 // `npm run openapi` writes it; tests/unit/openapi.test.ts fails when it is out of date.
-import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { z } from "zod";
 import { ROUTE_ACCESS, type Access } from "../src/lib/rbac";
 
 const API = join(process.cwd(), "src/app/api");
@@ -39,7 +41,24 @@ function security(access: Access[]) {
   return s;
 }
 
-export function buildOpenApi() {
+type Bodies = Partial<Record<(typeof METHODS)[number], z.ZodType>>;
+
+/** The JSON Schema of a request body, as the client sends it (before defaults and transforms). */
+function bodySchema(schema: z.ZodType) {
+  const json = z.toJSONSchema(schema, { io: "input", unrepresentable: "any", target: "draft-2020-12" }) as Record<string, unknown>;
+  delete json.$schema;
+  return json;
+}
+
+/** Each route's request bodies live in a schema.ts next to it (T-137), so they can be read without the server. */
+async function loadBodies(file: string): Promise<Bodies> {
+  const schemaFile = join(dirname(file), "schema.ts");
+  if (!existsSync(schemaFile)) return {};
+  const mod = (await import(pathToFileURL(schemaFile).href)) as { bodies?: Bodies };
+  return mod.bodies ?? {};
+}
+
+export async function buildOpenApi() {
   const paths: Record<string, Record<string, unknown>> = {};
   for (const file of routeFiles(API)) {
     const route = file.slice(API.length).replace(/\/route\.ts$/, "");
@@ -50,6 +69,7 @@ export function buildOpenApi() {
     const path = `/api${route.replace(/\[([^\]]+)\]/g, "{$1}")}`;
     const tag = route.split("/")[1];
     const about = description(src);
+    const bodies = await loadBodies(file);
     paths[path] = Object.fromEntries(methods.map((m) => {
       const responses: Record<string, { description: string }> = { "200": { description: "OK" } };
       if (m !== "GET" && m !== "DELETE") responses["400"] = { description: "The body failed validation; `details` lists the problems" };
@@ -66,7 +86,9 @@ export function buildOpenApi() {
         "x-access": access,
         security: security(access),
         parameters: params.map((p) => ({ name: p, in: "path", required: true, schema: { type: "string" } })),
-        ...(m === "GET" || m === "DELETE" ? {} : { requestBody: { required: false, content: { "application/json": { schema: { type: "object" } } } } }),
+        ...(bodies[m]
+          ? { requestBody: { required: true, content: { "application/json": { schema: bodySchema(bodies[m]!) } } } }
+          : m === "GET" || m === "DELETE" ? {} : { requestBody: { required: false, content: { "application/json": { schema: { type: "object" } } } } }),
         responses,
       }];
     }));
@@ -93,7 +115,8 @@ export function buildOpenApi() {
 }
 
 if (process.argv[1]?.endsWith("openapi.ts")) {
-  const doc = buildOpenApi();
-  writeFileSync(join(process.cwd(), "docs/openapi.json"), JSON.stringify(doc, null, 2) + "\n");
-  console.log(`docs/openapi.json: ${Object.keys(doc.paths).length} paths`);
+  void buildOpenApi().then((doc) => {
+    writeFileSync(join(process.cwd(), "docs/openapi.json"), JSON.stringify(doc, null, 2) + "\n");
+    console.log(`docs/openapi.json: ${Object.keys(doc.paths).length} paths`);
+  });
 }

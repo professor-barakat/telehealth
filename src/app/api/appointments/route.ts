@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, clientIp } from "@/server/http";
 import { requireUser, requirePatient } from "@/server/auth";
@@ -7,6 +6,7 @@ import { audit, notify } from "@/server/audit";
 import { createAppointmentReminder } from "@/server/reminders";
 import { addNoShowNudge } from "@/server/noshow";
 import { formatDateTime } from "@/lib/utils";
+import { Body } from "./schema";
 
 export const GET = handle(async () => {
   const user = await requireUser("patient", "doctor");
@@ -33,15 +33,6 @@ export const GET = handle(async () => {
       fee: a.doctor.consultationFee, payment: payOf.get(a.id) ? { status: payOf.get(a.id)!.status, refundedEgp: payOf.get(a.id)!.refundedPiasters / 100 } : null,
     }))
   );
-});
-
-const Body = z.object({
-  doctorId: z.string(),
-  date: z.string(),
-  time: z.string().regex(/^\d{2}:\d{2}$/),
-  type: z.enum(["initial", "follow-up"]),
-  reason: z.string().max(500).optional(),
-  triageId: z.string().optional(),
 });
 
 export const POST = handle(async (req: Request) => {

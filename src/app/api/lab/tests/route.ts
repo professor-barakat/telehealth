@@ -3,7 +3,8 @@ import { db } from "@/server/db";
 import { handle, ok, ApiError } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { requireLabStaff } from "@/server/labs";
-import { LabTestBody, upsertLabTest } from "@/server/tenants";
+import { upsertLabTest } from "@/server/tenants";
+import { LabTestBody } from "@/lib/schemas/tenants";
 import { priceListCsv } from "@/lib/price-list";
 
 export const GET = handle(async (req: Request) => {

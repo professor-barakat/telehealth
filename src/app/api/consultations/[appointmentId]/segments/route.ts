@@ -1,10 +1,8 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { loadConsultation } from "@/server/consultation";
-
-const Body = z.object({ text: z.string().min(1).max(2000) });
+import { Body } from "./schema";
 
 // Each participant's browser transcribes its own microphone (Web Speech API) and posts the text.
 // The server refuses to store anything without the patient's consent.

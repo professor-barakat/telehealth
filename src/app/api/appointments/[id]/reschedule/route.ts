@@ -1,12 +1,11 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { audit, notify } from "@/server/audit";
 import { rescheduleAppointment } from "@/server/scheduling";
+import { Body } from "./schema";
 
 // T-039: the patient or the doctor moves an appointment to another free slot with the same doctor.
-const Body = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), time: z.string().regex(/^\d{2}:\d{2}$/) });
 
 export const POST = handle(async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
   const user = await requireUser("patient", "doctor");

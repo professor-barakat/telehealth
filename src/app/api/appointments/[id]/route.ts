@@ -1,11 +1,9 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { cancelAppointment } from "@/server/clinic";
-
-const Body = z.object({ status: z.enum(["cancelled", "confirmed", "completed", "no-show"]) });
+import { Body } from "./schema";
 
 export const PATCH = handle(async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
   const user = await requireUser("patient", "doctor");

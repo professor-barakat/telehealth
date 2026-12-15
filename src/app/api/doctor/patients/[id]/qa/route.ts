@@ -1,10 +1,8 @@
-import { z } from "zod";
 import { handle, ok } from "@/server/http";
 import { requireDoctor, assertCanAccessPatient } from "@/server/auth";
 import { recordQA } from "@/server/ai/services";
 import { audit } from "@/server/audit";
-
-const Body = z.object({ question: z.string().min(3).max(500) });
+import { Body } from "./schema";
 
 export const POST = handle(async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
   const user = await requireDoctor();

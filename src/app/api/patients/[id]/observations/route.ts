@@ -1,9 +1,9 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError } from "@/server/http";
 import { requireUser, assertCanAccessPatient } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { VITAL_BY_CODE, assessAll } from "@/lib/vitals";
+import { Body } from "./schema";
 
 export const GET = handle(async (_req: Request, { params }: { params: Promise<{ id: string }> }) => {
   const user = await requireUser("patient", "doctor");
@@ -11,12 +11,6 @@ export const GET = handle(async (_req: Request, { params }: { params: Promise<{ 
   await assertCanAccessPatient(user, id);
   const obs = await db.observation.findMany({ where: { patientId: id }, orderBy: { takenAt: "asc" } });
   return ok({ observations: obs, alerts: assessAll(obs) });
-});
-
-const Body = z.object({
-  code: z.string().refine((c) => !!VITAL_BY_CODE[c], "Unknown measurement"),
-  value: z.number().finite(),
-  takenAt: z.string().optional(),
 });
 
 // Patients can log home readings (BP, glucose…); doctors can record in-visit readings (auto-verified).

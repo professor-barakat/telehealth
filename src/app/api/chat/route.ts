@@ -1,17 +1,15 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError } from "@/server/http";
 import { requirePatient } from "@/server/auth";
 import { patientChat } from "@/server/ai/services";
 import { audit } from "@/server/audit";
 import type { Prisma } from "@/generated/prisma/client";
+import { Body } from "./schema";
 
 export const GET = handle(async () => {
   const user = await requirePatient();
   return ok(await db.chatMessage.findMany({ where: { patientId: user.patientId }, orderBy: { createdAt: "asc" }, take: 100 }));
 });
-
-const Body = z.object({ message: z.string().min(1).max(1500) });
 
 export const POST = handle(async (req: Request) => {
   const user = await requirePatient();

@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requirePatient } from "@/server/auth";
@@ -6,8 +5,7 @@ import { triageSymptoms } from "@/server/ai/services";
 import { ageFrom } from "@/server/clinical/risk";
 import { audit } from "@/server/audit";
 import { applyTriageRules, finalTriage, EMERGENCY_ADVICE_AR } from "@/lib/triage-rules";
-
-const Body = z.object({ text: z.string().min(5).max(2000) });
+import { Body } from "./schema";
 
 // T-019: fixed rules first. An emergency the rules find is answered at once, without the model,
 // and works even when AI consent is off. Otherwise the model routes the patient, and its urgency

@@ -16,6 +16,20 @@ npm run openapi
 
 To browse it, load the file into any OpenAPI viewer, such as Swagger Editor or Redocly, or import it into Postman.
 
+## Request bodies
+
+Every route that checks its JSON body keeps the Zod schema in a `schema.ts` next to `route.ts`, and exports them as `bodies` by method:
+
+```ts
+// src/app/api/imaging-orders/schema.ts
+export const ImagingOrderBody = z.object({ ... });
+export const bodies = { POST: ImagingOrderBody };
+```
+
+The route imports the schema from `./schema` and parses with it. `scripts/openapi.ts` turns each one into JSON Schema with `z.toJSONSchema` (the input shape, before defaults and transforms), so 62 operations now show their exact fields, limits and enums. A schema shared with the server lives in `src/lib/schemas/` instead, because `schema.ts` may import only from `src/lib` and `zod`.
+
+A test fails if a route parses `await req.json()` with a schema that the description doesn't show, so a new route can't be left out.
+
 ## What it doesn't cover yet
 
-Request and response bodies are listed as plain JSON objects. The real shapes are the Zod schemas inside each route file, which aren't exported. Exporting them and turning them into JSON Schema (Zod 4 has `z.toJSONSchema`) is the next step.
+Response bodies are listed as plain JSON objects. A few routes hand the body straight to a server function that checks it there (device registration, front-desk booking, webhooks, payment callbacks); those show a plain object too.

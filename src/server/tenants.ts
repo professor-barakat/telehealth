@@ -8,6 +8,9 @@ import { audit } from "@/server/audit";
 import { hashPassword } from "@/server/password";
 import { byLoinc } from "@/lib/migration/codes";
 import { parsePriceList } from "@/lib/price-list";
+import { LabSettingsBody, LabTestBody, StaffBody, TenantPatch } from "@/lib/schemas/tenants";
+
+export { LabSettingsBody, LabTestBody, StaffBody, TenantPatch };
 
 export interface Step { key: string; label: string; done: boolean; required: boolean; hint: string }
 
@@ -73,25 +76,12 @@ export async function setTenantStatus(id: string, status: "active" | "inactive" 
   return { id, status };
 }
 
-export const TenantPatch = z.object({
-  name: z.string().trim().min(2).optional(),
-  nameAr: z.string().trim().optional(),
-  city: z.string().trim().min(2).optional(),
-});
 
 export async function updateTenant(id: string, patch: z.infer<typeof TenantPatch>, byUserId: string) {
   if (!(await db.hospital.findUnique({ where: { id } }))) throw new ApiError(404, "Organization not found");
   await db.hospital.update({ where: { id }, data: patch });
   await audit(byUserId, "tenant.update", "Hospital", id, Object.keys(patch).join(","));
 }
-
-export const StaffBody = z.object({
-  name: z.string().trim().min(3),
-  email: z.string().email(),
-  password: z.string().min(8),
-  kind: z.enum(["manager", "technician", "collector"]),
-  phone: z.string().trim().optional(),
-});
 
 /** Admin creates a lab's first manager; a lab manager adds the rest of the team. */
 export async function addLabStaff(labId: string, b: z.infer<typeof StaffBody>, byUserId: string) {
@@ -109,20 +99,6 @@ export async function addLabStaff(labId: string, b: z.infer<typeof StaffBody>, b
 
 // ── what a lab manager edits from the lab portal ──
 
-const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
-export const LabSettingsBody = z.object({
-  address: z.string().trim().min(5),
-  phone: z.string().trim().optional(),
-  dayStart: hhmm,
-  dayEnd: hhmm,
-  workDays: z.array(z.number().int().min(0).max(6)).min(1),
-  homeVisits: z.boolean(),
-  homeVisitFeeEgp: z.number().int().min(0).max(2000),
-  areas: z.array(z.string().trim().min(2)).max(100),
-  slotMinutes: z.number().int().min(15).max(240),
-  visitsPerSlot: z.number().int().min(1).max(50),
-}).refine((s) => s.dayStart < s.dayEnd, { message: "Closing time must be after opening time" })
-  .refine((s) => !s.homeVisits || s.areas.length > 0, { message: "List at least one area for home visits" });
 
 export async function saveLabSettings(labId: string, b: z.infer<typeof LabSettingsBody>, byUserId: string) {
   const data = { ...b, phone: b.phone ?? null };
@@ -131,21 +107,6 @@ export async function saveLabSettings(labId: string, b: z.infer<typeof LabSettin
   return s;
 }
 
-export const LabTestBody = z.object({
-  code: z.string().trim().min(1).max(20),
-  loinc: z.string().trim().regex(/^\d{1,7}-\d$/).optional(),
-  name: z.string().trim().min(2),
-  nameAr: z.string().trim().min(2),
-  sampleType: z.enum(["blood", "urine", "stool", "swab"]).default("blood"),
-  fastingHours: z.number().int().min(0).max(24).optional(),
-  priceEgp: z.number().int().min(0).max(100000),
-  turnaroundHours: z.number().int().min(1).max(24 * 30).default(24),
-  unit: z.string().trim().optional(),
-  refLow: z.number().optional(),
-  refHigh: z.number().optional(),
-  homeCollection: z.boolean().default(true),
-  active: z.boolean().default(true),
-});
 
 /** Adds or updates one test by its lab code. A known LOINC fills in the unit when it is missing. */
 export async function upsertLabTest(labId: string, b: z.infer<typeof LabTestBody>, byUserId: string) {

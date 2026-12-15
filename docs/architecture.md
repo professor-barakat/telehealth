@@ -22,6 +22,9 @@ Decisions are recorded in `docs/adr/`.
 
 ## Module boundaries (T-006)
 
+Request body schemas sit in a `schema.ts` beside each route (T-137, `docs/api.md`); they import only `zod` and `src/lib`.
+
+
 `eslint.config.mjs` turns these into lint errors, so CI stops a change that breaks them:
 
 | Code | May not import | Why |

@@ -1,10 +1,8 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { requireUser } from "@/server/auth";
 import { handle, ok } from "@/server/http";
 import { audit } from "@/server/audit";
-
-const Body = z.object({ status: z.enum(["resolved", "discarded", "pending"]) });
+import { Body } from "./schema";
 
 export const PATCH = handle(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const user = await requireUser("admin");

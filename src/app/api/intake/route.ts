@@ -1,19 +1,12 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requirePatient } from "@/server/auth";
 import { audit } from "@/server/audit";
+import { Body } from "./schema";
 
 export const GET = handle(async () => {
   const user = await requirePatient();
   return ok(await db.intakeForm.findMany({ where: { patientId: user.patientId }, orderBy: { createdAt: "desc" } }));
-});
-
-const Body = z.object({
-  appointmentId: z.string(),
-  rawText: z.string().min(3).max(5000),
-  structuredComplaint: z.string().max(5000).optional(),
-  inputMode: z.enum(["text", "voice"]).default("text"),
 });
 
 export const POST = handle(async (req: Request) => {

@@ -1,7 +1,8 @@
 // T-041: admin creates a lab's first manager account.
 import { handle, ok } from "@/server/http";
 import { requireUser } from "@/server/auth";
-import { addLabStaff, StaffBody } from "@/server/tenants";
+import { addLabStaff } from "@/server/tenants";
+import { StaffBody } from "@/lib/schemas/tenants";
 
 export const POST = handle(async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
   const admin = await requireUser("admin");

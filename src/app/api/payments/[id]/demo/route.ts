@@ -1,13 +1,11 @@
 // T-070: the demo checkout. It plays the gateway's part and sends a signed callback, so the
 // same callback code runs as with a real gateway. Only exists while PAYMENT_PROVIDER is "fake".
 import { randomUUID } from "node:crypto";
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { activeProvider, applyGatewayResult, parseFake, signFakeCallback } from "@/server/payments";
-
-const Body = z.object({ outcome: z.enum(["paid", "failed"]) });
+import { Body } from "./schema";
 
 export const GET = handle(async (_req: Request, { params }: { params: Promise<{ id: string }> }) => {
   const user = await requireUser("patient");

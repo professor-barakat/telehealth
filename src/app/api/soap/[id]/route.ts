@@ -1,20 +1,10 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireDoctor } from "@/server/auth";
 import { audit, notify } from "@/server/audit";
 import { patientSummary } from "@/server/ai/services";
 import { log } from "@/lib/log";
-
-const Icd = z.object({ code: z.string(), description: z.string(), confidence: z.number().optional(), accepted: z.boolean() });
-const Body = z.object({
-  action: z.enum(["save", "sign", "reject"]),
-  subjective: z.string().optional(),
-  objective: z.string().optional(),
-  assessment: z.string().optional(),
-  plan: z.string().optional(),
-  icd10: z.array(Icd).optional(),
-});
+import { Body } from "./schema";
 
 export const PATCH = handle(async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
   const user = await requireDoctor();

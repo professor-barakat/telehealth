@@ -1,11 +1,9 @@
 // T-070: start a payment (patient) and list payments (patient: own; admin: all).
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { startPayment } from "@/server/payments";
-
-const Body = z.object({ kind: z.enum(["appointment", "lab_order"]), refId: z.string().min(1) });
+import { Body } from "./schema";
 
 export const POST = handle(async (req: Request) => {
   const user = await requireUser("patient");

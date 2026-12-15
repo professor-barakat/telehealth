@@ -1,11 +1,19 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { buildOpenApi } from "../../scripts/openapi";
 import { ROUTE_ACCESS } from "@/lib/rbac";
 
+function routeFilesForTest(dir: string): string[] {
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? routeFilesForTest(p) : n === "route.ts" ? [p] : [];
+  });
+}
+
 describe("OpenAPI description", () => {
-  const doc = buildOpenApi();
+  let doc: Awaited<ReturnType<typeof buildOpenApi>>;
+  beforeAll(async () => { doc = await buildOpenApi(); });
 
   it("matches docs/openapi.json (run `npm run openapi` after changing a route)", () => {
     const saved = JSON.parse(readFileSync(join(process.cwd(), "docs/openapi.json"), "utf8"));
@@ -29,6 +37,22 @@ describe("OpenAPI description", () => {
       }
     }
     expect(ids.size).toBeGreaterThan(100);
+  });
+
+  it("describes the body of every route that validates one (schema.ts next to the route)", () => {
+    const missing: string[] = [];
+    for (const file of routeFilesForTest(join(process.cwd(), "src/app/api"))) {
+      const src = readFileSync(file, "utf8");
+      if (!/\w+\.(safe)?[pP]arse\(await req\.json\(\)/.test(src)) continue;
+      const route = file.split("src/app/api")[1].replace(/\/route\.ts$/, "");
+      const path = `/api${route.replace(/\[([^\]]+)\]/g, "{$1}")}`;
+      for (const [m, op] of Object.entries(doc.paths[path] ?? {}) as [string, { requestBody?: { required: boolean } }][]) {
+        const fn = src.slice(src.indexOf(`export const ${m.toUpperCase()} `));
+        const end = fn.indexOf("\nexport const ", 1);
+        if (/\w+\.(safe)?[pP]arse\(await req\.json\(\)/.test(end > 0 ? fn.slice(0, end) : fn) && !op.requestBody?.required) missing.push(`${m.toUpperCase()} ${path}`);
+      }
+    }
+    expect(missing).toEqual([]);
   });
 
   it("marks only public routes as needing no sign-in", () => {

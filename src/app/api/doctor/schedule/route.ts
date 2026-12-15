@@ -1,8 +1,8 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireDoctor } from "@/server/auth";
 import { audit } from "@/server/audit";
+import { Put, Patch } from "./schema";
 
 // T-039: the doctor's own profile, weekly hours and time off.
 export const GET = handle(async () => {
@@ -17,10 +17,6 @@ export const GET = handle(async () => {
     timeOff: d.timeOff,
   });
 });
-
-const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
-const Window = z.object({ dayOfWeek: z.number().int().min(0).max(6), startTime: time, endTime: time, slotMinutes: z.number().int().refine((n) => [10, 15, 20, 30, 45, 60].includes(n)) });
-const Put = z.object({ availability: z.array(Window).max(28) });
 
 /** Replaces the weekly hours. Windows on the same day must not overlap. Booked appointments stay. */
 export const PUT = handle(async (req: Request) => {
@@ -39,8 +35,6 @@ export const PUT = handle(async (req: Request) => {
   await audit(me.id, "UPDATE", "availability", me.doctorId, `${availability.length} windows`, clientIp(req));
   return ok({ ok: true });
 });
-
-const Patch = z.object({ bio: z.string().max(1000).optional(), yearsOfExperience: z.number().int().min(0).max(70).optional(), consultationFee: z.number().int().min(0).max(100000).optional() });
 
 export const PATCH = handle(async (req: Request) => {
   const me = await requireDoctor();

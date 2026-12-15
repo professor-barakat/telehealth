@@ -3,7 +3,8 @@ import { db } from "@/server/db";
 import { handle, ok, ApiError } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { requireLabStaff } from "@/server/labs";
-import { LabSettingsBody, saveLabSettings } from "@/server/tenants";
+import { saveLabSettings } from "@/server/tenants";
+import { LabSettingsBody } from "@/lib/schemas/tenants";
 
 export const GET = handle(async () => {
   const me = await requireLabStaff(await requireUser("lab"));

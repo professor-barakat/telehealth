@@ -1,10 +1,8 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { verifyPassword } from "@/server/password";
 import { assertNotLocked, completeFirstFactor, recordFailure } from "@/server/signin";
-
-const Body = z.object({ email: z.string().email(), password: z.string().min(1) });
+import { Body } from "./schema";
 
 // T-023: password sign-in with lockout (5 wrong tries lock the account for 15 minutes).
 // Accounts with 2FA get { mfaRequired: true } and finish at /api/auth/mfa.

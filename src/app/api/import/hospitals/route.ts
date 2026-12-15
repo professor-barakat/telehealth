@@ -1,8 +1,8 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { requireUser } from "@/server/auth";
 import { handle, ok } from "@/server/http";
 import { audit } from "@/server/audit";
+import { Body } from "./schema";
 
 export const GET = handle(async () => {
   await requireUser("admin");
@@ -11,13 +11,6 @@ export const GET = handle(async () => {
     include: { _count: { select: { patients: true, batches: true, identifiers: true } } },
   });
   return ok({ hospitals });
-});
-
-const Body = z.object({
-  name: z.string().trim().min(2),
-  nameAr: z.string().trim().optional(),
-  type: z.enum(["hospital", "radiology_center", "lab"]),
-  city: z.string().trim().optional(),
 });
 
 export const POST = handle(async (req: Request) => {

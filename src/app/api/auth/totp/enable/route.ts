@@ -1,12 +1,10 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { startSession } from "@/server/signin";
 import { verifyTotp } from "@/lib/totp";
-
-const Body = z.object({ code: z.string().regex(/^\d{6}$/) });
+import { Body } from "./schema";
 
 // T-023: step 2 of turning on 2FA. Other devices are signed out; this one gets a new session.
 export const POST = handle(async (req: Request) => {

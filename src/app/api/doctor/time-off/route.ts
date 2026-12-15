@@ -1,19 +1,12 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireDoctor } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { clinicLocalToUtc } from "@/lib/time";
+import { Body } from "./schema";
 
 // T-039: block a period. Booked appointments inside it are not cancelled automatically: they are
 // listed back so the doctor can move or cancel each one and the patient is told.
-const Body = z.object({
-  fromDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  fromTime: z.string().regex(/^\d{2}:\d{2}$/).default("00:00"),
-  toDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  toTime: z.string().regex(/^\d{2}:\d{2}$/).default("23:59"),
-  reason: z.string().max(200).optional(),
-});
 
 export const POST = handle(async (req: Request) => {
   const me = await requireDoctor();

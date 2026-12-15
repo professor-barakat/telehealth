@@ -1,18 +1,9 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { requireUser } from "@/server/auth";
 import { ApiError, handle, ok } from "@/server/http";
 import { qidoStudiesToRows } from "@/server/migration/dicom";
 import { createPreviewBatch } from "@/server/migration/pipeline";
-
-const Body = z.object({
-  hospitalId: z.string().min(1),
-  baseUrl: z.string().url(),
-  studyDateFrom: z.string().optional(),
-  studyDateTo: z.string().optional(),
-  modality: z.string().optional(),
-  limit: z.number().int().min(1).max(5000).optional(),
-});
+import { Body } from "./schema";
 
 // Radiology center option B: query the center's PACS over DICOMweb (QIDO-RS) instead of uploading files.
 export const POST = handle(async (req: Request) => {

@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireUser, requireDoctor, assertCanAccessPatient } from "@/server/auth";
@@ -7,6 +6,7 @@ import { sealPrescription, verifyUrl } from "@/server/erx";
 import { createMedicationReminders } from "@/server/reminders";
 import { audit, notify } from "@/server/audit";
 import type { Prisma } from "@/generated/prisma/client";
+import { Body } from "./schema";
 
 export const GET = handle(async (req: Request) => {
   const user = await requireUser("patient", "doctor");
@@ -20,22 +20,6 @@ export const GET = handle(async (req: Request) => {
       include: { items: true, doctor: { include: { user: { select: { name: true } } } } },
     })
   );
-});
-
-const Item = z.object({
-  medication: z.string().min(2),
-  dosage: z.string().min(1),
-  frequency: z.string().min(1),
-  timesPerDay: z.number().int().min(1).max(6),
-  durationDays: z.number().int().min(1).max(365),
-  instructions: z.string().optional(),
-});
-const Body = z.object({
-  patientId: z.string(),
-  appointmentId: z.string().optional(),
-  items: z.array(Item).min(1).max(20),
-  notes: z.string().optional(),
-  overrideReason: z.string().min(10).optional(),
 });
 
 export const POST = handle(async (req: Request) => {

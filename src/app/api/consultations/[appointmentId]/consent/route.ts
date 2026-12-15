@@ -1,11 +1,9 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requirePatient } from "@/server/auth";
 import { loadConsultation } from "@/server/consultation";
 import { audit } from "@/server/audit";
-
-const Body = z.object({ consent: z.boolean() });
+import { Body } from "./schema";
 
 // Only the patient can grant or revoke transcription consent. Revoking deletes what was recorded.
 export const POST = handle(async (req: Request, { params }: { params: Promise<{ appointmentId: string }> }) => {

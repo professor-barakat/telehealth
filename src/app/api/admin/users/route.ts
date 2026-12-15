@@ -1,22 +1,15 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError, clientIp } from "@/server/http";
 import { requireUser } from "@/server/auth";
 import { hashPassword } from "@/server/password";
 import { audit } from "@/server/audit";
 import { setAssignments } from "@/server/clinic";
+import { Body } from "./schema";
 
 export const GET = handle(async () => {
   await requireUser("admin");
   const users = await db.user.findMany({ orderBy: { createdAt: "desc" }, include: { doctor: { select: { specialty: true } }, staffAssignments: { select: { doctorId: true } } } });
   return ok(users.map(({ passwordHash: _p, ...u }) => u));
-});
-
-const Body = z.object({
-  name: z.string().min(3), email: z.string().email(), password: z.string().min(8),
-  role: z.enum(["doctor", "admin", "nurse", "receptionist"]),
-  doctorIds: z.array(z.string()).max(50).optional(), // T-104: who a nurse or receptionist works for
-  specialty: z.string().optional(), licenseNumber: z.string().optional(),
 });
 
 // Admin creates staff accounts (patients self-register).

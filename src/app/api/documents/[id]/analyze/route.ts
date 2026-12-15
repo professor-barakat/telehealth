@@ -1,12 +1,10 @@
-import { z } from "zod";
 import { db } from "@/server/db";
 import { handle, ok, ApiError } from "@/server/http";
 import { requireDoctor, assertCanAccessPatient } from "@/server/auth";
 import { readUpload } from "@/server/uploads";
 import { analyzeImage } from "@/server/ai/services";
 import { audit } from "@/server/audit";
-
-const Body = z.object({ question: z.string().max(500).default("") });
+import { Body } from "./schema";
 
 // Assistive image analysis — doctors only, output is decision support, never a report.
 export const POST = handle(async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
