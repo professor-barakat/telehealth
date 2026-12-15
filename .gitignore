@@ -49,3 +49,7 @@ next-env.d.ts
 
 # AI eval output (T-002)
 evals/results/
+
+# Playwright
+/test-results/
+/playwright-report/

@@ -23,7 +23,8 @@
     "openapi": "tsx scripts/openapi.ts",
     "db:pg-schema": "tsx scripts/postgres-schema.ts",
     "db:migrate:pg": "DB_PROVIDER=postgresql prisma migrate deploy",
-    "db:generate:pg": "DB_PROVIDER=postgresql prisma generate"
+    "db:generate:pg": "DB_PROVIDER=postgresql prisma generate",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
@@ -47,6 +48,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/papaparse": "^5.5.2",

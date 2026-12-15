@@ -94,3 +94,32 @@ jobs:
           npx prisma migrate diff --from-migrations prisma/postgres/migrations --to-schema prisma/postgres/schema.prisma --exit-code
       - run: npm run typecheck
       - run: npm test
+
+  # T-043 / T-059: browser tests (Playwright, Chromium) against the built app with the demo data
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: file:./prisma/dev.db
+      SESSION_SECRET: ci-only-session-secret-at-least-32-characters
+      FIELD_ENCRYPTION_KEYS: ci:00000000000000000000000000000000000000000000000000000000c1c1c1c1
+      AI_PROVIDER: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run setup
+      - run: npm run build
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
