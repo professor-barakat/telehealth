@@ -66,14 +66,14 @@ export default function PatientHistoryPage() {
             {hist.data.visits.map((v) => (
               <div key={v.id} className="border-b last:border-0 border-slate-100 pb-4">
                 <p className="text-sm font-semibold text-slate-900">{v.doctorName} · {v.specialty}</p>
-                <p className="text-xs text-slate-400 mb-2" dir="ltr">{formatDate(v.date)}</p>
+                <p className="text-xs text-slate-500 mb-2" dir="ltr">{formatDate(v.date)}</p>
                 {v.summary ? (
                   <div className="space-y-2 text-sm text-slate-800">
                     <p className="leading-relaxed">{v.summary.summaryAr}</p>
                     {v.summary.medicationsAr.length > 0 && <div><p className="font-medium">الأدوية:</p><ul className="list-disc ps-5">{v.summary.medicationsAr.map((m, i) => <li key={i}>{m}</li>)}</ul></div>}
                     {v.summary.warningSignsAr.length > 0 && <div className="rounded-lg bg-rose-50 border border-rose-200 p-2 text-rose-900"><p className="font-medium">امتى تروح الطوارئ:</p><ul className="list-disc ps-5">{v.summary.warningSignsAr.map((m, i) => <li key={i}>{m}</li>)}</ul></div>}
                     {v.summary.followUpAr && <p><b>المتابعة:</b> {v.summary.followUpAr}</p>}
-                    <p className="text-[11px] text-slate-400">ملخص مبسّط اتعمل بالذكاء الاصطناعي من ملاحظات الدكتور الموقّعة.</p>
+                    <p className="text-[11px] text-slate-500">ملخص مبسّط اتعمل بالذكاء الاصطناعي من ملاحظات الدكتور الموقّعة.</p>
                   </div>
                 ) : v.note ? <p className="text-sm text-slate-700" dir="ltr">{v.note.assessment}</p> : <p className="text-sm text-slate-500">لسه الدكتور ما وقّعش الملاحظات.</p>}
               </div>

@@ -66,6 +66,13 @@ function Shell({
     setMounted(true);
     api<{ name: string; role: string; unreadNotifications: number }>("/api/auth/me").then(setMe).catch(() => {});
   }, []);
+  // Escape closes the mobile menu and the notifications list, as people expect from a popup.
+  useEffect(() => {
+    if (!sidebarOpen && !notifOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setSidebarOpen(false); setNotifOpen(false); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sidebarOpen, notifOpen]);
   const toggleLang = () => setLocale(isArabic ? "en" : "ar");
   const openNotifications = async () => {
     setNotifOpen((o) => !o);
@@ -115,16 +122,22 @@ function Shell({
       dir={isArabic ? "rtl" : "ltr"}
       className="min-h-screen bg-slate-50 flex flex-col lg:flex-row"
     >
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[60] focus:bg-white focus:px-3 focus:py-2 focus:rounded-lg focus:shadow focus:text-sm">
+        {t("common.skipToContent")}
+      </a>
       {/* Mobile overlay */}
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+        <button
+          type="button"
+          aria-label={t("common.closeMenu")}
+          tabIndex={-1}
+          className="fixed inset-0 bg-black/40 z-40 lg:hidden cursor-default"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
-      <aside data-print="hide"
+      <aside id="app-sidebar" data-print="hide"
         className={cn(
           "fixed lg:static inset-y-0 z-50 w-64 bg-white border-e border-slate-200 flex flex-col transition-transform duration-200",
           isArabic ? "right-0" : "left-0",
@@ -151,10 +164,12 @@ function Shell({
             </div>
           </Link>
           <button
+            type="button"
             onClick={() => setSidebarOpen(false)}
+            aria-label={t("common.closeMenu")}
             className="lg:hidden p-1 text-slate-500 hover:text-slate-800"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden />
           </button>
         </div>
 
@@ -234,10 +249,14 @@ function Shell({
         <header data-print="hide" className="h-16 bg-white border-b border-slate-200 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => setSidebarOpen(true)}
+              aria-label={t("common.openMenu")}
+              aria-expanded={sidebarOpen}
+              aria-controls="app-sidebar"
               className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-5 h-5" aria-hidden />
             </button>
             <div className="hidden sm:flex items-center gap-1.5 text-sm text-slate-500">
               <span>{isArabic ? portalNameAr : portalName}</span>
@@ -261,7 +280,7 @@ function Shell({
 
             {/* Notifications */}
             <div className="relative">
-              <button onClick={openNotifications} className="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" aria-label={unreadCount ? t("common.unread", { count: unreadCount }) : t("common.notifications")}>
+              <button type="button" onClick={openNotifications} aria-expanded={notifOpen} className="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" aria-label={unreadCount ? t("common.unread", { count: unreadCount }) : t("common.notifications")}>
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
                   <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
@@ -276,7 +295,7 @@ function Shell({
                       <div key={n.id} className={cn("p-3", !n.read && "bg-blue-50/50")}>
                         <p className="text-sm font-medium text-slate-900">{n.title}</p>
                         <p className="text-xs text-slate-600 mt-0.5">{n.message}</p>
-                        <p className="text-[10px] text-slate-400 mt-1">{date(n.createdAt)}</p>
+                        <p className="text-[10px] text-slate-500 mt-1">{date(n.createdAt)}</p>
                       </div>
                     ))
                   )}
@@ -287,7 +306,7 @@ function Shell({
         </header>
 
         {/* Page Body */}
-        <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto focus:outline-none">
           {mounted ? children : null}
         </main>
       </div>

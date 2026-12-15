@@ -87,7 +87,7 @@ export default function PatientConsultationPage() {
               {speech.supported ? (
                 <Button variant="secondary" onClick={speech.listening ? speech.stop : speech.start}>{speech.listening ? <><MicOff className="w-4 h-4 text-rose-600" />Stop transcribing my mic</> : <><Mic className="w-4 h-4" />Transcribe my mic</>}</Button>
               ) : <span className="text-xs text-slate-500">Live transcription needs Chrome/Edge.</span>}
-              {speech.interim && <span className="text-xs text-slate-400 truncate">{speech.interim}</span>}
+              {speech.interim && <span className="text-xs text-slate-500 truncate">{speech.interim}</span>}
             </div>
           )}
         </div>

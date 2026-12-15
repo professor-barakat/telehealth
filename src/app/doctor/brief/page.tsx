@@ -43,7 +43,7 @@ export default function BriefPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Pre-Visit Brief" subtitle="AI summary of intake, history, extracted labs and risk flags — every item links to its source.">
-        <select className={inputCls + " w-72"} value={id} onChange={(e) => setId(e.target.value)}>
+        <select aria-label="Appointment" className={inputCls + " w-72"} value={id} onChange={(e) => setId(e.target.value)}>
           {options.map((a) => <option key={a.id} value={a.id}>{a.patientName} — {formatDateTime(a.scheduledAt)}</option>)}
         </select>
         <Button variant="ai" onClick={generate} loading={busy} disabled={!id}><RefreshCw className="w-4 h-4" />Regenerate</Button>

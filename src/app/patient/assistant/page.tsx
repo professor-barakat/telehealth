@@ -52,10 +52,10 @@ export default function AssistantPage() {
       </div>
       <ErrorBox error={error} />
       <form onSubmit={(e) => { e.preventDefault(); send(text); }} className="flex gap-2">
-        <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} placeholder="اكتب سؤالك..." maxLength={1500} />
-        <Button type="submit" loading={sending} disabled={!text.trim()}><Send className="w-4 h-4" /></Button>
+        <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} placeholder="اكتب سؤالك..." aria-label="سؤالك للمساعد" maxLength={1500} />
+        <Button type="submit" loading={sending} disabled={!text.trim()} aria-label="ابعت السؤال"><Send className="w-4 h-4" /></Button>
       </form>
-      <p className="text-[11px] text-slate-400">المساعد ممكن يغلط. أي قرار في العلاج لازم يكون من الدكتور. في الطوارئ اتصل 123.</p>
+      <p className="text-[11px] text-slate-500">المساعد ممكن يغلط. أي قرار في العلاج لازم يكون من الدكتور. في الطوارئ اتصل 123.</p>
     </div>
   );
 }

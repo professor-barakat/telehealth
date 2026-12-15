@@ -73,7 +73,7 @@ export default function PatientDashboard() {
                   <div>
                     <p className="text-sm font-medium text-slate-900">{r.title}</p>
                     <p className="text-xs text-slate-600">{r.message}</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5" dir="ltr">{formatDateTime(r.dueAt)}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5" dir="ltr">{formatDateTime(r.dueAt)}</p>
                   </div>
                   <button onClick={() => done(r.id)} className="p-1.5 rounded-md bg-emerald-100 text-emerald-700 hover:bg-emerald-200" title="Done"><Check className="w-4 h-4" /></button>
                 </li>

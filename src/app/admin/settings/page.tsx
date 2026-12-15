@@ -43,10 +43,10 @@ export default function AdminSettingsPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="hospital-name" className="block text-sm font-medium text-slate-700 mb-1">
                 Hospital Name
               </label>
-              <input
+              <input id="hospital-name"
                 type="text"
                 value={hospitalName}
                 onChange={(e) => setHospitalName(e.target.value)}
@@ -54,10 +54,10 @@ export default function AdminSettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="contact-phone" className="block text-sm font-medium text-slate-700 mb-1">
                 Contact Phone
               </label>
-              <input
+              <input id="contact-phone"
                 type="text"
                 value={hospitalPhone}
                 onChange={(e) => setHospitalPhone(e.target.value)}
@@ -75,10 +75,10 @@ export default function AdminSettingsPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="clinical-records-retention-days" className="block text-sm font-medium text-slate-700 mb-1">
                 Clinical Records Retention (Days)
               </label>
-              <input
+              <input id="clinical-records-retention-days"
                 type="number"
                 value={retentionDays}
                 onChange={(e) => setRetentionDays(e.target.value)}
@@ -86,10 +86,10 @@ export default function AdminSettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="audit-logs-retention-days" className="block text-sm font-medium text-slate-700 mb-1">
                 Audit Logs Retention (Days)
               </label>
-              <input
+              <input id="audit-logs-retention-days"
                 type="number"
                 value={auditRetentionDays}
                 onChange={(e) => setAuditRetentionDays(e.target.value)}
@@ -107,10 +107,10 @@ export default function AdminSettingsPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="primary-ai-provider" className="block text-sm font-medium text-slate-700 mb-1">
                 Primary AI Provider
               </label>
-              <select
+              <select id="primary-ai-provider"
                 value={aiProvider}
                 onChange={(e) => setAiProvider(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
@@ -121,10 +121,10 @@ export default function AdminSettingsPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="default-model" className="block text-sm font-medium text-slate-700 mb-1">
                 Default Model
               </label>
-              <input
+              <input id="default-model"
                 type="text"
                 value={aiModel}
                 onChange={(e) => setAiModel(e.target.value)}

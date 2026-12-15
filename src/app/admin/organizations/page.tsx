@@ -22,9 +22,9 @@ function Manager({ org, done }: { org: Org; done: () => void }) {
   };
   return (
     <form onSubmit={save} className="grid sm:grid-cols-4 gap-2 items-end mt-2">
-      <input className={inputCls} placeholder="Manager name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-      <input className={inputCls} placeholder="Email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-      <input className={inputCls} placeholder="First password (8+)" type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+      <input aria-label="Manager name" className={inputCls} placeholder="Manager name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+      <input aria-label="Email" className={inputCls} placeholder="Email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+      <input aria-label="First password (8+)" className={inputCls} placeholder="First password (8+)" type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
       <Button type="submit"><UserPlus className="w-4 h-4" />Create manager</Button>
       <div className="sm:col-span-4"><ErrorBox error={err} /></div>
     </form>
@@ -49,13 +49,13 @@ function OrgRow({ org, done }: { org: Org; done: () => void }) {
       <ul className="grid sm:grid-cols-2 gap-1">
         {org.checklist.map((s) => (
           <li key={s.key} className="flex items-start gap-1.5" title={s.hint}>
-            {s.done ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <Circle className="w-4 h-4 text-slate-400 shrink-0" />}
-            <span>{s.label}{!s.required && <span className="text-slate-400"> (optional)</span>}{!s.done && <span className="block text-xs text-slate-500">{s.hint}</span>}</span>
+            {s.done ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <Circle className="w-4 h-4 text-slate-500 shrink-0" />}
+            <span>{s.label}{!s.required && <span className="text-slate-500"> (optional)</span>}{!s.done && <span className="block text-xs text-slate-500">{s.hint}</span>}</span>
           </li>
         ))}
       </ul>
       {!org.city && (
-        <div className="flex gap-2"><input className={inputCls + " sm:w-60"} placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} /><Button variant="secondary" disabled={city.trim().length < 2} onClick={() => set({ city })}>Save city</Button></div>
+        <div className="flex gap-2"><input aria-label="City" className={inputCls + " sm:w-60"} placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} /><Button variant="secondary" disabled={city.trim().length < 2} onClick={() => set({ city })}>Save city</Button></div>
       )}
       {needsManager && <Manager org={org} done={done} />}
       <div className="flex gap-2">

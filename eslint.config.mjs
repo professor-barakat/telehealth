@@ -1,6 +1,8 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+// Comes with eslint-config-next, which already registers it; here its full recommended set is switched on.
+import jsxA11y from "eslint-plugin-jsx-a11y";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -13,6 +15,13 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "warn",
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_", ignoreRestSiblings: true }],
     },
+  },
+  // T-108: accessibility. Next turns on only a few jsx-a11y rules; this adds the whole recommended set
+  // (labels tied to their fields, keyboard access for clickable elements, valid ARIA). Breaking one is an
+  // error. scripts/a11y-scan.ts adds the checks this plugin can't make (icon-only buttons, unlabelled fields).
+  {
+    files: ["src/**/*.tsx"],
+    rules: jsxA11y.flatConfigs.recommended.rules,
   },
   // T-006: module boundaries for the modular monolith (see docs/architecture.md, "Module boundaries").
   // Each block says which layer may not reach into which. Breaking one is a lint error, so CI stops it.

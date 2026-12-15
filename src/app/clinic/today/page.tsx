@@ -88,11 +88,11 @@ function BookForm({ doctors, onDone }: { doctors: { id: string; name: string }[]
     <Card title="حجز لمريض" icon={<CalendarPlus className="w-4 h-4" />}>
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2 items-end">
-          <select className={inputCls + " w-40"} value={system} onChange={(e) => setSystem(e.target.value as "national_id" | "mrn")}>
+          <select aria-label="ID type" className={inputCls + " w-40"} value={system} onChange={(e) => setSystem(e.target.value as "national_id" | "mrn")}>
             <option value="national_id">الرقم القومي</option>
             <option value="mrn">رقم الملف</option>
           </select>
-          <input className={inputCls + " w-56"} value={value} onChange={(e) => setValue(e.target.value)} placeholder="اكتب الرقم" />
+          <input aria-label="اكتب الرقم" className={inputCls + " w-56"} value={value} onChange={(e) => setValue(e.target.value)} placeholder="اكتب الرقم" />
           <Button variant="secondary" onClick={find}><Search className="w-4 h-4" />بحث</Button>
         </div>
         {patient && (
@@ -138,7 +138,7 @@ export default function ClinicToday() {
   return (
     <div className="space-y-4" dir="rtl">
       <PageHeader title={nurse ? "تمريض: مواعيد اليوم" : "الاستقبال: مواعيد اليوم"} subtitle="مواعيد الدكاترة اللي انت معاهم بس">
-        <input type="date" className={inputCls + " w-44"} value={date} onChange={(e) => setDate(e.target.value)} />
+        <input aria-label="Day" type="date" className={inputCls + " w-44"} value={date} onChange={(e) => setDate(e.target.value)} />
         {!nurse && day.data && <Button variant="secondary" onClick={() => setBooking((b) => !b)}><CalendarPlus className="w-4 h-4" />حجز جديد</Button>}
       </PageHeader>
       {booking && !nurse && <BookForm doctors={doctors} onDone={() => { setBooking(false); day.reload(); }} />}
@@ -150,7 +150,7 @@ export default function ClinicToday() {
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-mono text-sm w-14">{r.time}</span>
                 <div className="flex-1 min-w-48">
-                  <p className="font-medium">{r.patient.name} {r.patient.mrn && <span className="text-xs text-slate-400">#{r.patient.mrn}</span>}</p>
+                  <p className="font-medium">{r.patient.name} {r.patient.mrn && <span className="text-xs text-slate-500">#{r.patient.mrn}</span>}</p>
                   <p className="text-xs text-slate-500">{r.doctor.name}{r.patient.phone ? ` · ${r.patient.phone}` : ""}{r.reason ? ` · ${r.reason}` : ""}</p>
                   {nurse && r.allergies && r.allergies.length > 0 && <p className="text-xs text-red-700">حساسية: {r.allergies.join("، ")}</p>}
                   {nurse && r.vitals && r.vitals.length > 0 && (

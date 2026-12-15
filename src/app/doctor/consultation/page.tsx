@@ -92,7 +92,7 @@ export default function DoctorConsultationPage() {
           <VideoPanel jitsiDomain={state.video.jitsiDomain} room={state.video.room} displayName={state.appointment.doctorName} />
           {state.intake && <Card title="Patient intake" icon={<FileText className="w-4 h-4 text-slate-500" />}><p className="text-sm whitespace-pre-wrap text-slate-800" dir="auto">{state.intake.text}</p></Card>}
           <Card title="Your notes (used for the SOAP draft)">
-            <textarea rows={5} className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Exam findings, vitals, your assessment and plan, medicines you decided on…" />
+            <textarea aria-label="Consultation notes" rows={5} className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Exam findings, vitals, your assessment and plan, medicines you decided on…" />
           </Card>
         </div>
         <div className="space-y-4">
@@ -118,7 +118,7 @@ export default function DoctorConsultationPage() {
                     {state.segments.map((s) => <div key={s.id} className={s.speaker === "doctor" ? "bg-blue-50 p-2 rounded-lg text-sm ms-4" : "bg-slate-100 p-2 rounded-lg text-sm me-4"}><b className="text-xs capitalize">{s.speaker}: </b>{s.text}</div>)}
                   </div>
                 )}
-                {speech.interim && <p className="text-xs text-slate-400 mt-2">{speech.interim}</p>}
+                {speech.interim && <p className="text-xs text-slate-500 mt-2">{speech.interim}</p>}
               </Card>
             </>
           )}

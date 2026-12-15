@@ -23,8 +23,8 @@ function Refund({ p, done }: { p: Pay; done: () => void }) {
   };
   return (
     <div className="flex flex-col sm:flex-row gap-2 items-start mt-2">
-      <input className={inputCls + " sm:w-28"} type="number" min="0.01" step="0.01" max={left} value={amount} onChange={(e) => setAmount(e.target.value)} />
-      <input className={inputCls} placeholder="Reason (kept in the audit log)" value={reason} onChange={(e) => setReason(e.target.value)} />
+      <input aria-label="Refund amount (EGP)" className={inputCls + " sm:w-28"} type="number" min="0.01" step="0.01" max={left} value={amount} onChange={(e) => setAmount(e.target.value)} />
+      <input aria-label="Reason (kept in the audit log)" className={inputCls} placeholder="Reason (kept in the audit log)" value={reason} onChange={(e) => setReason(e.target.value)} />
       <Button variant="danger" loading={busy} disabled={reason.trim().length < 3 || !(Number(amount) > 0)} onClick={go}>Refund</Button>
       <ErrorBox error={err} />
     </div>

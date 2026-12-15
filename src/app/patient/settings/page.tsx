@@ -63,7 +63,7 @@ export default function PatientSettingsPage() {
             ))}
           </ul>
         ) : <p className="text-sm text-slate-500">مفيش سجل لسه.</p>}
-        {consents.data && <p className="text-xs text-slate-400 mt-2">نسخة سياسة الخصوصية: {consents.data.policyVersion}</p>}
+        {consents.data && <p className="text-xs text-slate-500 mt-2">نسخة سياسة الخصوصية: {consents.data.policyVersion}</p>}
       </Card>
       <div dir="ltr"><SecurityCard /></div>
     </div>

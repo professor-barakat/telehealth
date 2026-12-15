@@ -58,7 +58,7 @@ export function LabOrderCard({ order, actions, showPatient }: { order: LabOrderV
           <tbody>
             {order.items.map((i) => (
               <tr key={i.id} className="border-t border-slate-100">
-                <td className="py-1.5">{i.name}{i.nameAr ? <span className="text-slate-400"> · {i.nameAr}</span> : null}{!showResults && i.fastingHours ? <span className="block text-[11px] text-amber-700">صيام {i.fastingHours} ساعات</span> : null}</td>
+                <td className="py-1.5">{i.name}{i.nameAr ? <span className="text-slate-500"> · {i.nameAr}</span> : null}{!showResults && i.fastingHours ? <span className="block text-[11px] text-amber-700">صيام {i.fastingHours} ساعات</span> : null}</td>
                 {showResults ? (
                   <>
                     <td>{i.value ?? i.valueText ?? "—"} {i.unit ?? ""}</td>
@@ -77,7 +77,7 @@ export function LabOrderCard({ order, actions, showPatient }: { order: LabOrderV
         )}
         {order.cancelReason && <p className="text-xs text-slate-500">سبب الإلغاء: {order.cancelReason}</p>}
         {actions}
-        <details className="text-[11px] text-slate-400">
+        <details className="text-[11px] text-slate-500">
           <summary className="cursor-pointer">History</summary>
           <ul className="mt-1 space-y-0.5">{order.events.map((e, k) => <li key={k}>{formatDate(e.at)} {formatTime(e.at)} · {e.status}{e.note ? ` · ${e.note}` : ""}</li>)}</ul>
         </details>

@@ -47,7 +47,7 @@ function Results({ order, onDone }: { order: LabOrderView; onDone: () => void })
       <p className="text-xs font-semibold text-slate-700">Enter results</p>
       {order.items.map((i) => (
         <label key={i.id} className="grid grid-cols-[1fr_8rem_5rem] items-center gap-2 text-sm">
-          <span>{i.name}<span className="text-[11px] text-slate-400"> {i.refLow ?? ""}{i.refLow != null || i.refHigh != null ? "–" : ""}{i.refHigh ?? ""}</span></span>
+          <span>{i.name}<span className="text-[11px] text-slate-500"> {i.refLow ?? ""}{i.refLow != null || i.refHigh != null ? "–" : ""}{i.refHigh ?? ""}</span></span>
           <input className={inputCls} value={vals[i.id] ?? ""} onChange={(e) => setVals({ ...vals, [i.id]: e.target.value })} />
           <span className="text-xs text-slate-500">{i.unit ?? ""}</span>
         </label>
@@ -81,7 +81,7 @@ export default function LabDashboard() {
       <div className="flex flex-wrap items-center gap-2">
         {kind !== "collector" && o.mode === "home" && ["booked", "collector_assigned"].includes(o.status) && (
           <>
-            <select className={inputCls + " w-56"} value={pick[o.id] ?? ""} onChange={(e) => setPick({ ...pick, [o.id]: e.target.value })}>
+            <select aria-label="Collector for this home visit" className={inputCls + " w-56"} value={pick[o.id] ?? ""} onChange={(e) => setPick({ ...pick, [o.id]: e.target.value })}>
               <option value="">Choose collector…</option>
               {collectors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>

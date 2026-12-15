@@ -43,7 +43,7 @@ export default function SoapPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="SOAP Note" subtitle="AI draft from transcript + intake + your notes. You edit, accept codes, and sign — nothing reaches the patient before you sign.">
-        <select className={inputCls + " w-72"} value={id} onChange={(e) => setId(e.target.value)}>
+        <select aria-label="Appointment" className={inputCls + " w-72"} value={id} onChange={(e) => setId(e.target.value)}>
           <option value="">Select appointment…</option>
           {(apts.data ?? []).filter((a) => a.status !== "cancelled").map((a) => <option key={a.id} value={a.id}>{a.patientName} — {formatDateTime(a.scheduledAt)} ({a.status})</option>)}
         </select>
@@ -79,7 +79,7 @@ export default function SoapPage() {
                 {note.icd10.map((c, i) => (
                   <button key={c.code} disabled={locked} onClick={() => setNote({ ...note, icd10: note.icd10.map((x, j) => (j === i ? { ...x, accepted: !x.accepted } : x)) })}
                     className={cn("text-start px-3 py-2 rounded-lg border text-xs", c.accepted ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-white border-slate-200 text-slate-600")}>
-                    <b>{c.code}</b> {c.description}{c.confidence != null && <span className="text-slate-400"> · {Math.round(c.confidence * 100)}%</span>}
+                    <b>{c.code}</b> {c.description}{c.confidence != null && <span className="text-slate-500"> · {Math.round(c.confidence * 100)}%</span>}
                     <span className="block text-[10px] mt-0.5">{c.accepted ? "✓ accepted" : "click to accept"}</span>
                   </button>
                 ))}
@@ -101,7 +101,7 @@ export default function SoapPage() {
               <Button onClick={() => act("sign")} loading={busy === "sign"}><CheckCircle2 className="w-4 h-4" />Sign</Button>
             </div>
           )}
-          <p className="text-xs text-slate-400">Tip: write the prescription before signing so it&apos;s included in the patient&apos;s summary.</p>
+          <p className="text-xs text-slate-500">Tip: write the prescription before signing so it&apos;s included in the patient&apos;s summary.</p>
         </>
       )}
     </div>

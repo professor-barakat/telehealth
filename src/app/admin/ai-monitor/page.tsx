@@ -69,7 +69,7 @@ export default function AIMonitor() {
                   <tr key={h.serviceType} className="border-t border-slate-100">
                     <td className="py-2 font-medium">{h.serviceType}</td>
                     <td>{h.calls}</td>
-                    <td className={cn(h.failed && "text-rose-700 font-semibold")}>{h.failed} <span className="text-xs text-slate-400">{pct(h.failed, h.calls)}</span></td>
+                    <td className={cn(h.failed && "text-rose-700 font-semibold")}>{h.failed} <span className="text-xs text-slate-500">{pct(h.failed, h.calls)}</span></td>
                     <td className={cn(h.fallback && "text-amber-700")}>{pct(h.fallback, h.calls)}</td>
                     <td className={cn(h.avgConfidence != null && h.avgConfidence < 0.5 && "text-rose-600 font-semibold")}>{h.avgConfidence != null ? `${Math.round(h.avgConfidence * 100)}%` : "—"}{h.lowConfidence > 0 && <span className="block text-[10px] text-slate-500">{h.lowConfidence} below 50%</span>}</td>
                     <td>{pct(h.reviewed, h.calls)}</td>
@@ -82,7 +82,7 @@ export default function AIMonitor() {
                 );
               })}</tbody>
             </table>
-            <p className="text-xs text-slate-400 mt-2">Edited and rejected are shares of reviewed drafts. Token counts are since this server started.</p>
+            <p className="text-xs text-slate-500 mt-2">Edited and rejected are shares of reviewed drafts. Token counts are since this server started.</p>
           </div>
         )}
       </Card>

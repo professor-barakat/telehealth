@@ -134,11 +134,11 @@ function Tests({ manager }: { manager: boolean }) {
       )}
       {manager && (
         <form onSubmit={(e) => { e.preventDefault(); save({ ...f, loinc: f.loinc || undefined }); }} className="grid sm:grid-cols-6 gap-2 items-end">
-          <input className={inputCls} dir="ltr" placeholder="Code" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} />
-          <input className={inputCls} dir="ltr" placeholder="LOINC" value={f.loinc} onChange={(e) => setF({ ...f, loinc: e.target.value })} />
-          <input className={inputCls} placeholder="الاسم بالعربي" value={f.nameAr} onChange={(e) => setF({ ...f, nameAr: e.target.value })} />
-          <input className={inputCls} dir="ltr" placeholder="English name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-          <input className={inputCls} type="number" min={0} placeholder="السعر" value={f.priceEgp || ""} onChange={(e) => setF({ ...f, priceEgp: Number(e.target.value) })} />
+          <input aria-label="Code" className={inputCls} dir="ltr" placeholder="Code" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} />
+          <input aria-label="LOINC" className={inputCls} dir="ltr" placeholder="LOINC" value={f.loinc} onChange={(e) => setF({ ...f, loinc: e.target.value })} />
+          <input aria-label="الاسم بالعربي" className={inputCls} placeholder="الاسم بالعربي" value={f.nameAr} onChange={(e) => setF({ ...f, nameAr: e.target.value })} />
+          <input aria-label="English name" className={inputCls} dir="ltr" placeholder="English name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+          <input aria-label="السعر" className={inputCls} type="number" min={0} placeholder="السعر" value={f.priceEgp || ""} onChange={(e) => setF({ ...f, priceEgp: Number(e.target.value) })} />
           <Button type="submit" disabled={!f.code || !f.name || !f.nameAr}>أضف أو عدّل</Button>
         </form>
       )}
@@ -159,11 +159,11 @@ function Team({ info, reload }: { info: Me; reload: () => void }) {
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">{info.staff.map((s) => <Badge key={s.id}>{s.name} · {s.kind}</Badge>)}</div>
       <form onSubmit={add} className="grid sm:grid-cols-6 gap-2 items-end">
-        <input className={inputCls} placeholder="الاسم" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-        <input className={inputCls} dir="ltr" type="email" placeholder="Email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-        <input className={inputCls} type="password" placeholder="كلمة سر أولى" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
-        <input className={inputCls} dir="ltr" placeholder="Mobile" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
-        <select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="collector">مندوب سحب</option><option value="technician">فني</option><option value="manager">مدير</option></select>
+        <input aria-label="الاسم" className={inputCls} placeholder="الاسم" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+        <input aria-label="Email" className={inputCls} dir="ltr" type="email" placeholder="Email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+        <input aria-label="كلمة سر أولى" className={inputCls} type="password" placeholder="كلمة سر أولى" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <input aria-label="Mobile" className={inputCls} dir="ltr" placeholder="Mobile" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+        <select aria-label="الوظيفة" className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="collector">مندوب سحب</option><option value="technician">فني</option><option value="manager">مدير</option></select>
         <Button type="submit">أضف</Button>
       </form>
       <ErrorBox error={err} />

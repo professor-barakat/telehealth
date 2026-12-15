@@ -2,6 +2,9 @@
 // have the same keys and the same {placeholders}.
 export const en = {
   "common.signOut": "Sign out",
+  "common.openMenu": "Open menu",
+  "common.closeMenu": "Close menu",
+  "common.skipToContent": "Skip to main content",
   "common.loading": "Loading…",
   "common.save": "Save",
   "common.cancel": "Cancel",

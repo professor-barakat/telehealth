@@ -17,8 +17,8 @@ export default function AuditPage() {
     <div className="space-y-6">
       <PageHeader title="Audit log" subtitle="Every sign-in, record view, AI call, prescription, consent change and sign-off is recorded." />
       <div className="flex gap-2">
-        <select className={inputCls + " w-56"} value={action} onChange={(e) => setAction(e.target.value)}>{ACTIONS.map((a) => <option key={a} value={a}>{a || "All actions"}</option>)}</select>
-        <div className="relative flex-1"><Search className="w-4 h-4 absolute start-3 top-2.5 text-slate-400" /><input className={inputCls + " ps-9"} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search details…" /></div>
+        <select aria-label="Filter by action" className={inputCls + " w-56"} value={action} onChange={(e) => setAction(e.target.value)}>{ACTIONS.map((a) => <option key={a} value={a}>{a || "All actions"}</option>)}</select>
+        <div className="relative flex-1"><Search className="w-4 h-4 absolute start-3 top-2.5 text-slate-500" /><input aria-label="Search details…" className={inputCls + " ps-9"} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search details…" /></div>
       </div>
       <ErrorBox error={error} />
       <Card>
@@ -28,9 +28,9 @@ export default function AuditPage() {
             <tbody>{(data ?? []).map((l) => (
               <tr key={l.id} className="border-t border-slate-100 align-top">
                 <td className="py-2 whitespace-nowrap text-xs">{formatDateTime(l.createdAt)}</td>
-                <td>{l.userName}{l.userRole && <span className="block text-[10px] text-slate-400">{l.userRole}</span>}</td>
+                <td>{l.userName}{l.userRole && <span className="block text-[10px] text-slate-500">{l.userRole}</span>}</td>
                 <td><Badge className={l.action.includes("OVERRIDE") || l.action.includes("FAILED") || l.action.includes("ESCALATION") ? "bg-rose-100 text-rose-800" : l.action.startsWith("AI_") ? "bg-indigo-100 text-indigo-800" : undefined}>{l.action}</Badge></td>
-                <td className="text-xs">{l.resource}</td><td className="text-xs text-slate-600">{l.details}</td><td className="text-xs text-slate-400">{l.ipAddress ?? "—"}</td>
+                <td className="text-xs">{l.resource}</td><td className="text-xs text-slate-600">{l.details}</td><td className="text-xs text-slate-500">{l.ipAddress ?? "—"}</td>
               </tr>
             ))}</tbody>
           </table>

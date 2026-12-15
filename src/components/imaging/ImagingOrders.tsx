@@ -22,6 +22,8 @@ const STATUS_AR: Record<string, string> = { requested: "مطلوب", done: "ات
 export function WarningList({ warnings }: { warnings: ImagingWarning[] }) {
   if (!warnings.length) return null;
   return (
+    // role="list" is on purpose: Safari drops list semantics from a list styled without bullets.
+    // eslint-disable-next-line jsx-a11y/no-redundant-roles
     <ul className="space-y-1" role="list">
       {warnings.map((w) => (
         <li key={w.code} className={cn("text-sm flex items-start gap-1.5", w.level === "high" ? "text-red-700 font-semibold" : w.level === "caution" ? "text-amber-800" : "text-slate-600")}>
@@ -91,7 +93,7 @@ export function DoctorImagingOrders({ patientId, studies }: { patientId: string;
           {list.data.map((o) => (
             <div key={o.id} className="py-2 text-sm space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p><b>{MODALITY_LABEL[o.modality]?.en ?? o.modality}</b> · {o.bodyPart}{o.contrast && " · contrast"} <span className="text-xs text-slate-400">{o.number} · {formatDate(o.createdAt)}</span>{o.urgency === "urgent" && <Badge className="ms-2 bg-red-100 text-red-800">urgent</Badge>}</p>
+                <p><b>{MODALITY_LABEL[o.modality]?.en ?? o.modality}</b> · {o.bodyPart}{o.contrast && " · contrast"} <span className="text-xs text-slate-500">{o.number} · {formatDate(o.createdAt)}</span>{o.urgency === "urgent" && <Badge className="ms-2 bg-red-100 text-red-800">urgent</Badge>}</p>
                 <Badge className={STATUS_CLS[o.status]}>{o.status}</Badge>
               </div>
               <p className="text-xs text-slate-600">{o.clinicalQuestion}</p>
@@ -107,7 +109,7 @@ export function DoctorImagingOrders({ patientId, studies }: { patientId: string;
                     </select>
                   )}
                   <Button variant="ghost" className="!px-2 !py-1 text-xs" loading={busy === o.id} onClick={() => cancel(o.id)}>Cancel</Button>
-                  {busy === o.id && <Link2 className="w-3.5 h-3.5 text-slate-400" aria-hidden />}
+                  {busy === o.id && <Link2 className="w-3.5 h-3.5 text-slate-500" aria-hidden />}
                 </div>
               )}
             </div>
@@ -130,7 +132,7 @@ export function PatientImagingOrders() {
         {list.data.map((o) => (
           <div key={o.id} className="py-2 text-sm space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p><b>{MODALITY_LABEL[o.modality]?.ar ?? o.modality}</b> · {o.bodyPart}{o.contrast && " · بالصبغة"} <span className="text-xs text-slate-400">{o.number}</span></p>
+              <p><b>{MODALITY_LABEL[o.modality]?.ar ?? o.modality}</b> · {o.bodyPart}{o.contrast && " · بالصبغة"} <span className="text-xs text-slate-500">{o.number}</span></p>
               <Badge className={STATUS_CLS[o.status]}>{STATUS_AR[o.status] ?? o.status}</Badge>
             </div>
             <p className="text-xs text-slate-500">د. {o.doctorName} · {formatDate(o.createdAt)}</p>

@@ -68,7 +68,7 @@ export default function DoctorSettingsPage() {
           {slots.map((s, i) => (
             <div key={`${s.dayOfWeek}-${s.startTime}-${i}`} className="flex items-center justify-between text-sm border border-slate-100 rounded-lg px-3 py-2">
               <span>{dayNames[s.dayOfWeek]} · {s.startTime}–{s.endTime} · {s.slotMinutes} min slots</span>
-              <button onClick={() => setSlots(slots.filter((_, j) => j !== i))} className="text-rose-600"><Trash2 className="w-4 h-4" /></button>
+              <button type="button" aria-label={`Remove ${dayNames[s.dayOfWeek]} ${s.startTime}–${s.endTime}`} onClick={() => setSlots(slots.filter((_, j) => j !== i))} className="text-rose-600"><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
         </div>
@@ -90,7 +90,7 @@ export default function DoctorSettingsPage() {
           {d.timeOff.map((t) => (
             <div key={t.id} className="flex items-center justify-between text-sm border border-slate-100 rounded-lg px-3 py-2">
               <span>{fmt(t.startsAt)} → {fmt(t.endsAt)}{t.reason ? ` · ${t.reason}` : ""}</span>
-              <button onClick={() => act("Time off removed", async () => { await api(`/api/doctor/time-off/${t.id}`, { method: "DELETE" }); sched.reload(); })} className="text-rose-600"><Trash2 className="w-4 h-4" /></button>
+              <button type="button" aria-label={`Remove time off from ${fmt(t.startsAt)}`} onClick={() => act("Time off removed", async () => { await api(`/api/doctor/time-off/${t.id}`, { method: "DELETE" }); sched.reload(); })} className="text-rose-600"><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
         </div>

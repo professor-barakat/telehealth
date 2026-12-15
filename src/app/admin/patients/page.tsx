@@ -48,7 +48,7 @@ function PairRow({ pair, done }: { pair: Pair; done: () => void }) {
       </div>
       <ErrorBox error={err} />
       <div className="flex flex-col sm:flex-row gap-2">
-        <input className={inputCls} placeholder="Why these are the same person (kept in the audit log)" value={reason} onChange={(e) => setReason(e.target.value)} />
+        <input aria-label="Reason for merging" className={inputCls} placeholder="Why these are the same person (kept in the audit log)" value={reason} onChange={(e) => setReason(e.target.value)} />
         <Button disabled={reason.trim().length < 5} loading={busy}
           onClick={() => run(() => api("/api/admin/mpi/merge", { method: "POST", json: { survivorId: survivor.id, mergedId: merged.id, reason } }))}>
           Merge into the kept record

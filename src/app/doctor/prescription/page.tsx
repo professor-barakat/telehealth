@@ -62,7 +62,7 @@ export default function PrescriptionPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Prescription" subtitle="Live allergy, interaction, duplicate-therapy, age, condition, kidney and daily-dose checks against the patient's allergies, chronic medicines and active prescriptions.">
-        <select className={inputCls + " w-64"} value={patientId} onChange={(e) => setPatientId(e.target.value)}>
+        <select aria-label="Patient" className={inputCls + " w-64"} value={patientId} onChange={(e) => setPatientId(e.target.value)}>
           {(patients.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name} ({p.age}y)</option>)}
         </select>
       </PageHeader>
@@ -83,7 +83,7 @@ export default function PrescriptionPage() {
                 <Field label="Dose"><input className={inputCls} value={it.dosage} onChange={(e) => update(i, "dosage", e.target.value)} placeholder="1 g" /></Field>
                 <Field label="Times/day"><input type="number" min={1} max={6} className={inputCls} value={it.timesPerDay} onChange={(e) => update(i, "timesPerDay", Number(e.target.value))} /></Field>
                 <Field label="Days"><input type="number" min={1} max={365} className={inputCls} value={it.durationDays} onChange={(e) => update(i, "durationDays", Number(e.target.value))} /></Field>
-                <button onClick={() => setItems((s) => s.filter((_, j) => j !== i))} className="p-2 text-slate-400 hover:text-rose-600 justify-self-end" aria-label="Remove"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={() => setItems((s) => s.filter((_, j) => j !== i))} className="p-2 text-slate-500 hover:text-rose-600 justify-self-end" aria-label="Remove"><Trash2 className="w-4 h-4" /></button>
                 <div className="sm:col-span-3"><Field label="Frequency (shown to patient)"><input className={inputCls} value={it.frequency} onChange={(e) => update(i, "frequency", e.target.value)} placeholder="Every 12 hours after meals" /></Field></div>
                 <div className="sm:col-span-3"><Field label="Instructions"><input className={inputCls} value={it.instructions} onChange={(e) => update(i, "instructions", e.target.value)} /></Field></div>
               </div>
@@ -105,7 +105,7 @@ export default function PrescriptionPage() {
                   </div>
                 ))}
                 {check.unknownDrugs.length > 0 && <p className="text-[11px] text-slate-500">Not in the local drug list (not checked): {check.unknownDrugs.join(", ")}</p>}
-                <p className="text-[10px] text-slate-400">Rule-based teaching subset — production needs a licensed drug database.</p>
+                <p className="text-[10px] text-slate-500">Rule-based teaching subset — production needs a licensed drug database.</p>
               </div>
             )}
           </Card>

@@ -63,8 +63,10 @@ function LoginForm() {
     });
   };
 
+  // The code box appears only after the person asks for a code, so moving focus to it is expected.
   const codeField = (label: string) => (
     <Field label={label}>
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
       <input className={`${inputCls} tracking-[0.4em] text-center text-lg`} inputMode="numeric" pattern="\d{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} required autoComplete="one-time-code" autoFocus />
     </Field>
   );

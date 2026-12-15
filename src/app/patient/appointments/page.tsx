@@ -98,7 +98,7 @@ export default function PatientAppointmentsPage() {
       {/* Triage */}
       <Card title="1. إيه اللي تاعبك؟" icon={<Sparkles className="w-4 h-4 text-indigo-600" />}>
         <div dir="rtl" className="space-y-3">
-          <textarea rows={3} className={inputCls} placeholder="مثال: عندي وجع في ركبتي اليمين بقاله أسبوع وبيزيد مع السلم..." value={symptoms + (speech.interim ? " " + speech.interim : "")} onChange={(e) => setSymptoms(e.target.value)} />
+          <textarea aria-label="سبب الزيارة" rows={3} className={inputCls} placeholder="مثال: عندي وجع في ركبتي اليمين بقاله أسبوع وبيزيد مع السلم..." value={symptoms + (speech.interim ? " " + speech.interim : "")} onChange={(e) => setSymptoms(e.target.value)} />
           <div className="flex flex-wrap gap-2">
             <Button variant="ai" onClick={runTriage} loading={triaging} disabled={symptoms.trim().length < 5}><Sparkles className="w-4 h-4" />اقترح التخصص</Button>
             {speech.supported && (
@@ -181,7 +181,7 @@ export default function PatientAppointmentsPage() {
                 {slots === null ? <Loading /> : slots.length === 0 ? <Empty>الدكتور مش متاح اليوم ده — جرّب يوم تاني.</Empty> : (
                   <div className="flex flex-wrap gap-2">
                     {slots.map((s) => (
-                      <button key={s.time} disabled={!s.available} onClick={() => setTime(s.time)} className={cn("px-3 py-1.5 rounded-lg text-xs font-medium border", !s.available ? "bg-slate-100 text-slate-400 line-through cursor-not-allowed" : time === s.time ? "bg-emerald-600 text-white border-emerald-600" : "bg-white border-slate-200 hover:bg-slate-50")}>{s.time}</button>
+                      <button key={s.time} disabled={!s.available} onClick={() => setTime(s.time)} className={cn("px-3 py-1.5 rounded-lg text-xs font-medium border", !s.available ? "bg-slate-100 text-slate-500 line-through cursor-not-allowed" : time === s.time ? "bg-emerald-600 text-white border-emerald-600" : "bg-white border-slate-200 hover:bg-slate-50")}>{s.time}</button>
                     ))}
                   </div>
                 )}

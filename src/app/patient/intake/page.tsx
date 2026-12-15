@@ -63,14 +63,14 @@ export default function PatientIntakePage() {
               <Button variant="secondary" onClick={speech.listening ? speech.stop : speech.start}>
                 {speech.listening ? <><MicOff className="w-4 h-4 text-rose-600" />وقف</> : <><Mic className="w-4 h-4" />سجّل بصوتك (عربي)</>}
               </Button>
-            ) : <span className="text-xs text-slate-400">التسجيل الصوتي محتاج Chrome أو Edge.</span>}
+            ) : <span className="text-xs text-slate-500">التسجيل الصوتي محتاج Chrome أو Edge.</span>}
             <Button variant="ai" onClick={structure} loading={busy === "ai"} disabled={raw.trim().length < 3 || !appointmentId}><Sparkles className="w-4 h-4" />رتّبها بالذكاء الاصطناعي</Button>
           </div>
           {speech.error && <ErrorBox error={`Microphone: ${speech.error}`} />}
           {structured && (
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
               <p className="text-xs font-semibold text-slate-700">راجع وعدّل قبل الحفظ:</p>
-              <textarea rows={5} className={inputCls} value={structured.structuredText} onChange={(e) => setStructured({ ...structured, structuredText: e.target.value })} />
+              <textarea aria-label="الملخص قبل الحفظ" rows={5} className={inputCls} value={structured.structuredText} onChange={(e) => setStructured({ ...structured, structuredText: e.target.value })} />
               <div dir="ltr"><AIMeta provider={structured.provider} confidence={structured.confidence} note="You confirm before it is sent" /></div>
             </div>
           )}
@@ -83,7 +83,7 @@ export default function PatientIntakePage() {
           <div className="divide-y divide-slate-100" dir="rtl">
             {forms.data.map((f) => (
               <div key={f.id} className="py-3 space-y-1">
-                <p className="text-xs text-slate-400">{formatDate(f.createdAt)} · {f.inputMode === "voice" ? "🎙️ صوت" : "⌨️ كتابة"}</p>
+                <p className="text-xs text-slate-500">{formatDate(f.createdAt)} · {f.inputMode === "voice" ? "🎙️ صوت" : "⌨️ كتابة"}</p>
                 <p className="text-sm text-slate-800">{f.rawText}</p>
                 {f.structuredComplaint && <pre className="text-xs text-slate-600 bg-slate-50 p-2 rounded-lg whitespace-pre-wrap font-sans">{f.structuredComplaint}</pre>}
               </div>

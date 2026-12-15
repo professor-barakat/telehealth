@@ -5,8 +5,8 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | Status | Tasks | Meaning |
 |---|---|---|
 | Done | 57 | Built and tested here |
-| Partly | 31 | Built in part; the note says what is missing |
-| Not done | 45 | Needs a server, real data, the mobile app or a package not yet approved |
+| Partly | 32 | Built in part; the note says what is missing |
+| Not done | 44 | Needs a server, real data, the mobile app or a package not yet approved |
 | Team | 52 | Meetings, decisions, legal work or work with real people |
 | Dropped by Omar | 6 | Pharmacy tasks; labs with home visits were built instead |
 
@@ -119,7 +119,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-105 | W7 | BE2 | Migration rollback and reconciliation reports | Done | Reconciliation report per import. |
 | T-106 | W7 | BE2 | Partner API keys and signed webhooks | Done | Hashed API keys with scopes and signed webhooks. |
 | T-107 | W7 | BE2 | Drug stock and nearest pharmacy (geo search) | Dropped by Omar | Pharmacy work dropped; labs with home visits instead. |
-| T-108 | W7 | DQ | Accessibility audit (WCAG 2.1 AA) | Not done | Not started. |
+| T-108 | W7 | DQ | Accessibility audit (WCAG 2.1 AA) | Partly | Checks on every push: the full jsx-a11y rule set and a scan for unnamed buttons and unlabelled fields. Fixed 40 unlabelled fields, icon-only buttons, low-contrast grey text, and added a skip link and Escape to close menus. A pass with real screen readers, in Arabic too, is still to do. `docs/accessibility.md` |
 | T-109 | W7 | DQ | National load and stress testing | Not done | Needs the server. |
 | T-110 | W7 | FE | Patient app: video, chatbot, vitals, push | Not done | Mobile app not started. |
 | T-111 | W7 | FE | Pharmacist web portal | Dropped by Omar | Pharmacy work dropped; labs with home visits instead. |

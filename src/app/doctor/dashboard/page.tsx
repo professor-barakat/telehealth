@@ -73,7 +73,7 @@ export default function DoctorDashboard() {
       {open === r.id && (
         <div className="mt-2 ms-10 grid sm:grid-cols-2 gap-3 text-xs">
           <div className="rounded-lg bg-slate-50 p-3"><p className="font-semibold text-slate-700 mb-1">Risk factors</p>{r.risk.reasons.length ? <ul className="list-disc ps-4 text-slate-600">{r.risk.reasons.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="text-slate-500">None</p>}</div>
-          <div className="rounded-lg bg-slate-50 p-3"><p className="font-semibold text-slate-700 mb-1">No-show factors ({Math.round(r.noShow.probability * 100)}%)</p>{r.noShow.factors.length ? <ul className="list-disc ps-4 text-slate-600">{r.noShow.factors.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="text-slate-500">None</p>}<p className="text-slate-400 mt-1">Consider a reminder call for high-risk no-shows.</p></div>
+          <div className="rounded-lg bg-slate-50 p-3"><p className="font-semibold text-slate-700 mb-1">No-show factors ({Math.round(r.noShow.probability * 100)}%)</p>{r.noShow.factors.length ? <ul className="list-disc ps-4 text-slate-600">{r.noShow.factors.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="text-slate-500">None</p>}<p className="text-slate-500 mt-1">Consider a reminder call for high-risk no-shows.</p></div>
         </div>
       )}
     </div>

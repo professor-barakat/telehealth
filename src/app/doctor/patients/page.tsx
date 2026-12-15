@@ -67,7 +67,7 @@ export default function DoctorPatientsPage() {
       <PageHeader title="Patient Record" subtitle="Trends with deterioration alerts, AI-extracted values to verify, documents/imaging with assistive AI reads, and Q&A over the record with sources." />
       <div className="grid lg:grid-cols-4 gap-6">
         <Card className="lg:col-span-1">
-          <div className="relative mb-3"><Search className="w-4 h-4 absolute start-3 top-2.5 text-slate-400" /><input className={inputCls + " ps-9"} placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+          <div className="relative mb-3"><Search className="w-4 h-4 absolute start-3 top-2.5 text-slate-500" /><input aria-label="Search…" className={inputCls + " ps-9"} placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
           <div className="space-y-1">
             {filtered.map((p) => (
               <button key={p.id} onClick={() => setId(p.id)} className={cn("w-full text-start px-3 py-2 rounded-lg text-sm", id === p.id ? "bg-blue-50 text-blue-800 border border-blue-200" : "hover:bg-slate-50")}>
@@ -92,7 +92,7 @@ export default function DoctorPatientsPage() {
               </div>
 
               <Card title="Ask the record" icon={<MessageSquareText className="w-4 h-4 text-indigo-600" />}>
-                <form onSubmit={ask} className="flex gap-2"><input className={inputCls} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. How has his blood pressure changed since the dose increase?" /><Button variant="ai" type="submit" loading={busy === "qa"} disabled={question.length < 3}>Ask</Button></form>
+                <form onSubmit={ask} className="flex gap-2"><input aria-label="Question about this patient’s record" className={inputCls} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. How has his blood pressure changed since the dose increase?" /><Button variant="ai" type="submit" loading={busy === "qa"} disabled={question.length < 3}>Ask</Button></form>
                 {qa && (
                   <div className="mt-3 rounded-lg bg-indigo-50/50 border border-indigo-100 p-3 space-y-2">
                     {qa.insufficientData && <Badge className="bg-amber-100 text-amber-800">insufficient data in record</Badge>}
@@ -120,7 +120,7 @@ export default function DoctorPatientsPage() {
                     <div className="divide-y divide-slate-100">
                       {r.observations.filter((o) => !o.verified).slice(-12).reverse().map((o) => (
                         <div key={o.id} className="py-1.5 flex items-center justify-between text-sm">
-                          <span>{o.label}: <b>{o.value}</b> {o.unit} <span className="text-xs text-slate-400">· {o.source} · {formatDate(o.takenAt)}</span></span>
+                          <span>{o.label}: <b>{o.value}</b> {o.unit} <span className="text-xs text-slate-500">· {o.source} · {formatDate(o.takenAt)}</span></span>
                           <button onClick={() => verify(o.id)} className="text-xs text-emerald-700 inline-flex items-center gap-1 hover:underline"><CheckCircle2 className="w-3.5 h-3.5" />Verify</button>
                         </div>
                       ))}
@@ -133,7 +133,7 @@ export default function DoctorPatientsPage() {
                 {!r.documents.length && !r.imaging.length ? <Empty>None.</Empty> : (
                   <div className="space-y-3">
                     {r.imaging.map((s) => (
-                      <div key={s.id} className="text-sm border-b border-slate-100 pb-2"><p><ImageIcon className="w-4 h-4 inline me-1 text-slate-400" /><b>{s.modality}</b> {s.description} · {formatDate(s.studyDate)} {s.sourceSystem && <Badge className="bg-amber-100 text-amber-800">{s.sourceSystem}</Badge>}</p>{s.reportText && <p className="text-xs text-slate-600 mt-1">Report: {s.reportText}</p>}</div>
+                      <div key={s.id} className="text-sm border-b border-slate-100 pb-2"><p><ImageIcon className="w-4 h-4 inline me-1 text-slate-500" /><b>{s.modality}</b> {s.description} · {formatDate(s.studyDate)} {s.sourceSystem && <Badge className="bg-amber-100 text-amber-800">{s.sourceSystem}</Badge>}</p>{s.reportText && <p className="text-xs text-slate-600 mt-1">Report: {s.reportText}</p>}</div>
                     ))}
                     {r.documents.map((d) => (
                       <div key={d.id} className="border-b border-slate-100 pb-3">

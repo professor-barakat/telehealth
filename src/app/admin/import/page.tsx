@@ -239,13 +239,13 @@ export default function AdminImportWizardPage() {
           </div>
           {showNew && (
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
-              <input className="rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Name (English)" value={newTenant.name} onChange={(e) => setNewTenant({ ...newTenant, name: e.target.value })} />
-              <input className="rounded-lg border border-slate-300 px-3 py-2 text-sm" dir="rtl" placeholder="الاسم بالعربي" value={newTenant.nameAr} onChange={(e) => setNewTenant({ ...newTenant, nameAr: e.target.value })} />
-              <select className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={newTenant.type} onChange={(e) => setNewTenant({ ...newTenant, type: e.target.value as HospitalDto["type"] })}>
+              <input aria-label="Name (English)" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Name (English)" value={newTenant.name} onChange={(e) => setNewTenant({ ...newTenant, name: e.target.value })} />
+              <input aria-label="الاسم بالعربي" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" dir="rtl" placeholder="الاسم بالعربي" value={newTenant.nameAr} onChange={(e) => setNewTenant({ ...newTenant, nameAr: e.target.value })} />
+              <select aria-label="Organization type" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={newTenant.type} onChange={(e) => setNewTenant({ ...newTenant, type: e.target.value as HospitalDto["type"] })}>
                 {Object.entries(TENANT_TYPES).map(([k, v]) => <option key={k} value={k}>{v.en} · {v.ar}</option>)}
               </select>
               <div className="flex gap-2">
-                <input className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="City" value={newTenant.city} onChange={(e) => setNewTenant({ ...newTenant, city: e.target.value })} />
+                <input aria-label="City" className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="City" value={newTenant.city} onChange={(e) => setNewTenant({ ...newTenant, city: e.target.value })} />
                 <button disabled={newTenant.name.trim().length < 2 || !!busy} onClick={createTenant} className="px-3 py-2 rounded-lg bg-slate-800 text-white text-sm disabled:opacity-50">Add</button>
               </div>
             </div>
@@ -284,10 +284,10 @@ export default function AdminImportWizardPage() {
           )}
           {source === "dicomweb" && (
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
-              <input className="md:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="DICOMweb base URL, e.g. http://pacs.center.local:8042/dicom-web"
+              <input aria-label="DICOMweb base URL" className="md:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="DICOMweb base URL, e.g. http://pacs.center.local:8042/dicom-web"
                 value={pacs.baseUrl} onChange={(e) => setPacs({ ...pacs, baseUrl: e.target.value })} />
-              <input type="date" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={pacs.studyDateFrom} onChange={(e) => setPacs({ ...pacs, studyDateFrom: e.target.value })} />
-              <input type="date" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={pacs.studyDateTo} onChange={(e) => setPacs({ ...pacs, studyDateTo: e.target.value })} />
+              <input aria-label="Studies from date" type="date" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={pacs.studyDateFrom} onChange={(e) => setPacs({ ...pacs, studyDateFrom: e.target.value })} />
+              <input aria-label="Studies to date" type="date" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={pacs.studyDateTo} onChange={(e) => setPacs({ ...pacs, studyDateTo: e.target.value })} />
               <p className="md:col-span-4 text-xs text-slate-500">Only study metadata (QIDO-RS) is read; images stay in the center&apos;s PACS and open through the viewer link.</p>
             </div>
           )}
@@ -308,7 +308,7 @@ export default function AdminImportWizardPage() {
                   <div className="font-medium text-slate-800">{f.label}{f.required && <span className="text-red-600"> *</span>}</div>
                   <div className="text-xs text-slate-500" dir="rtl">{f.labelAr}</div>
                 </div>
-                <select className={cn("flex-1 rounded-lg border px-3 py-2 text-sm", mapping[f.key] ? "border-emerald-300 bg-emerald-50/40" : f.required ? "border-red-300" : "border-slate-300")}
+                <select aria-label={`Column for ${f.label}`} className={cn("flex-1 rounded-lg border px-3 py-2 text-sm", mapping[f.key] ? "border-emerald-300 bg-emerald-50/40" : f.required ? "border-red-300" : "border-slate-300")}
                   value={mapping[f.key] ?? ""} onChange={(e) => setMapping({ ...mapping, [f.key]: e.target.value || undefined })}>
                   <option value="">— not in file —</option>
                   {analysis.headers.map((h) => <option key={h} value={h}>{h}</option>)}
@@ -346,7 +346,7 @@ export default function AdminImportWizardPage() {
                 <div key={c} className="flex items-center gap-3">
                   <code className="w-32 text-sm font-semibold">{c}</code>
                   <ArrowRight className="w-4 h-4 text-amber-700" />
-                  <select className="flex-1 max-w-md rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm" value={codeFixes[c] ?? ""} onChange={(e) => setCodeFixes({ ...codeFixes, [c]: e.target.value })}>
+                  <select aria-label={`LOINC code for ${c}`} className="flex-1 max-w-md rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm" value={codeFixes[c] ?? ""} onChange={(e) => setCodeFixes({ ...codeFixes, [c]: e.target.value })}>
                     <option value="">Choose standard test…</option>
                     {STANDARD_CODES.map((s) => <option key={s.loinc} value={s.loinc}>{s.label} — LOINC {s.loinc} ({s.unit})</option>)}
                   </select>

@@ -4,6 +4,9 @@ import type { Message } from "./index";
 
 export const ar: Record<MessageKey, Message> = {
   "common.signOut": "تسجيل الخروج",
+  "common.openMenu": "افتح القائمة",
+  "common.closeMenu": "اقفل القائمة",
+  "common.skipToContent": "روح للمحتوى على طول",
   "common.loading": "بيحمّل…",
   "common.save": "حفظ",
   "common.cancel": "إلغاء",
