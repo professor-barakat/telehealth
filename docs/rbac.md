@@ -112,6 +112,9 @@ Admins run the platform but never read clinical content. That is on purpose: the
 | `/fhir/metadata` | public |
 | `/files/[token]` | public |
 | `/followups` | doctor, patient |
+| `/imaging-orders/[id]` | doctor |
+| `/imaging-orders/check` | doctor |
+| `/imaging-orders` | doctor, patient |
 | `/import/analyze` | admin |
 | `/import/batches/[id]/commit` | admin |
 | `/import/batches/[id]/reconcile` | admin |

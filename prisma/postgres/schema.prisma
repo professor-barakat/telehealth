@@ -81,6 +81,7 @@ model PatientProfile {
   importBatchId  String?
   identifiers    PatientIdentifier[]
   labOrders      LabOrder[]
+  imagingOrders  ImagingOrder[]
 
   // ── T-090 master patient index ──
   mergedIntoId String? // set when this record was merged into another one; follow it to the live record
@@ -103,6 +104,7 @@ model DoctorProfile {
   appointments      Appointment[]
   prescriptions     Prescription[]
   labOrders         LabOrder[]
+  imagingOrders     ImagingOrder[]
   timeOff           TimeOff[]
   staffAssignments  StaffAssignment[]
 }
@@ -259,8 +261,35 @@ model ImagingStudy {
   // ── migration module ──
   hospitalId    String?
   importBatchId String?
+  imagingOrder  ImagingOrder?
 
   @@index([importBatchId])
+}
+
+// T-087: a doctor's request for an imaging study, next to lab orders. Done when a study is linked.
+model ImagingOrder {
+  id               String         @id @default(cuid())
+  number           String         @unique // IMG-YYMM-0001
+  patientId        String
+  patient          PatientProfile @relation(fields: [patientId], references: [id])
+  doctorId         String
+  doctor           DoctorProfile  @relation(fields: [doctorId], references: [id])
+  appointmentId    String?
+  modality         String // CR | CT | MR | US | DX | MG | NM
+  bodyPart         String
+  clinicalQuestion String
+  urgency          String         @default("routine") // routine | urgent
+  contrast         Boolean        @default(false)
+  safetyWarnings   Json           @default("[]") // shown to the doctor when ordering
+  status           String         @default("requested") // requested | done | reported | cancelled
+  studyId          String?        @unique
+  study            ImagingStudy?  @relation(fields: [studyId], references: [id])
+  cancelReason     String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([patientId, createdAt])
+  @@index([doctorId, status])
 }
 
 // ── Visit ─────────────────────────────────────────────────

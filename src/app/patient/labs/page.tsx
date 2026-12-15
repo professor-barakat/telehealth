@@ -8,6 +8,7 @@ import { clinicToday } from "@/lib/time";
 import { matchToCatalog, homeEligible, orderTotal } from "@/lib/labs";
 import { Button, Card, Empty, ErrorBox, Field, Loading, PageHeader, inputCls } from "@/components/ui";
 import { LabOrderCard } from "@/components/labs/LabOrderCard";
+import { PatientImagingOrders } from "@/components/imaging/ImagingOrders";
 import type { LabOrderView, LabView } from "@/components/labs/types";
 
 interface Slot { time: string; startsAt: string; free: number; available: boolean }
@@ -171,6 +172,7 @@ export default function PatientLabsPage() {
           </>
         } />
       ))}
+      <PatientImagingOrders />
     </div>
   );
 }

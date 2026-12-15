@@ -33,3 +33,22 @@ requested → booked → collector_assigned → on_the_way → sample_collected 
 See `docs/openapi.json` for all of them. The main ones are `/api/lab-orders` (create, list), `/api/lab-orders/{id}/book`, `/assign`, `/status`, `/results`, `/cancel`, `/api/labs` and `/api/labs/{id}/home-slots`.
 
 Tests: `tests/unit/labs.test.ts` (rules) and `tests/integration/labs.test.ts` (the whole order, at the lab and at home).
+
+## Imaging orders (T-087)
+
+The treating doctor orders imaging from the patient page (modality, body part, clinical question, urgency, contrast for CT or MR).
+Before the order is placed, `POST /api/imaging-orders/check` shows warnings worked out from the record by `imagingSafety` in `src/lib/imaging.ts`:
+
+| Warning | Level |
+|---|---|
+| Contrast with a recorded contrast or iodine allergy | high |
+| Contrast with eGFR under 30 (from a creatinine in the last 6 months) | high |
+| CT contrast with eGFR 30 to 44 | caution |
+| Contrast with no recent creatinine, and age 65+, kidney disease or diabetes | caution |
+| Metformin with CT contrast and eGFR under 45 or unknown | caution |
+| MRI with a recorded pacemaker, defibrillator or cochlear implant | high |
+| X-ray, CT, mammogram or nuclear scan in a recorded pregnancy | high |
+| The same in a woman aged 12 to 50 | info: confirm not pregnant |
+
+Warnings inform; they never block. They are saved on the order and shown only to doctors. The patient sees plain preparation notes in Arabic on the labs page.
+When the study arrives (DICOM import or upload), the doctor links it to the order: the order becomes `reported` if the study has a report, otherwise `done`. Only a study of the same patient can be linked, and one study links to one order.

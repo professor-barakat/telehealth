@@ -3663,6 +3663,194 @@
         }
       }
     },
+    "/api/imaging-orders/{id}": {
+      "patch": {
+        "tags": [
+          "imaging-orders"
+        ],
+        "operationId": "patchImagingOrdersById",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/imaging-orders/check": {
+      "post": {
+        "tags": [
+          "imaging-orders"
+        ],
+        "operationId": "postImagingOrdersCheck",
+        "description": "Shows the doctor the safety warnings before the order is placed.",
+        "x-access": [
+          "doctor"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
+    "/api/imaging-orders": {
+      "get": {
+        "tags": [
+          "imaging-orders"
+        ],
+        "operationId": "getImagingOrders",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "imaging-orders"
+        ],
+        "operationId": "postImagingOrders",
+        "x-access": [
+          "doctor",
+          "patient"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body failed validation; `details` lists the problems"
+          },
+          "401": {
+            "description": "Not signed in, or a missing or wrong key"
+          },
+          "403": {
+            "description": "Signed in, but this role or record is not allowed"
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After"
+          }
+        }
+      }
+    },
     "/api/import/analyze": {
       "post": {
         "tags": [

@@ -1,12 +1,12 @@
 # Plan status
 
-Every one of the plan's 191 tasks, compared with what is in this repository. Updated 13 December 2026.
+Every one of the plan's 191 tasks, compared with what is in this repository. Updated 15 December 2026.
 
 | Status | Tasks | Meaning |
 |---|---|---|
-| Done | 49 | Built and tested here |
-| Partly | 37 | Built in part; the note says what is missing |
-| Not done | 47 | Needs a server, real data, the mobile app or a package not yet approved |
+| Done | 55 | Built and tested here |
+| Partly | 32 | Built in part; the note says what is missing |
+| Not done | 46 | Needs a server, real data, the mobile app or a package not yet approved |
 | Team | 52 | Meetings, decisions, legal work or work with real people |
 | Dropped by Omar | 6 | Pharmacy tasks; labs with home visits were built instead |
 
@@ -17,7 +17,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-003 | W1 | AI2 | Python FastAPI ML service skeleton | Not done | Needs a separate Python service and a server. Scores run in TypeScript for now. |
 | T-004 | W1 | AI2 | Data plan and data cards for models | Team | Needs real data and the data owner. |
 | T-005 | W1 | BE1 | Move database from SQLite to Postgres 16 with migrations | Done | SQLite or Postgres 16 by setting, SQL migrations, and a CI job running every test on Postgres. `docs/database.md` |
-| T-006 | W1 | BE1 | Split code into modules (modular monolith) with boundary lint | Partly | Modules are folders under `src/server`; no lint rule yet that stops one module reaching into another. |
+| T-006 | W1 | BE1 | Split code into modules (modular monolith) with boundary lint | Done | Boundary rules in ESLint stop modules reaching into each other’s internals. `docs/architecture.md` |
 | T-007 | W1 | BE2 | Object storage instead of local files (signed URLs) | Done | Local folder or S3-compatible bucket, 5-minute signed links. Signing checked against AWS's published examples, not yet on a real bucket. `docs/storage.md` |
 | T-008 | W1 | BE2 | Job queue and outbox events | Done | Outbox table with retries, delivered by a cron route; no queue server needed. |
 | T-009 | W1 | BE2 | Review migration module and write gaps | Done | Module reviewed and hardened: quarantine, code mappings, rollback, reconciliation. `docs/migration.md` |
@@ -35,7 +35,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-021 | W2 | AI2 | Lab report OCR v2 (Arabic/English) | Partly | Lab report reading through the AI extractor in Arabic and English; no separate OCR engine. |
 | T-022 | W2 | AI2 | Map OCR lab names to LOINC with unit conversion | Done | Lab names mapped to LOINC with unit conversion. |
 | T-023 | W2 | BE1 | Production auth: patient OTP, TOTP 2FA, refresh tokens, lockout | Done | Patient SMS code, TOTP 2FA, lockout. Refresh tokens replaced by server-side session revocation (ADR 003). |
-| T-024 | W2 | BE1 | EMR API (allergies, conditions, meds, encounters, timeline, summary) | Partly | Record, history, observations and timeline APIs exist; no edit API for allergies and conditions. |
+| T-024 | W2 | BE1 | EMR API (allergies, conditions, meds, encounters, timeline, summary) | Done | Record APIs plus a doctor edit of allergies, conditions, medicines and blood type, audited and re-checked for clashes. |
 | T-025 | W2 | BE2 | FHIR R4 data model mapping (toFhir/fromFhir) | Done | FHIR R4 mapping both ways (export and import). |
 | T-026 | W2 | BE2 | Large imports on the queue (chunking, resume) | Not done | Imports still run in one request; chunking and resume need the queue on a server. |
 | T-027 | W2 | DQ | Observability (logs, metrics, traces) | Partly | JSON logs with request ids and masked identifiers, Prometheus metrics. No tracing or Prometheus server yet. `docs/observability.md` |
@@ -47,10 +47,10 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-033 | W2 | TL | Detailed RBAC permissions matrix | Done | Access table for every route, kept in sync by a test. `docs/rbac.md` |
 | T-034 | W3 | AI1 | Link triage v2 to booking (specialty filter, emergency block) | Done | Specialty filter, and emergencies blocked from normal booking. |
 | T-035 | W3 | AI1 | Speech-to-text in Egyptian Arabic | Partly | Browser speech recognition set to Egyptian Arabic; no trained Egyptian model. |
-| T-036 | W3 | AI1 | AI monitoring dashboard v2 | Partly | AI monitor page from the original code; not updated to the new fields. |
+| T-036 | W3 | AI1 | AI monitoring dashboard v2 | Done | AI monitor v2: per-service calls, fallbacks, confidence, review outcomes, latency, flags and token use, with filters. |
 | T-037 | W3 | AI2 | No-show prediction model v1 | Partly | Rule-based no-show score; a trained model needs real data. |
 | T-038 | W3 | AI2 | OCR API and human review flow | Partly | Extraction API with doctor review before saving; no separate OCR queue. |
-| T-039 | W3 | BE1 | Doctor schedules and advanced booking | Done | Schedules, time off, reschedule API. The patient has no reschedule screen yet. |
+| T-039 | W3 | BE1 | Doctor schedules and advanced booking | Done | Schedules, time off and reschedule, with a reschedule screen for the patient. |
 | T-040 | W3 | BE1 | Waitlist and automatic rebooking | Done | Waitlist with automatic offers when a slot frees up. |
 | T-041 | W3 | BE2 | Onboarding for hospitals and imaging centers | Partly | Onboarding checklist, go-live and switch-off. No self sign-up, no price-list file upload. `docs/onboarding.md` |
 | T-042 | W3 | BE2 | CSV/FHIR import hardening | Done | Quarantine, code mappings and reconciliation. |
@@ -78,7 +78,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-064 | W4 | TL | Security review 1 (OWASP ASVS L2) | Partly | Static, dependency and dynamic scans in CI. A formal ASVS review is a team task. |
 | T-065 | W5 | AI1 | Plain-language visit summary for patient | Done | Shown to the patient after the doctor signs. |
 | T-066 | W5 | AI1 | Post-visit chatbot with RAG and citations | Partly | Answers from the patient's own record with citations; no medical reference library. |
-| T-067 | W5 | AI2 | Use no-show score in scheduling (extra reminder, overbooking hint) | Partly | Score shown in the doctor's queue; no extra reminder or overbooking hint yet. |
+| T-067 | W5 | AI2 | Use no-show score in scheduling (extra reminder, overbooking hint) | Done | Score in the doctor’s queue, an extra confirm reminder for high risk, and an overbooking hint on the dashboard. |
 | T-068 | W5 | AI2 | Imaging assist v1 (chest X-ray) | Not done | The client asked to postpone imaging AI. |
 | T-069 | W5 | BE1 | Notifications: SMS, WhatsApp, push, email (providers, templates, opt-out) | Partly | SMS, e-mail and push with templates and opt-out, through fake providers. Real ones need accounts. |
 | T-070 | W5 | BE1 | Payments: Paymob/Fawry (signed webhooks, refunds) | Partly | Full flow with a fake gateway; Paymob and Fawry signatures checked. Real payments need merchant accounts. `docs/payments.md` |
@@ -98,7 +98,7 @@ Every one of the plan's 191 tasks, compared with what is in this repository. Upd
 | T-084 | W6 | AI2 | Risk model v2 and calibration | Not done | Needs real data. |
 | T-085 | W6 | AI2 | MLOps model registry and versioning | Not done | Needs the ML service and a server. |
 | T-086 | W6 | BE1 | Mobile API (/api/v1) and push tokens | Done | `/api/v1` with Bearer tokens and device tokens. `docs/mobile-api.md` |
-| T-087 | W6 | BE1 | Lab and imaging orders and results | Partly | Lab orders and results, with home visits. Imaging orders not built. `docs/labs.md` |
+| T-087 | W6 | BE1 | Lab and imaging orders and results | Done | Lab orders with home visits, and imaging orders with safety warnings (contrast and kidneys, MRI implants, pregnancy) and study linking. |
 | T-088 | W6 | BE1 | Route e-prescription to pharmacy and dispensing | Dropped by Omar | Pharmacy work dropped; labs with home visits instead. |
 | T-089 | W6 | BE2 | FHIR R4 export API | Done | Patient and everything export. |
 | T-090 | W6 | BE2 | Master patient index and dedup | Done | Duplicate scan, reviewed merge, national ID lookup. `docs/mpi.md` |

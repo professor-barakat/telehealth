@@ -8,6 +8,7 @@ import { VITALS } from "@/lib/vitals";
 import { AIMeta, Badge, Button, Card, Empty, ErrorBox, Field, Loading, PageHeader, Sources, inputCls, type SourceRef } from "@/components/ui";
 import { VitalsChart } from "@/components/VitalsChart";
 import { RecordEditor } from "@/components/doctor/RecordEditor";
+import { DoctorImagingOrders } from "@/components/imaging/ImagingOrders";
 
 interface PatientRow { id: string; name: string; age: number; gender: string; allergies: string[]; lastAppointment: string | null }
 interface Obs { id: string; code: string; label: string; value: number; unit: string | null; source: string; verified: boolean; takenAt: string }
@@ -159,6 +160,8 @@ export default function DoctorPatientsPage() {
                   </div>
                 )}
               </Card>
+
+              <DoctorImagingOrders key={`img-${r.id}`} patientId={r.id} studies={r.imaging} />
 
               <Card title="Visits">
                 {!r.visits.length ? <Empty>None.</Empty> : <div className="divide-y divide-slate-100">{r.visits.map((v) => <div key={v.id} className="py-2 text-sm"><p><b>{formatDate(v.date)}</b> · {v.doctorName} · {v.status}{v.note && <Badge className="ms-2 bg-slate-100">{v.note.status}</Badge>}</p>{v.note && <p className="text-xs text-slate-600">{v.note.assessment}</p>}</div>)}</div>}
