@@ -26,8 +26,8 @@ function Bars({ data }: { data: { label: string; a: number; b: number }[] }) {
       {data.map((d, i) => (
         <g key={d.label}>
           <title>{`${d.label}: ${d.a} booked, ${d.b} completed`}</title>
-          <rect x={i * w + w * 0.15} width={w * 0.7} y={40 - (d.a / max) * 38} height={(d.a / max) * 38} className="fill-blue-200" />
-          <rect x={i * w + w * 0.15} width={w * 0.7} y={40 - (d.b / max) * 38} height={(d.b / max) * 38} className="fill-blue-600" />
+          <rect x={i * w + w * 0.15} width={w * 0.7} y={40 - (d.a / max) * 38} height={(d.a / max) * 38} className="fill-brand-200" />
+          <rect x={i * w + w * 0.15} width={w * 0.7} y={40 - (d.b / max) * 38} height={(d.b / max) * 38} className="fill-brand-600" />
         </g>
       ))}
     </svg>
@@ -50,11 +50,11 @@ export function KpiPanel() {
   return (
     <Card
       title={`Last ${days} days`}
-      icon={<BarChart3 className="w-4 h-4 text-blue-600" />}
+      icon={<BarChart3 className="w-4 h-4 text-brand-600" />}
       actions={
         <div className="flex items-center gap-2 text-xs">
-          {RANGES.map((r) => <button key={r} onClick={() => setDays(r)} className={`px-2 py-1 rounded ${r === days ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"}`}>{r}d</button>)}
-          <a href={`/api/admin/analytics?${qs}&format=csv`} className="inline-flex items-center gap-1 text-blue-600 hover:underline"><Download className="w-3.5 h-3.5" />CSV</a>
+          {RANGES.map((r) => <button key={r} onClick={() => setDays(r)} className={`px-2 py-1 rounded ${r === days ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700"}`}>{r}d</button>)}
+          <a href={`/api/admin/analytics?${qs}&format=csv`} className="inline-flex items-center gap-1 text-brand-600 hover:underline"><Download className="w-3.5 h-3.5" />CSV</a>
         </div>
       }
     >

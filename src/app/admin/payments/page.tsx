@@ -9,7 +9,7 @@ import { Badge, Button, Card, Empty, ErrorBox, Loading, PageHeader, inputCls } f
 
 interface Pay { id: string; kind: string; refId: string; amountPiasters: number; refundedPiasters: number; provider: string; providerRef: string | null; status: string; createdAt: string }
 
-const COLOR: Record<string, string> = { paid: "bg-emerald-100 text-emerald-800", pending: "bg-slate-100 text-slate-700", failed: "bg-rose-100 text-rose-800", partially_refunded: "bg-amber-100 text-amber-800", refunded: "bg-blue-100 text-blue-800" };
+const COLOR: Record<string, string> = { paid: "bg-emerald-100 text-emerald-800", pending: "bg-slate-100 text-slate-700", failed: "bg-rose-100 text-rose-800", partially_refunded: "bg-amber-100 text-amber-800", refunded: "bg-brand-100 text-brand-800" };
 
 function Refund({ p, done }: { p: Pay; done: () => void }) {
   const left = (p.amountPiasters - p.refundedPiasters) / 100;
@@ -38,7 +38,7 @@ export default function AdminPayments() {
     <div className="space-y-6">
       <PageHeader title="Payments" subtitle={`Money changes state only on a signed gateway callback. Kept after refunds: ${total} EGP.`} />
       <ErrorBox error={error} />
-      <Card title="Latest payments" icon={<Wallet className="w-4 h-4 text-blue-600" />}>
+      <Card title="Latest payments" icon={<Wallet className="w-4 h-4 text-brand-600" />}>
         {loading ? <Loading /> : !data?.length ? <Empty>No payments yet.</Empty> : (
           <div className="divide-y divide-slate-100">
             {data.map((p) => (

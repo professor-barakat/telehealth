@@ -50,7 +50,7 @@ export function PrintRx({ id }: { id: string }) {
           </div>
         </div>
       )}
-      <button onClick={() => window.print()} className="mt-6 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm print:hidden">Print / Save as PDF</button>
+      <button onClick={() => window.print()} className="mt-6 px-4 py-2 rounded-lg bg-brand-600 text-white text-sm print:hidden">Print / Save as PDF</button>
     </main>
   );
 }

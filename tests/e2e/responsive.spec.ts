@@ -107,11 +107,11 @@ test.describe("on a phone (360 × 740)", () => {
     await page.goto("/patient/dashboard");
     const bar = page.getByRole("navigation", { name: "Quick navigation" });
     await expect(bar).toBeInViewport();
-    await bar.getByRole("link", { name: "Book Appointment" }).click();
+    await bar.getByRole("link", { name: "My appointments" }).click();
     await expect(page).toHaveURL(/\/patient\/appointments/);
-    await expect(bar.getByRole("link", { name: "Book Appointment" })).toHaveAttribute("aria-current", "page");
+    await expect(bar.getByRole("link", { name: "My appointments" })).toHaveAttribute("aria-current", "page");
     // The top bar names the page in words, not by its address.
-    await expect(page.locator("header").getByText("Book Appointment")).toBeVisible();
+    await expect(page.locator("header").getByText("My appointments")).toBeVisible();
 
     const settings = page.locator("#app-sidebar").getByRole("link", { name: "Settings" });
     await expect(settings).not.toBeInViewport();
@@ -140,7 +140,7 @@ test.describe("on a laptop (1280 × 800)", () => {
     await expect(link).toHaveAttribute("aria-current", "page");
     // The side menu stays on screen when a long page scrolls.
     await page.mouse.wheel(0, 2000);
-    await expect(page.locator("#app-sidebar").getByRole("link", { name: "Schedule" })).toBeInViewport();
+    await expect(page.locator("#app-sidebar").getByRole("link", { name: "Today's appointments" })).toBeInViewport();
     const o = await overflow(page);
     expect(o.extra, o.culprits.join("\n")).toBeLessThanOrEqual(1);
   });

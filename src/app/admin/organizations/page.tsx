@@ -49,7 +49,7 @@ function OrgRow({ org, done }: { org: Org; done: () => void }) {
       <ul className="grid sm:grid-cols-2 gap-1">
         {org.checklist.map((s) => (
           <li key={s.key} className="flex items-start gap-1.5" title={s.hint}>
-            {s.done ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <Circle className="w-4 h-4 text-slate-500 shrink-0" />}
+            {s.done ? <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" /> : <Circle className="w-4 h-4 text-slate-500 shrink-0" />}
             <span>{s.label}{!s.required && <span className="text-slate-500"> (optional)</span>}{!s.done && <span className="block text-xs text-slate-500">{s.hint}</span>}</span>
           </li>
         ))}
@@ -80,7 +80,7 @@ export default function Organizations() {
     <div className="space-y-6">
       <PageHeader title="Organizations" subtitle="Hospitals, imaging centers and labs. A new one starts in onboarding and can't take bookings or send data until it goes live. Switching one off stops its API keys at once." />
       <ErrorBox error={error || err} />
-      <Card title="Add an organization" icon={<Building2 className="w-4 h-4 text-blue-600" />}>
+      <Card title="Add an organization" icon={<Building2 className="w-4 h-4 text-brand-600" />}>
         <form onSubmit={create} className="grid sm:grid-cols-5 gap-3 items-end">
           <Field label="Name"><input className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Arabic name"><input className={inputCls} dir="rtl" value={f.nameAr} onChange={(e) => setF({ ...f, nameAr: e.target.value })} /></Field>

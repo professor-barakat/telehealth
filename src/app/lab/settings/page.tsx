@@ -86,7 +86,7 @@ function PriceListFile({ onSaved }: { onSaved: () => void }) {
       <p className="text-xs text-slate-500">نزّل القائمة، عدّل الأسعار أو زوّد تحاليل في Excel، واحفظها CSV، وارفعها. هتشوف التغييرات قبل ما تتحفظ. التحاليل اللي مش في الملف بتفضل زي ما هي.</p>
       <div className="flex flex-wrap items-center gap-2">
         <a href="/api/lab/tests?format=csv"><Button type="button" variant="secondary">نزّل القائمة</Button></a>
-        <label className="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 focus-within:ring-2 focus-within:ring-blue-500">
+        <label className="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 focus-within:ring-2 focus-within:ring-brand-500">
           ارفع ملف CSV<input type="file" accept=".csv,text/csv" className="sr-only" onChange={pick} />
         </label>
         {fileName && <span className="text-xs text-slate-500" dir="ltr">{fileName}</span>}
@@ -126,7 +126,7 @@ function Tests({ manager }: { manager: boolean }) {
                 <td>{t.nameAr} <span className="text-xs text-slate-500" dir="ltr">{t.name}</span></td>
                 <td className="text-center">{t.priceEgp} ج</td>
                 <td className="text-center">{t.turnaroundHours} س</td>
-                <td className="text-end">{manager && <button className="text-xs text-blue-600 hover:underline" onClick={() => save({ ...toJson(t), active: !t.active })}>{t.active ? "إيقاف" : "تشغيل"}</button>}</td>
+                <td className="text-end">{manager && <button className="text-xs text-brand-600 hover:underline" onClick={() => save({ ...toJson(t), active: !t.active })}>{t.active ? "إيقاف" : "تشغيل"}</button>}</td>
               </tr>
             ))}
           </tbody>
@@ -180,9 +180,9 @@ export default function LabSettingsPage() {
     <div className="space-y-6" dir="rtl">
       <PageHeader title="إعدادات المعمل" subtitle={manager ? "المعمل مش هيظهر للمرضى غير بعد ما الإدارة تفعّله، والتفعيل محتاج العنوان والأسعار." : "مدير المعمل بس اللي يقدر يغيّر الحاجات دي."} />
       <ErrorBox error={info.error || settings.error} />
-      {manager && <Card title="المواعيد والزيارات المنزلية" icon={<Settings className="w-4 h-4 text-violet-600" />}><SettingsForm initial={{ ...EMPTY, ...(settings.data ?? {}), areas: (settings.data?.areas as string[]) ?? [] }} /></Card>}
-      <Card title="قائمة التحاليل والأسعار" icon={<FlaskConical className="w-4 h-4 text-violet-600" />}><Tests manager={manager} /></Card>
-      {manager && info.data && <Card title="فريق المعمل" icon={<Users className="w-4 h-4 text-violet-600" />}><Team info={info.data} reload={info.reload} /></Card>}
+      {manager && <Card title="المواعيد والزيارات المنزلية" icon={<Settings className="w-4 h-4 text-brand-600" />}><SettingsForm initial={{ ...EMPTY, ...(settings.data ?? {}), areas: (settings.data?.areas as string[]) ?? [] }} /></Card>}
+      <Card title="قائمة التحاليل والأسعار" icon={<FlaskConical className="w-4 h-4 text-brand-600" />}><Tests manager={manager} /></Card>
+      {manager && info.data && <Card title="فريق المعمل" icon={<Users className="w-4 h-4 text-brand-600" />}><Team info={info.data} reload={info.reload} /></Card>}
     </div>
   );
 }

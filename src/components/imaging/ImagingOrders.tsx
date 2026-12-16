@@ -15,7 +15,7 @@ export interface ImagingOrderView {
 }
 
 const STATUS_CLS: Record<string, string> = {
-  requested: "bg-blue-100 text-blue-800", done: "bg-amber-100 text-amber-800", reported: "bg-emerald-100 text-emerald-800", cancelled: "bg-slate-100 text-slate-500",
+  requested: "bg-brand-100 text-brand-800", done: "bg-amber-100 text-amber-800", reported: "bg-emerald-100 text-emerald-800", cancelled: "bg-slate-100 text-slate-500",
 };
 const STATUS_AR: Record<string, string> = { requested: "مطلوب", done: "اتعمل", reported: "التقرير جاهز", cancelled: "ملغي" };
 
@@ -69,7 +69,7 @@ export function DoctorImagingOrders({ patientId, studies }: { patientId: string;
   const linked = new Set((list.data ?? []).map((o) => o.study?.id).filter(Boolean));
 
   return (
-    <Card title="Imaging orders" icon={<ScanLine className="w-4 h-4 text-violet-600" />}
+    <Card title="Imaging orders" icon={<ScanLine className="w-4 h-4 text-brand-600" />}
       actions={!open && <Button variant="secondary" className="!px-2 !py-1 text-xs" onClick={() => setOpen(true)}><Plus className="w-3.5 h-3.5" />Order imaging</Button>}>
       <ErrorBox error={err ?? list.error} />
       {open && (
@@ -126,7 +126,7 @@ export function PatientImagingOrders() {
   if (list.loading) return <Loading />;
   if (!list.data?.length) return null;
   return (
-    <Card title="طلبات الأشعة" icon={<ScanLine className="w-4 h-4 text-violet-600" />}>
+    <Card title="طلبات الأشعة" icon={<ScanLine className="w-4 h-4 text-brand-600" />}>
       <ErrorBox error={list.error} />
       <div className="divide-y divide-slate-100" dir="rtl">
         {list.data.map((o) => (

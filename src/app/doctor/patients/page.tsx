@@ -70,7 +70,7 @@ export default function DoctorPatientsPage() {
           <div className="relative mb-3"><Search className="w-4 h-4 absolute start-3 top-2.5 text-slate-500" /><input aria-label="Search…" className={inputCls + " ps-9"} placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
           <div className="space-y-1">
             {filtered.map((p) => (
-              <button key={p.id} onClick={() => setId(p.id)} className={cn("w-full text-start px-3 py-2 rounded-lg text-sm", id === p.id ? "bg-blue-50 text-blue-800 border border-blue-200" : "hover:bg-slate-50")}>
+              <button key={p.id} onClick={() => setId(p.id)} className={cn("w-full text-start px-3 py-2 rounded-lg text-sm", id === p.id ? "bg-brand-50 text-brand-800 border border-brand-200" : "hover:bg-slate-50")}>
                 <p className="font-medium">{p.name}</p><p className="text-xs text-slate-500">{p.age}y {p.gender}</p>
               </button>
             ))}
@@ -104,7 +104,7 @@ export default function DoctorPatientsPage() {
                 )}
               </Card>
 
-              <Card title="Vitals & labs" icon={<Activity className="w-4 h-4 text-blue-600" />}>
+              <Card title="Vitals & labs" icon={<Activity className="w-4 h-4 text-brand-600" />}>
                 {r.alerts.length > 0 && (
                   <div className="mb-4 space-y-1">{r.alerts.map((a, i) => <p key={i} className={cn("text-sm flex items-center gap-1.5", a.level === "critical" ? "text-red-700 font-semibold" : "text-amber-800")}><AlertTriangle className="w-4 h-4" />{a.message}</p>)}</div>
                 )}

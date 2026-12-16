@@ -6,17 +6,26 @@ like the others. Check a new screen against it, and against `docs/accessibility.
 
 ## Tokens
 
-### Portal colours
+### Brand and portal colours
 
-Each portal has one accent colour, set once by `AppShell` (`portalColor`), used for the active menu
-item and the portal's badges. Don't mix accents inside a portal.
+All portals share one teal brand, taken from the Telehealth screen designs (28 screens: patient on
+the phone, doctor and admin on the web and the phone). The scale lives in `src/app/globals.css` as
+`brand-50` to `brand-900`, so `bg-brand-600`, `text-brand-700` and so on work everywhere.
 
-| Portal | Accent | Tailwind |
+| Token | Value | Used for |
 |---|---|---|
-| Patient, Clinic desk | Green | `emerald-600`, light `emerald-50` |
-| Doctor | Blue | `blue-600`, light `blue-50` |
-| Lab | Violet | `violet-600`, light `violet-50` |
-| Admin | Dark grey | `slate-800`, light `slate-100` |
+| `brand-600` | `#0B6E69` | Main buttons, active tab, links, focus ring |
+| `brand-700` | `#08524E` | Hover on main buttons |
+| `brand-100` / `brand-200` | `#E0F2F1` / `#B9D3D1` | Light fills and borders of secondary buttons |
+| `nav` | `#0F2A30` | Dark side menu on the web |
+| `nav-active` / `nav-card` | `#1F5961` / `#163A41` | Active menu item, user card in the menu |
+| `page` / `line` | `#F4F7F8` / `#DCE4E8` | Page background, card borders |
+| `ink` / `muted` | `#13232B` / `#52616B` | Main text, secondary text |
+
+The font is IBM Plex Sans Arabic (loaded with `next/font` in `src/app/layout.tsx`), for Arabic and
+Latin text. On phones the side menu becomes a white bottom bar with up to four tabs; a portal picks
+them with `tabHrefs` on `AppShell`. Cards are white with a 16px radius and a `line` border. `Stat`
+in `ui.tsx` is the number tile used on the dashboards.
 
 ### Meaning colours
 
@@ -25,8 +34,8 @@ item and the portal's badges. Don't mix accents inside a portal.
 | Danger, error, emergency | `rose-700` / `rose-800` | `rose-50`, `rose-200` | `ErrorBox`, emergency triage, abnormal results, delete |
 | Warning, caution | `amber-800` | `amber-50`, `amber-200`/`300` | Imaging contrast checks, unmapped codes, low confidence |
 | Success, normal | `emerald-700` | `emerald-50`, `emerald-200` | Saved, normal range, completed |
-| AI | `indigo-700` | `indigo-50`, `indigo-200` | Every AI draft (`AIMeta`, `Button variant="ai"`) |
-| Main action | white on `blue-600` | | `Button` primary |
+| AI | `indigo-700` (`#4338CA`) | `#F3F4FF`, `#C7CBFB` (`AIBox`) | Every AI draft (`AIMeta`, `Button variant="ai"`) |
+| Main action | white on `brand-600` | | `Button` primary |
 
 Colour never carries meaning alone: an abnormal value also has an arrow or a word, a warning has an icon and text.
 

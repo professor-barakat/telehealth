@@ -35,7 +35,7 @@ export function DemoCheckout({ id }: { id: string }) {
             </div>
           </>
         )}
-        <Link href={back} className="text-sm text-blue-600 hover:underline">رجوع</Link>
+        <Link href={back} className="text-sm text-brand-600 hover:underline">رجوع</Link>
       </div>
     </main>
   );

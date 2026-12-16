@@ -42,7 +42,7 @@ export function Reschedule({ appointmentId, doctorId, onDone, onCancel }: { appo
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="المواعيد الفاضية">
           {free.map((s) => (
             <button key={s.time} type="button" role="radio" aria-checked={time === s.time} onClick={() => setTime(s.time)}
-              className={cn("px-3 py-1.5 rounded-lg text-xs border", time === s.time ? "bg-emerald-600 text-white border-emerald-600" : "bg-white border-slate-200 hover:bg-slate-100")}>{s.time}</button>
+              className={cn("px-3 py-1.5 rounded-lg text-xs border", time === s.time ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200 hover:bg-slate-100")}>{s.time}</button>
           ))}
         </div>
       )}

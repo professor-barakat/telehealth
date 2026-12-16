@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Globe, HeartPulse, LogIn, ShieldCheck, Smartphone } from "lucide-react";
+import { Globe, Plus, LogIn, ShieldCheck, Smartphone } from "lucide-react";
 import { api } from "@/lib/api";
 import { Button, ErrorBox, Field, inputCls } from "@/components/ui";
 import { I18nProvider, useI18n } from "@/components/shared/i18n";
@@ -72,31 +72,32 @@ function LoginForm() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white flex items-center justify-center p-6">
+    <div className="min-h-screen bg-page flex items-center justify-center p-6">
       <div dir={ar ? "rtl" : "ltr"} className="w-full max-w-md space-y-6">
         <div className="flex justify-end">
-          <button type="button" onClick={() => setLocale(ar ? "en" : "ar")} title={t("common.switchLanguageTitle")} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100">
+          <button type="button" onClick={() => setLocale(ar ? "en" : "ar")} title={t("common.switchLanguageTitle")} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-brand-200 bg-white text-xs font-semibold text-brand-600 hover:bg-brand-50">
             <Globe className="w-3.5 h-3.5" />{t("common.switchLanguage")}
           </button>
         </div>
-        <Link href="/" className="flex items-center justify-center gap-2.5">
-          <div className="p-2 bg-blue-600 text-white rounded-lg"><HeartPulse className="w-5 h-5" /></div>
-          <span className="font-bold text-slate-900 text-lg">TeleHealth</span>
+        <Link href="/" className="flex flex-col items-center gap-3 text-center">
+          <span className="w-16 h-16 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-sm"><Plus className="w-9 h-9" strokeWidth={3} /></span>
+          <span className="font-bold text-ink text-2xl">TeleHealth</span>
+          <span className="text-sm text-muted">{ar ? "استشارتك الطبية من البيت، والطبيب بيراجع كل حاجة بنفسه" : "Your doctor visit from home, with the doctor reviewing every AI draft"}</span>
         </Link>
-        <form onSubmit={submit} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-          <h1 className="text-xl font-bold text-slate-900">{t("login.title")}</h1>
+        <form onSubmit={submit} className="bg-white rounded-2xl border border-line p-6 space-y-4">
+          <h1 className="text-xl font-bold text-ink">{t("login.title")}</h1>
           <ErrorBox error={error} />
           {step === "password" && (
             <>
               <Field label={t("login.email")}><input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" /></Field>
               <Field label={t("login.password")}><input className={inputCls} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" /></Field>
               <Button type="submit" loading={loading} className="w-full"><LogIn className="w-4 h-4" />{t("login.submit")}</Button>
-              <button type="button" onClick={() => { setStep("sms"); setError(null); }} className="w-full text-xs text-blue-600 font-medium flex items-center justify-center gap-1.5"><Smartphone className="w-3.5 h-3.5" />{t("login.smsLink")}</button>
+              <button type="button" onClick={() => { setStep("sms"); setError(null); }} className="w-full text-xs text-brand-600 font-medium flex items-center justify-center gap-1.5"><Smartphone className="w-3.5 h-3.5" />{t("login.smsLink")}</button>
             </>
           )}
           {step === "mfa" && (
             <>
-              <p className="text-sm text-slate-600 flex items-start gap-2"><ShieldCheck className="w-4 h-4 mt-0.5 text-blue-600 shrink-0" />{t("login.mfaHelp")}</p>
+              <p className="text-sm text-slate-600 flex items-start gap-2"><ShieldCheck className="w-4 h-4 mt-0.5 text-brand-600 shrink-0" />{t("login.mfaHelp")}</p>
               {codeField(t("login.mfaCode"))}
               <Button type="submit" loading={loading} className="w-full">{t("login.verify")}</Button>
             </>
@@ -117,7 +118,7 @@ function LoginForm() {
           {step !== "password" && (
             <button type="button" onClick={() => { setStep("password"); setError(null); setInfo(null); }} className="w-full text-xs text-slate-500">{t("login.backToPassword")}</button>
           )}
-          <p className="text-xs text-slate-500 text-center">{t("login.newPatient")} <Link href="/register" className="text-blue-600 font-medium">{t("login.createAccount")}</Link></p>
+          <p className="text-xs text-slate-500 text-center">{t("login.newPatient")} <Link href="/register" className="text-brand-600 font-medium">{t("login.createAccount")}</Link></p>
         </form>
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
           <p className="text-xs font-semibold text-amber-900">{t("login.demoAccounts", { password: "Demo@1234" })}</p>

@@ -444,7 +444,7 @@ export default function AdminImportWizardPage() {
             <div className="flex items-center gap-3">
               {pendingReview > 0 && <span className="text-xs text-amber-800">{pendingReview} review row(s) undecided → quarantine</span>}
               <button disabled={!!busy || !preview || preview.counts.new + preview.counts.matched + preview.counts.review === 0} onClick={commit}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm disabled:opacity-40">
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-700 text-white text-sm disabled:opacity-40">
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Database className="w-4 h-4" />} {busy ?? "Import approved rows"}
               </button>
             </div>

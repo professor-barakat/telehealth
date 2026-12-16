@@ -45,7 +45,7 @@ export function RecordEditor({ patientId, value, onSaved }: { patientId: string;
 
   return (
     <div className="w-full">
-      {!open && <button onClick={start} className="text-xs text-blue-700 inline-flex items-center gap-1 hover:underline"><Pencil className="w-3.5 h-3.5" />Edit allergies, conditions and medicines</button>}
+      {!open && <button onClick={start} className="text-xs text-brand-700 inline-flex items-center gap-1 hover:underline"><Pencil className="w-3.5 h-3.5" />Edit allergies, conditions and medicines</button>}
       {alerts.length > 0 && (
         <div role="alert" className="mt-2 rounded-lg border border-rose-200 bg-rose-50 p-3 space-y-1">
           <p className="text-xs font-semibold text-rose-800">Check the current medicines against the updated record</p>

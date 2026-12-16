@@ -59,12 +59,12 @@ function BookPanel({ order, labs, onDone }: { order: LabOrderView; labs: LabView
   };
 
   return (
-    <div className="space-y-4 rounded-lg border border-violet-200 bg-violet-50/40 p-4" dir="rtl">
+    <div className="space-y-4 rounded-lg border border-brand-200 bg-brand-50/40 p-4" dir="rtl">
       <p className="text-sm font-semibold text-slate-900">اختار المعمل وطريقة سحب العينة</p>
       <div className="grid sm:grid-cols-2 gap-2">
         {options.map((o) => (
           <button key={o.lab.id} type="button" disabled={o.missing.length > 0} onClick={() => { setLabId(o.lab.id); setTime(""); setArea(""); }}
-            className={cn("text-start rounded-lg border p-3 text-sm bg-white disabled:opacity-50", labId === o.lab.id ? "border-violet-500 ring-2 ring-violet-200" : "border-slate-200")}>
+            className={cn("text-start rounded-lg border p-3 text-sm bg-white disabled:opacity-50", labId === o.lab.id ? "border-brand-500 ring-2 ring-brand-200" : "border-slate-200")}>
             <p className="font-semibold">{o.lab.nameAr ?? o.lab.name}</p>
             <p className="text-xs text-slate-500">{o.lab.address}</p>
             {o.missing.length ? <p className="text-xs text-rose-700">مش بيعمل كل التحاليل</p> : (
@@ -88,7 +88,7 @@ function BookPanel({ order, labs, onDone }: { order: LabOrderView; labs: LabView
                 {slots.loading ? <Loading /> : !slots.data?.length ? <p className="text-xs text-slate-500">مفيش زيارات في اليوم ده، جرّب يوم تاني.</p> : (
                   <div className="flex flex-wrap gap-2">{slots.data.map((s) => (
                     <button key={s.time} type="button" disabled={!s.available} onClick={() => setTime(s.time)}
-                      className={cn("px-3 py-1.5 rounded-lg border text-xs", time === s.time ? "bg-violet-600 text-white border-violet-600" : "bg-white border-slate-200", !s.available && "opacity-40 line-through")}>{s.time}</button>
+                      className={cn("px-3 py-1.5 rounded-lg border text-xs", time === s.time ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200", !s.available && "opacity-40 line-through")}>{s.time}</button>
                   ))}</div>
                 )}
               </div>
@@ -124,11 +124,11 @@ function NewRequest({ onDone }: { onDone: () => void }) {
     catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return (
-    <Card title="طلب تحاليل بنفسي" icon={<Plus className="w-4 h-4 text-violet-600" />}>
+    <Card title="طلب تحاليل بنفسي" icon={<Plus className="w-4 h-4 text-brand-600" />}>
       {codes.loading ? <Loading /> : (
         <div className="flex flex-wrap gap-2 mb-4">{(codes.data ?? []).map((c) => (
           <button key={c.code} type="button" onClick={() => setPicked((p) => p.includes(c.code) ? p.filter((x) => x !== c.code) : [...p, c.code])}
-            className={cn("px-3 py-1.5 rounded-full border text-xs", picked.includes(c.code) ? "bg-violet-600 text-white border-violet-600" : "bg-white border-slate-200")}>{c.name}</button>
+            className={cn("px-3 py-1.5 rounded-full border text-xs", picked.includes(c.code) ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200")}>{c.name}</button>
         ))}</div>
       )}
       <ErrorBox error={err} />

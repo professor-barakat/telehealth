@@ -31,7 +31,7 @@ export default function FollowUpPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Follow-ups" subtitle="Plans you create are shown to the patient, used by their AI assistant, and trigger a reminder the day before." />
-      <Card title="New follow-up" icon={<Plus className="w-4 h-4 text-blue-600" />}>
+      <Card title="New follow-up" icon={<Plus className="w-4 h-4 text-brand-600" />}>
         <form onSubmit={create} className="grid sm:grid-cols-4 gap-3 items-end">
           <Field label="Patient"><select className={inputCls} value={patientId} onChange={(e) => setPatientId(e.target.value)}>{(patients.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
           <div className="sm:col-span-2"><Field label="Instructions"><input className={inputCls} value={instructions} onChange={(e) => setInstructions(e.target.value)} required minLength={5} /></Field></div>

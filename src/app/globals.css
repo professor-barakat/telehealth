@@ -4,15 +4,39 @@
    made inherited text near-white on the white cards, so it is gone, and the browser is told so. */
 :root {
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #0f172a; /* slate-900 */
+  --background: #F4F7F8; /* page grey-teal from the designs */
+  --foreground: #13232B; /* ink */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   /* System fonts that cover Arabic as well as Latin; no web font to download on a slow connection. */
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Sans", Arial, sans-serif;
+  /* UI redesign (docs/design-system.md): IBM Plex Sans Arabic, loaded by next/font in the root layout
+     (self-hosted at build time, so no request to Google at run time). System fonts stay as the fallback. */
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Sans", Arial, sans-serif;
+
+  /* Brand teal from the screen designs. One accent for every portal. */
+  --color-brand-50: #EAF5F4;
+  --color-brand-100: #E0F2F1;
+  --color-brand-200: #B9D3D1;
+  --color-brand-300: #9FD4CF;
+  --color-brand-400: #14B8A6;
+  --color-brand-500: #0F8A84;
+  --color-brand-600: #0B6E69;
+  --color-brand-700: #08524E;
+  --color-brand-800: #163A41;
+  --color-brand-900: #0F2A30;
+  /* Surfaces and text from the designs. */
+  --color-page: #F4F7F8;
+  --color-line: #DCE4E8;
+  --color-ink: #13232B;
+  --color-muted: #52616B;
+  /* Sidebar (dark teal) of the doctor, admin, lab and clinic portals. */
+  --color-nav: #0F2A30;
+  --color-nav-active: #1F5961;
+  --color-nav-card: #163A41;
+  --color-nav-text: #B8CFD2;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -32,7 +56,7 @@ body {
 
 /* A visible focus ring for keyboard users on anything that doesn't draw its own (WCAG 2.4.7). */
 :where(a, button, summary, [tabindex]):focus-visible {
-  outline: 2px solid #2563eb; /* blue-600 */
+  outline: 2px solid #0B6E69; /* brand-600 */
   outline-offset: 2px;
 }
 

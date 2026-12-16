@@ -49,7 +49,7 @@ export default function PatientConsultationPage() {
       <div className="space-y-6">
         <PageHeader title="Video Consultation · الكشف أونلاين" subtitle="اختار الميعاد اللي عايز تدخله" />
         <Card>
-          {apts.loading ? <Loading /> : !joinable.length ? <Empty>مفيش مواعيد. <Link className="text-blue-600" href="/patient/appointments">احجز</Link></Empty> : (
+          {apts.loading ? <Loading /> : !joinable.length ? <Empty>مفيش مواعيد. <Link className="text-brand-600" href="/patient/appointments">احجز</Link></Empty> : (
             <div className="divide-y divide-slate-100">
               {joinable.map((a) => (
                 <div key={a.id} className="py-3 flex items-center justify-between">
@@ -91,10 +91,10 @@ export default function PatientConsultationPage() {
             </div>
           )}
         </div>
-        <Card title="Transcript" icon={<MessageSquare className="w-4 h-4 text-blue-600" />}>
+        <Card title="Transcript" icon={<MessageSquare className="w-4 h-4 text-brand-600" />}>
           {!consent ? <Empty>Transcription is off.</Empty> : !state.segments.length ? <Empty>Nothing yet.</Empty> : (
             <div className="space-y-2 max-h-96 overflow-y-auto" dir="auto">
-              {state.segments.map((s) => <div key={s.id} className={s.speaker === "doctor" ? "bg-blue-50 p-2 rounded-lg text-sm" : "bg-slate-100 p-2 rounded-lg text-sm"}><b className="text-xs capitalize">{s.speaker}: </b>{s.text}</div>)}
+              {state.segments.map((s) => <div key={s.id} className={s.speaker === "doctor" ? "bg-brand-50 p-2 rounded-lg text-sm" : "bg-slate-100 p-2 rounded-lg text-sm"}><b className="text-xs capitalize">{s.speaker}: </b>{s.text}</div>)}
             </div>
           )}
         </Card>

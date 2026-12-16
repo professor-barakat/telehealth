@@ -3,7 +3,7 @@ import type { RowStatus } from "@/lib/migration/types";
 import { cn } from "@/lib/utils";
 
 export const STATUS_META: Record<RowStatus, { en: string; ar: string; cls: string }> = {
-  new: { en: "New", ar: "جديد", cls: "bg-blue-50 text-blue-700 border-blue-200" },
+  new: { en: "New", ar: "جديد", cls: "bg-brand-50 text-brand-700 border-brand-200" },
   matched: { en: "Matched", ar: "متطابق", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
   review: { en: "Needs review", ar: "محتاج مراجعة", cls: "bg-amber-50 text-amber-800 border-amber-200" },
   duplicate: { en: "Skipped", ar: "مكرر / متساب", cls: "bg-slate-100 text-slate-600 border-slate-200" },

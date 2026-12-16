@@ -7,9 +7,9 @@ import type { LabOrderView } from "./types";
 
 const STATUS_STYLE: Record<string, string> = {
   requested: "bg-amber-100 text-amber-800",
-  booked: "bg-blue-100 text-blue-800",
+  booked: "bg-brand-100 text-brand-800",
   collector_assigned: "bg-indigo-100 text-indigo-800",
-  on_the_way: "bg-violet-100 text-violet-800",
+  on_the_way: "bg-brand-100 text-brand-800",
   sample_collected: "bg-cyan-100 text-cyan-800",
   processing: "bg-sky-100 text-sky-800",
   resulted: "bg-emerald-100 text-emerald-800",
@@ -36,7 +36,7 @@ export function LabOrderCard({ order, actions, showPatient }: { order: LabOrderV
     <article aria-label={`Lab order ${order.number}`} className="bg-white rounded-xl border border-slate-200 shadow-sm">
       <div className="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-          <FlaskConical className="w-4 h-4 text-violet-600" />{order.number}
+          <FlaskConical className="w-4 h-4 text-brand-600" />{order.number}
           {showPatient && <span className="font-normal text-slate-500 inline-flex items-center gap-1"><User className="w-3.5 h-3.5" />{order.patientName}</span>}
         </div>
         <LabStatusBadge status={order.status} label={order.statusLabel} />

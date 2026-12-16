@@ -18,9 +18,9 @@ export default function HomePage() {
       description:
         "Book appointments, fill AI-structured intake forms, upload lab reports, join video consultations, and view your medical history.",
       href: "/login",
-      icon: <UserRound className="w-7 h-7 text-emerald-600" />,
+      icon: <UserRound className="w-7 h-7 text-brand-600" />,
       bg: "bg-emerald-50 border-emerald-200 hover:border-emerald-400",
-      btn: "bg-emerald-600 hover:bg-emerald-700 text-white",
+      btn: "bg-brand-600 hover:bg-brand-700 text-white",
       features: ["Book Appointments", "AI Intake & Uploads", "Video Call & History"],
     },
     {
@@ -29,9 +29,9 @@ export default function HomePage() {
       description:
         "Review today's schedule, read AI pre-visit briefs, conduct video calls with live transcripts, and sign AI-drafted SOAP notes.",
       href: "/login",
-      icon: <Stethoscope className="w-7 h-7 text-blue-600" />,
-      bg: "bg-blue-50 border-blue-200 hover:border-blue-400",
-      btn: "bg-blue-600 hover:bg-blue-700 text-white",
+      icon: <Stethoscope className="w-7 h-7 text-brand-600" />,
+      bg: "bg-brand-50 border-brand-200 hover:border-brand-400",
+      btn: "bg-brand-600 hover:bg-brand-700 text-white",
       features: ["Pre-Visit AI Briefs", "Live Transcript Copilot", "SOAP Draft & Rx"],
     },
     {
@@ -53,12 +53,12 @@ export default function HomePage() {
       <header className="border-b border-slate-200 bg-white/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-blue-600 text-white rounded-lg">
+            <div className="p-2 bg-brand-600 text-white rounded-lg">
               <HeartPulse className="w-5 h-5" />
             </div>
             <div>
               <span className="font-bold text-slate-900 text-lg">TeleHealth</span>
-              <span className="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+              <span className="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">
                 Phase 2
               </span>
             </div>
@@ -133,14 +133,14 @@ export default function HomePage() {
         {/* Quick Architecture Highlights */}
         <div className="grid sm:grid-cols-3 gap-4 border-t border-slate-200 pt-8 text-center">
           <div className="p-4">
-            <Video className="w-5 h-5 text-blue-600 mx-auto mb-2" />
+            <Video className="w-5 h-5 text-brand-600 mx-auto mb-2" />
             <h3 className="text-sm font-semibold text-slate-900">WebRTC Video + AI 4</h3>
             <p className="text-xs text-slate-500 mt-1">
               Live consultation with consent-based transcription & running summary.
             </p>
           </div>
           <div className="p-4">
-            <Sparkles className="w-5 h-5 text-emerald-600 mx-auto mb-2" />
+            <Sparkles className="w-5 h-5 text-brand-600 mx-auto mb-2" />
             <h3 className="text-sm font-semibold text-slate-900">Drafts First</h3>
             <p className="text-xs text-slate-500 mt-1">
               AI never diagnoses or prescribes. Every output is a draft until signed.

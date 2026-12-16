@@ -42,7 +42,7 @@ export default function PatientDocumentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Documents · المستندات" subtitle="ارفع تحاليلك أو أشعتك أو روشتة ورقية أو تقرير من مستشفى تانية. الذكاء الاصطناعي بيقرا الورقة (OCR) ويطلع القيم للدكتور يراجعها." />
-      <Card title="رفع ملف" icon={<Upload className="w-4 h-4 text-emerald-600" />}>
+      <Card title="رفع ملف" icon={<Upload className="w-4 h-4 text-brand-600" />}>
         <form onSubmit={upload} className="space-y-4" dir="rtl">
           <div className="grid sm:grid-cols-2 gap-3">
             <Field label="الملف (PDF / صورة / TXT — حد أقصى 10MB)"><input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" className={inputCls} onChange={(e) => setFile(e.target.files?.[0] ?? null)} required /></Field>

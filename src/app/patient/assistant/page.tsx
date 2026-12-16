@@ -41,7 +41,7 @@ export default function AssistantPage() {
           </div>
         )}
         {msgs.map((m) => (
-          <div key={m.id} className={cn("max-w-[85%] rounded-2xl px-4 py-2.5 text-sm", m.role === "user" ? "bg-emerald-600 text-white ms-auto" : m.escalate ? "bg-red-50 border border-red-300 text-red-900" : "bg-slate-100 text-slate-800")}>
+          <div key={m.id} className={cn("max-w-[85%] rounded-2xl px-4 py-2.5 text-sm", m.role === "user" ? "bg-brand-600 text-white ms-auto" : m.escalate ? "bg-red-50 border border-red-300 text-red-900" : "bg-slate-100 text-slate-800")}>
             {m.escalate && <p className="font-bold flex items-center gap-1 mb-1"><Siren className="w-4 h-4" />تنبيه طوارئ</p>}
             <p className="whitespace-pre-wrap leading-relaxed">{m.content}</p>
             {m.sources?.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{m.sources.map((s) => <span key={s.id} className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-white/70 text-slate-600"><FileText className="w-3 h-3" />{s.label}</span>)}</div>}

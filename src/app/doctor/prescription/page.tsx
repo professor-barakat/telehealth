@@ -93,7 +93,7 @@ export default function PrescriptionPage() {
           </div>
         </Card>
         <div className="space-y-4">
-          <Card title="Safety check" icon={severe ? <ShieldAlert className="w-4 h-4 text-red-600" /> : <ShieldCheck className="w-4 h-4 text-emerald-600" />}>
+          <Card title="Safety check" icon={severe ? <ShieldAlert className="w-4 h-4 text-red-600" /> : <ShieldCheck className="w-4 h-4 text-brand-600" />}>
             {!check ? <Empty>Type a medicine to check.</Empty> : (
               <div className="space-y-2">
                 {!check.alerts.length && <p className="text-sm text-emerald-700">No known allergy or interaction issues.</p>}

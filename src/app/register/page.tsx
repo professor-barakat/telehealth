@@ -50,7 +50,7 @@ export default function RegisterPage() {
         <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" className="mt-1" checked={f.consentTelehealth} onChange={(e) => set("consentTelehealth", e.target.checked)} required />أوافق على تلقي الرعاية الطبية عن بُعد وعلى سياسة الخصوصية.</label>
         <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" className="mt-1" checked={f.consentAiProcessing} onChange={(e) => set("consentAiProcessing", e.target.checked)} />أوافق على استخدام الذكاء الاصطناعي في ترتيب شكوتي وتلخيص زياراتي (الدكتور هو اللي بيراجع ويقرر دايمًا).</label>
         <Button type="submit" loading={loading} className="w-full"><UserPlus className="w-4 h-4" />إنشاء الحساب</Button>
-        <p className="text-xs text-slate-500 text-center">عندك حساب؟ <Link href="/login" className="text-blue-600 font-medium">سجل دخول</Link></p>
+        <p className="text-xs text-slate-500 text-center">عندك حساب؟ <Link href="/login" className="text-brand-600 font-medium">سجل دخول</Link></p>
       </form>
     </div>
   );

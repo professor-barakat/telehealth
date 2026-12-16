@@ -40,7 +40,7 @@ export default function PatientHistoryPage() {
     <div className="space-y-6">
       <PageHeader title="Medical History · سجلي الطبي" subtitle="زياراتك اللي الدكتور وقّعها، روشتاتك، ومتابعة قراءاتك." />
 
-      <Card title="قراءاتي (ضغط، سكر، نبض…)" icon={<Activity className="w-4 h-4 text-blue-600" />}>
+      <Card title="قراءاتي (ضغط، سكر، نبض…)" icon={<Activity className="w-4 h-4 text-brand-600" />}>
         {obs.data?.alerts.length ? (
           <div className="mb-4 rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900" dir="rtl">
             <p className="font-semibold flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" />تنبيهات</p>
@@ -60,7 +60,7 @@ export default function PatientHistoryPage() {
         )}
       </Card>
 
-      <Card title="زياراتي" icon={<History className="w-4 h-4 text-emerald-600" />}>
+      <Card title="زياراتي" icon={<History className="w-4 h-4 text-brand-600" />}>
         {hist.loading ? <Loading /> : !hist.data?.visits.length ? <Empty>مفيش زيارات مكتملة.</Empty> : (
           <div className="space-y-5" dir="rtl">
             {hist.data.visits.map((v) => (
@@ -87,7 +87,7 @@ export default function PatientHistoryPage() {
           <div className="space-y-4">
             {hist.data.prescriptions.map((r) => (
               <div key={r.id}>
-                <p className="text-xs text-slate-500">{formatDate(r.date)} · {r.doctorName} · <a href={`/print/rx/${r.id}`} target="_blank" className="text-blue-600">طباعة / PDF</a></p>
+                <p className="text-xs text-slate-500">{formatDate(r.date)} · {r.doctorName} · <a href={`/print/rx/${r.id}`} target="_blank" className="text-brand-600">طباعة / PDF</a></p>
                 <ul className="text-sm text-slate-800 mt-1 space-y-0.5">{r.items.map((i) => <li key={i.id}>• <b>{i.medication}</b> {i.dosage} — {i.frequency} × {i.durationDays}d{i.instructions ? ` (${i.instructions})` : ""}</li>)}</ul>
               </div>
             ))}

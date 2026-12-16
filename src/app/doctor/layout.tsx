@@ -14,76 +14,29 @@ import {
   FlaskConical,
 } from "lucide-react";
 
+// Menu names and order from the doctor screens (DocNav): today, pre-visit summary, current visit,
+// drafts to review, patient files; then the rest of the doctor's tools.
 const navItems: NavItem[] = [
-  {
-    label: "Schedule",
-    labelAr: "الجدول الزمني",
-    href: "/doctor/dashboard",
-    icon: <Calendar className="w-4 h-4" />,
-  },
-  {
-    label: "Patient Record",
-    labelAr: "سجل المريض",
-    href: "/doctor/patients",
-    icon: <Users className="w-4 h-4" />,
-  },
-  {
-    label: "Pre-Visit Brief",
-    labelAr: "ملخص ما قبل الزيارة",
-    href: "/doctor/brief",
-    icon: <FileText className="w-4 h-4" />,
-    badge: 2,
-  },
-  {
-    label: "Video Call",
-    labelAr: "مكالمة فيديو",
-    href: "/doctor/consultation",
-    icon: <Video className="w-4 h-4" />,
-  },
-  {
-    label: "SOAP Drafts",
-    labelAr: "مسودات SOAP",
-    href: "/doctor/soap",
-    icon: <ClipboardCheck className="w-4 h-4" />,
-    badge: 1,
-  },
-  {
-    label: "Prescriptions",
-    labelAr: "الوصفات الطبية",
-    href: "/doctor/prescription",
-    icon: <Pill className="w-4 h-4" />,
-  },
-  {
-    label: "Lab Orders",
-    labelAr: "طلبات التحاليل",
-    href: "/doctor/labs",
-    icon: <FlaskConical className="w-4 h-4" />,
-  },
-  {
-    label: "Follow-ups",
-    labelAr: "المتابعات",
-    href: "/doctor/follow-up",
-    icon: <CalendarCheck className="w-4 h-4" />,
-  },
-  {
-    label: "Settings",
-    labelAr: "الإعدادات",
-    href: "/doctor/settings",
-    icon: <Settings className="w-4 h-4" />,
-  },
+  { label: "Today's appointments", labelAr: "مواعيد اليوم", href: "/doctor/dashboard", icon: <Calendar className="w-4 h-4" /> },
+  { label: "Pre-visit summary", labelAr: "ملخص قبل الكشف", href: "/doctor/brief", icon: <FileText className="w-4 h-4" /> },
+  { label: "Current visit", labelAr: "الكشف الحالي", href: "/doctor/consultation", icon: <Video className="w-4 h-4" /> },
+  { label: "Drafts to review", labelAr: "مسودات للمراجعة", href: "/doctor/soap", icon: <ClipboardCheck className="w-4 h-4" /> },
+  { label: "Patient files", labelAr: "ملفات المرضى", href: "/doctor/patients", icon: <Users className="w-4 h-4" /> },
+  { label: "Prescriptions", labelAr: "الروشتات", href: "/doctor/prescription", icon: <Pill className="w-4 h-4" /> },
+  { label: "Lab orders", labelAr: "طلبات التحاليل", href: "/doctor/labs", icon: <FlaskConical className="w-4 h-4" /> },
+  { label: "Follow-ups", labelAr: "المتابعات", href: "/doctor/follow-up", icon: <CalendarCheck className="w-4 h-4" /> },
+  { label: "Settings", labelAr: "الإعدادات", href: "/doctor/settings", icon: <Settings className="w-4 h-4" /> },
 ];
 
-export default function DoctorLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DoctorLayout({ children }: { children: React.ReactNode }) {
   return (
     <AppShell
-      portalName="Doctor Workspace"
-      portalNameAr="مساحة عمل الطبيب"
+      portalName="Doctor Portal"
+      portalNameAr="بوابة الطبيب"
       portalColor="blue"
       navItems={navItems}
+      // Phone tab bar of the doctor mobile screens (DocTabs): today, drafts, patients.
+      tabHrefs={["/doctor/dashboard", "/doctor/soap", "/doctor/patients"]}
     >
       {children}
     </AppShell>

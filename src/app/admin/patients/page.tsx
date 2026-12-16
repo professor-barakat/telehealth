@@ -11,11 +11,11 @@ interface Pair { a: P; b: P; score: number; decision: "same" | "review"; reasons
 
 function Person({ p, keep, onKeep }: { p: P; keep: boolean; onKeep: () => void }) {
   return (
-    <label className={`flex-1 rounded-lg border p-3 text-sm cursor-pointer ${keep ? "border-blue-500 bg-blue-50" : "border-slate-200"}`}>
+    <label className={`flex-1 rounded-lg border p-3 text-sm cursor-pointer ${keep ? "border-brand-500 bg-brand-50" : "border-slate-200"}`}>
       <div className="flex items-center gap-2">
         <input type="radio" checked={keep} onChange={onKeep} />
         <b dir="auto">{p.name}</b>
-        {keep && <Badge className="bg-blue-100 text-blue-800">keep</Badge>}
+        {keep && <Badge className="bg-brand-100 text-brand-800">keep</Badge>}
       </div>
       <div className="mt-1 text-slate-600 space-y-0.5">
         <div>Born {p.dateOfBirth} · {p.gender}</div>
@@ -67,7 +67,7 @@ export default function AdminPatients() {
     <div className="space-y-6">
       <PageHeader title="Duplicate patients" subtitle="Records that look like the same person. Merging moves every visit, result and prescription to the kept record and switches the other account off. It can't be undone from here." />
       <ErrorBox error={error} />
-      <Card title="Possible duplicates" icon={<GitMerge className="w-4 h-4 text-blue-600" />}>
+      <Card title="Possible duplicates" icon={<GitMerge className="w-4 h-4 text-brand-600" />}>
         {loading ? <Loading /> : !data?.length ? <Empty>No likely duplicates right now.</Empty> : (
           <div className="divide-y divide-slate-100">{data.map((p) => <PairRow key={`${p.a.id}|${p.b.id}`} pair={p} done={reload} />)}</div>
         )}

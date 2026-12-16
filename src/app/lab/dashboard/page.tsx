@@ -111,7 +111,7 @@ export default function LabDashboard() {
       />
       <div className="flex flex-wrap gap-2">
         {TABS.filter((t) => kind !== "collector" || ["home_today", "collector_assigned", "on_the_way", "sample_collected"].includes(t.key)).map((t) => (
-          <button key={t.key} onClick={() => setTab(t.key)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium", tab === t.key ? "bg-violet-600 text-white" : "bg-white border border-slate-200 text-slate-600")}>{t.label}</button>
+          <button key={t.key} onClick={() => setTab(t.key)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium", tab === t.key ? "bg-brand-600 text-white" : "bg-white border border-slate-200 text-slate-600")}>{t.label}</button>
         ))}
       </div>
       <ErrorBox error={orders.error ?? err} />

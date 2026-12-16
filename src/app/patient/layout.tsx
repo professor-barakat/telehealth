@@ -14,61 +14,17 @@ import {
 } from "lucide-react";
 import { AppShell, NavItem } from "@/components/shared/AppShell";
 
+// Tab names from the patient screens (PatientTabs): home, my appointments, labs, my file.
 const navItems: NavItem[] = [
-  {
-    label: "Dashboard",
-    labelAr: "لوحة التحكم",
-    href: "/patient/dashboard",
-    icon: <LayoutDashboard className="w-4 h-4" />,
-  },
-  {
-    label: "Book Appointment",
-    labelAr: "حجز موعد",
-    href: "/patient/appointments",
-    icon: <CalendarPlus className="w-4 h-4" />,
-  },
-  {
-    label: "Intake Form",
-    labelAr: "نموذج الشكوى",
-    href: "/patient/intake",
-    icon: <ClipboardList className="w-4 h-4" />,
-  },
-  {
-    label: "Documents",
-    labelAr: "المستندات",
-    href: "/patient/documents",
-    icon: <FileText className="w-4 h-4" />,
-  },
-  {
-    label: "Lab Tests",
-    labelAr: "التحاليل",
-    href: "/patient/labs",
-    icon: <FlaskConical className="w-4 h-4" />,
-  },
-  {
-    label: "Video Call",
-    labelAr: "مكالمة فيديو",
-    href: "/patient/consultation",
-    icon: <Video className="w-4 h-4" />,
-  },
-  {
-    label: "Medical History",
-    labelAr: "السجل الطبي",
-    href: "/patient/history",
-    icon: <History className="w-4 h-4" />,
-  },
-  {
-    label: "AI Assistant",
-    labelAr: "المساعد الذكي",
-    href: "/patient/assistant",
-    icon: <MessageCircleHeart className="w-4 h-4" />,
-  },
-  {
-    label: "Settings",
-    labelAr: "الإعدادات",
-    href: "/patient/settings",
-    icon: <Settings className="w-4 h-4" />,
-  },
+  { label: "Home", labelAr: "الرئيسية", href: "/patient/dashboard", icon: <LayoutDashboard className="w-4 h-4" /> },
+  { label: "My appointments", labelAr: "مواعيدي", href: "/patient/appointments", icon: <CalendarPlus className="w-4 h-4" /> },
+  { label: "Lab tests", labelAr: "التحاليل", href: "/patient/labs", icon: <FlaskConical className="w-4 h-4" /> },
+  { label: "My file", labelAr: "ملفي", href: "/patient/history", icon: <History className="w-4 h-4" /> },
+  { label: "Smart assistant", labelAr: "المساعد الذكي", href: "/patient/intake", icon: <ClipboardList className="w-4 h-4" /> },
+  { label: "Video visit", labelAr: "الكشف بالفيديو", href: "/patient/consultation", icon: <Video className="w-4 h-4" /> },
+  { label: "Uploaded files", labelAr: "ملفاتي المرفوعة", href: "/patient/documents", icon: <FileText className="w-4 h-4" /> },
+  { label: "Ask about my treatment", labelAr: "اسأل عن علاجك", href: "/patient/assistant", icon: <MessageCircleHeart className="w-4 h-4" /> },
+  { label: "Settings", labelAr: "الإعدادات", href: "/patient/settings", icon: <Settings className="w-4 h-4" /> },
 ];
 
 export default function PatientLayout({

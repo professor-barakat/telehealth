@@ -51,7 +51,7 @@ export default function DoctorSettingsPage() {
       <ErrorBox error={err} />
       {saved && <p className="text-sm text-emerald-700 flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" />{saved}</p>}
 
-      <Card title="Profile" icon={<User className="w-4 h-4 text-blue-600" />}>
+      <Card title="Profile" icon={<User className="w-4 h-4 text-brand-600" />}>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="Consultation fee (EGP)"><input className={inputCls} inputMode="numeric" value={fee} onChange={(e) => setFee(e.target.value.replace(/\D/g, ""))} /></Field>
           <Field label="Years of experience"><input className={inputCls} inputMode="numeric" value={years} onChange={(e) => setYears(e.target.value.replace(/\D/g, ""))} /></Field>
@@ -62,7 +62,7 @@ export default function DoctorSettingsPage() {
         </div>
       </Card>
 
-      <Card title="Weekly hours (Cairo time)" icon={<Clock className="w-4 h-4 text-emerald-600" />}>
+      <Card title="Weekly hours (Cairo time)" icon={<Clock className="w-4 h-4 text-brand-600" />}>
         <div className="space-y-2">
           {slots.length === 0 && <p className="text-sm text-slate-500">No hours yet. Patients cannot book you until you add some.</p>}
           {slots.map((s, i) => (

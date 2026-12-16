@@ -14,7 +14,7 @@ test("admin creates a doctor account, deactivates it, and finds it in the audit 
   await page.goto("/login");
   await signIn(page, ADMIN);
   await expect(page).toHaveURL(/\/admin\/dashboard/);
-  await expect(page.getByRole("heading", { name: "Admin dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Operations dashboard" })).toBeVisible();
   await expect(page.getByText("Patients", { exact: true })).toBeVisible();
   await expect(page.getByText("Recent activity")).toBeVisible();
 

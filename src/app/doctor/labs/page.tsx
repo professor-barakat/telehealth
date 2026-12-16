@@ -33,7 +33,7 @@ export default function DoctorLabsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Lab Orders" subtitle="Order tests; the patient chooses the lab and a home or in-lab sample. Results land in the record as verified, LOINC-coded observations." />
-      <Card title="New order" icon={<FlaskConical className="w-4 h-4 text-violet-600" />}>
+      <Card title="New order" icon={<FlaskConical className="w-4 h-4 text-brand-600" />}>
         <div className="grid sm:grid-cols-2 gap-3 mb-4">
           <Field label="Patient">
             <select className={inputCls} value={pid} onChange={(e) => setPatientId(e.target.value)}>
@@ -46,7 +46,7 @@ export default function DoctorLabsPage() {
         {codes.loading ? <Loading /> : (
           <div className="flex flex-wrap gap-2 mb-4">{(codes.data ?? []).map((c) => (
             <button key={c.code} type="button" onClick={() => setPicked((p) => p.includes(c.code) ? p.filter((x) => x !== c.code) : [...p, c.code])}
-              className={cn("px-3 py-1.5 rounded-full border text-xs", picked.includes(c.code) ? "bg-violet-600 text-white border-violet-600" : "bg-white border-slate-200")}>{c.name}</button>
+              className={cn("px-3 py-1.5 rounded-full border text-xs", picked.includes(c.code) ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200")}>{c.name}</button>
           ))}</div>
         )}
         <ErrorBox error={err} />

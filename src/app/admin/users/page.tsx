@@ -28,7 +28,7 @@ export default function AdminUsers() {
     <div className="space-y-6">
       <PageHeader title="Users" subtitle="Patients self-register; staff accounts are created here. Deactivating a user ends their access immediately." />
       <ErrorBox error={error || err} />
-      <Card title="Create staff account" icon={<UserPlus className="w-4 h-4 text-blue-600" />}>
+      <Card title="Create staff account" icon={<UserPlus className="w-4 h-4 text-brand-600" />}>
         <form onSubmit={create} className="grid sm:grid-cols-3 gap-3 items-end">
           <Field label="Name"><input className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required /></Field>
           <Field label="Email"><input type="email" className={inputCls} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required /></Field>

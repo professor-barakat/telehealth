@@ -141,10 +141,10 @@ export default function PatientAppointmentsPage() {
       )}
 
       {triage?.urgency !== "emergency" && (
-        <Card title="2. اختار الدكتور والميعاد" icon={<Stethoscope className="w-4 h-4 text-emerald-600" />}>
+        <Card title="2. اختار الدكتور والميعاد" icon={<Stethoscope className="w-4 h-4 text-brand-600" />}>
           <div className="flex flex-wrap gap-2 mb-4">
             {specialties.map((s) => (
-              <button key={s} onClick={() => setSpecialty(s)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium", specialty === s ? "bg-emerald-600 text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")}>{s}</button>
+              <button key={s} onClick={() => setSpecialty(s)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium", specialty === s ? "bg-brand-600 text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")}>{s}</button>
             ))}
           </div>
           {doctors.loading ? <Loading /> : (
@@ -181,7 +181,7 @@ export default function PatientAppointmentsPage() {
                 {slots === null ? <Loading /> : slots.length === 0 ? <Empty>الدكتور مش متاح اليوم ده — جرّب يوم تاني.</Empty> : (
                   <div className="flex flex-wrap gap-2">
                     {slots.map((s) => (
-                      <button key={s.time} disabled={!s.available} onClick={() => setTime(s.time)} className={cn("px-3 py-1.5 rounded-lg text-xs font-medium border", !s.available ? "bg-slate-100 text-slate-500 line-through cursor-not-allowed" : time === s.time ? "bg-emerald-600 text-white border-emerald-600" : "bg-white border-slate-200 hover:bg-slate-50")}>{s.time}</button>
+                      <button key={s.time} disabled={!s.available} onClick={() => setTime(s.time)} className={cn("px-3 py-1.5 rounded-lg text-xs font-medium border", !s.available ? "bg-slate-100 text-slate-500 line-through cursor-not-allowed" : time === s.time ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200 hover:bg-slate-50")}>{s.time}</button>
                     ))}
                   </div>
                 )}
@@ -232,11 +232,11 @@ export default function PatientAppointmentsPage() {
                   <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{formatTime(a.scheduledAt)}</span>
                   {a.payment && <Badge>{PAY_AR[a.payment.status] ?? a.payment.status}{a.payment.refundedEgp ? ` (${a.payment.refundedEgp} ج)` : ""}</Badge>}
                   {["scheduled", "confirmed"].includes(a.status) && !!a.fee && !["paid", "partially_refunded"].includes(a.payment?.status ?? "") && (
-                    <button onClick={() => pay(a.id)} className="text-blue-600 hover:underline">ادفع {a.fee} ج</button>
+                    <button onClick={() => pay(a.id)} className="text-brand-600 hover:underline">ادفع {a.fee} ج</button>
                   )}
                   {["scheduled", "confirmed"].includes(a.status) && new Date(a.scheduledAt) > new Date() && (
                     <>
-                      <button onClick={() => setMoving(moving === a.id ? null : a.id)} className="text-blue-600 hover:underline">غير الميعاد</button>
+                      <button onClick={() => setMoving(moving === a.id ? null : a.id)} className="text-brand-600 hover:underline">غير الميعاد</button>
                       <button onClick={() => cancel(a.id)} className="text-rose-600 hover:underline">إلغاء</button>
                     </>
                   )}

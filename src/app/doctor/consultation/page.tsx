@@ -112,10 +112,10 @@ export default function DoctorConsultationPage() {
                   </div>
                 )}
               </Card>
-              <Card title="Live transcript" icon={<MessageSquare className="w-4 h-4 text-blue-600" />} actions={speech.supported ? <Button variant="secondary" className="!px-2 !py-1 text-xs" onClick={speech.listening ? speech.stop : speech.start}>{speech.listening ? <><MicOff className="w-3.5 h-3.5 text-rose-600" />Stop mic</> : <><Mic className="w-3.5 h-3.5" />My mic</>}</Button> : undefined}>
+              <Card title="Live transcript" icon={<MessageSquare className="w-4 h-4 text-brand-600" />} actions={speech.supported ? <Button variant="secondary" className="!px-2 !py-1 text-xs" onClick={speech.listening ? speech.stop : speech.start}>{speech.listening ? <><MicOff className="w-3.5 h-3.5 text-rose-600" />Stop mic</> : <><Mic className="w-3.5 h-3.5" />My mic</>}</Button> : undefined}>
                 {!state.segments.length ? <Empty>Waiting for speech…</Empty> : (
                   <div className="space-y-2 max-h-80 overflow-y-auto" dir="auto">
-                    {state.segments.map((s) => <div key={s.id} className={s.speaker === "doctor" ? "bg-blue-50 p-2 rounded-lg text-sm ms-4" : "bg-slate-100 p-2 rounded-lg text-sm me-4"}><b className="text-xs capitalize">{s.speaker}: </b>{s.text}</div>)}
+                    {state.segments.map((s) => <div key={s.id} className={s.speaker === "doctor" ? "bg-brand-50 p-2 rounded-lg text-sm ms-4" : "bg-slate-100 p-2 rounded-lg text-sm me-4"}><b className="text-xs capitalize">{s.speaker}: </b>{s.text}</div>)}
                   </div>
                 )}
                 {speech.interim && <p className="text-xs text-slate-500 mt-2">{speech.interim}</p>}
