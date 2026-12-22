@@ -41,10 +41,10 @@ function VitalsForm({ row, onDone }: { row: Row; onDone: () => void }) {
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return (
-    <div className="mt-3 rounded-lg border border-slate-200 p-3 space-y-2">
+    <div className="mt-3 rounded-lg border border-line p-3 space-y-2">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {VITAL_FIELDS.map((f) => (
-          <label key={f.code} className="text-xs text-slate-600">
+          <label key={f.code} className="text-xs text-muted">
             {f.label}
             <input type="number" step={f.step ?? "1"} className={inputCls} value={vals[f.code] ?? ""} onChange={(e) => setVals({ ...vals, [f.code]: e.target.value })} />
           </label>
@@ -150,15 +150,15 @@ export default function ClinicToday() {
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-mono text-sm w-14">{r.time}</span>
                 <div className="flex-1 min-w-48">
-                  <p className="font-medium">{r.patient.name} {r.patient.mrn && <span className="text-xs text-slate-500">#{r.patient.mrn}</span>}</p>
-                  <p className="text-xs text-slate-500">{r.doctor.name}{r.patient.phone ? ` · ${r.patient.phone}` : ""}{r.reason ? ` · ${r.reason}` : ""}</p>
+                  <p className="font-medium">{r.patient.name} {r.patient.mrn && <span className="text-xs text-muted">#{r.patient.mrn}</span>}</p>
+                  <p className="text-xs text-muted">{r.doctor.name}{r.patient.phone ? ` · ${r.patient.phone}` : ""}{r.reason ? ` · ${r.reason}` : ""}</p>
                   {nurse && r.allergies && r.allergies.length > 0 && <p className="text-xs text-red-700">حساسية: {r.allergies.join("، ")}</p>}
                   {nurse && r.vitals && r.vitals.length > 0 && (
-                    <p className="text-xs text-slate-600"><HeartPulse className="inline w-3 h-3" /> {r.vitals.map((v) => `${v.code} ${v.value}`).join(" · ")}</p>
+                    <p className="text-xs text-muted"><HeartPulse className="inline w-3 h-3" /> {r.vitals.map((v) => `${v.code} ${v.value}`).join(" · ")}</p>
                   )}
                 </div>
-                {r.urgency && <Badge className={r.urgency === "urgent" || r.urgency === "emergency" ? "bg-red-50 text-red-700" : "bg-slate-50 text-slate-600"}>{r.urgency}</Badge>}
-                <Badge className={r.checkedInAt ? "bg-emerald-50 text-emerald-700" : "bg-slate-50 text-slate-600"}>{r.checkedInAt ? "وصل" : STATUS_AR[r.status] ?? r.status}</Badge>
+                {r.urgency && <Badge className={r.urgency === "urgent" || r.urgency === "emergency" ? "bg-red-50 text-red-700" : "bg-page text-muted"}>{r.urgency}</Badge>}
+                <Badge className={r.checkedInAt ? "bg-emerald-50 text-emerald-700" : "bg-page text-muted"}>{r.checkedInAt ? "وصل" : STATUS_AR[r.status] ?? r.status}</Badge>
                 {!r.checkedInAt && ["scheduled", "confirmed"].includes(r.status) && date === clinicToday() && (
                   <Button variant="secondary" onClick={() => act(`/api/clinic/appointments/${r.id}/check-in`, { method: "POST" })}><CheckCircle2 className="w-4 h-4" />وصل</Button>
                 )}

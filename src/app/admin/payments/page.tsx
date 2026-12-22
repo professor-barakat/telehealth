@@ -2,6 +2,7 @@
 
 // T-070: payments and refunds. Shows what was paid for, never clinical content.
 import React, { useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { Wallet } from "lucide-react";
 import { api, useApi } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
@@ -32,13 +33,14 @@ function Refund({ p, done }: { p: Pay; done: () => void }) {
 }
 
 export default function AdminPayments() {
+  const { t } = useLang();
   const { data, error, loading, reload } = useApi<Pay[]>("/api/payments");
   const total = (data ?? []).filter((p) => ["paid", "partially_refunded"].includes(p.status)).reduce((s, p) => s + p.amountPiasters - p.refundedPiasters, 0) / 100;
   return (
     <div className="space-y-6">
-      <PageHeader title="Payments" subtitle={`Money changes state only on a signed gateway callback. Kept after refunds: ${total} EGP.`} />
+      <PageHeader title={t("Payments", "المدفوعات")} subtitle={`Money changes state only on a signed gateway callback. Kept after refunds: ${total} EGP.`} />
       <ErrorBox error={error} />
-      <Card title="Latest payments" icon={<Wallet className="w-4 h-4 text-brand-600" />}>
+      <Card title={t("Latest payments", "آخر المدفوعات")} icon={<Wallet className="w-4 h-4 text-brand-600" />}>
         {loading ? <Loading /> : !data?.length ? <Empty>No payments yet.</Empty> : (
           <div className="divide-y divide-slate-100">
             {data.map((p) => (
@@ -46,8 +48,8 @@ export default function AdminPayments() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge className={COLOR[p.status]}>{p.status.replace("_", " ")}</Badge>
                   <b>{p.amountPiasters / 100} EGP</b>
-                  {p.refundedPiasters > 0 && <span className="text-slate-500">refunded {p.refundedPiasters / 100}</span>}
-                  <span className="text-slate-500">{p.kind.replace("_", " ")} · {p.provider}{p.providerRef ? ` · ${p.providerRef}` : ""} · {formatDate(p.createdAt)}</span>
+                  {p.refundedPiasters > 0 && <span className="text-muted">refunded {p.refundedPiasters / 100}</span>}
+                  <span className="text-muted">{p.kind.replace("_", " ")} · {p.provider}{p.providerRef ? ` · ${p.providerRef}` : ""} · {formatDate(p.createdAt)}</span>
                 </div>
                 {["paid", "partially_refunded"].includes(p.status) && <Refund p={p} done={reload} />}
               </div>

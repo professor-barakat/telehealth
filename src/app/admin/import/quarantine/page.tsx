@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import Link from "next/link";
 import { ArrowLeft, Check, Trash2 } from "lucide-react";
 import { api } from "@/components/admin/import/api";
@@ -20,6 +21,7 @@ function rawSummary(raw: Record<string, unknown>): string {
 }
 
 export default function QuarantinePage() {
+  const { t } = useLang();
   const [items, setItems] = useState<Item[]>([]);
   const [status, setStatus] = useState("pending");
   const [error, setError] = useState<string | null>(null);
@@ -43,42 +45,42 @@ export default function QuarantinePage() {
   return (
     <div className="space-y-6 max-w-6xl">
       <div>
-        <Link href="/admin/import" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="w-4 h-4" /> Migration wizard</Link>
-        <h1 className="text-2xl font-bold text-slate-900 mt-1">Quarantine</h1>
-        <p className="text-sm text-slate-500">Rows that failed validation or need a human decision. Fix them at the source and re-import, then mark them resolved.
+        <Link href="/admin/import" className="inline-flex items-center gap-1 text-sm text-muted hover:text-slate-800"><ArrowLeft className="w-4 h-4" /> Migration wizard</Link>
+        <h1 className="text-xl sm:text-2xl font-bold text-ink mt-1">{t("Quarantine", "سجلات محجوزة للمراجعة")}</h1>
+        <p className="text-sm text-muted">Rows that failed validation or need a human decision. Fix them at the source and re-import, then mark them resolved.
           <span className="block" dir="rtl">الصفوف اللي اترفضت أو محتاجة قرار. صلّحها في الملف الأصلي واعمل import تاني، وبعدين علّمها إنها اتحلت.</span></p>
       </div>
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
       <div className="flex gap-2">
         {["pending", "resolved", "discarded"].map((s) => (
-          <button key={s} onClick={() => setStatus(s)} className={`px-3 py-1.5 rounded-lg text-sm border ${status === s ? "bg-slate-800 text-white border-slate-800" : "bg-white border-slate-200"}`}>{s}</button>
+          <button key={s} onClick={() => setStatus(s)} className={`px-3 py-1.5 rounded-lg text-sm border ${status === s ? "bg-slate-800 text-white border-slate-800" : "bg-white border-line"}`}>{s}</button>
         ))}
       </div>
-      <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+      <div className="bg-white rounded-2xl border border-line overflow-x-auto">
         <table className="min-w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs text-slate-600">
+          <thead className="bg-page text-left text-xs text-muted">
             <tr><th className="px-4 py-2">Source</th><th className="px-4 py-2">Row</th><th className="px-4 py-2">Data</th><th className="px-4 py-2">Reason</th><th className="px-4 py-2"></th></tr>
           </thead>
           <tbody>
             {items.map((it) => (
               <tr key={it.id} className="border-t border-slate-100 align-top">
-                <td className="px-4 py-3"><div className="text-slate-800">{it.batch.hospital.name}</div><div className="text-xs text-slate-500">{it.batch.fileName} · {formatDateTime(it.createdAt)}</div></td>
-                <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{it.kind} #{it.rowIndex}</td>
+                <td className="px-4 py-3"><div className="text-slate-800">{it.batch.hospital.name}</div><div className="text-xs text-muted">{it.batch.fileName} · {formatDateTime(it.createdAt)}</div></td>
+                <td className="px-4 py-3 text-muted whitespace-nowrap">{it.kind} #{it.rowIndex}</td>
                 <td className="px-4 py-3 text-slate-800 max-w-xs" dir="auto">{rawSummary(it.raw)}</td>
                 <td className="px-4 py-3 text-slate-700 max-w-md" dir="rtl">{it.reason}</td>
                 <td className="px-4 py-3 text-right whitespace-nowrap">
                   {it.status === "pending" ? (
                     <div className="inline-flex gap-1">
                       <button onClick={() => setItemStatus(it.id, "resolved")} className="inline-flex items-center gap-1 px-2 py-1 rounded border border-emerald-200 text-emerald-700 text-xs"><Check className="w-3 h-3" /> Resolved</button>
-                      <button onClick={() => setItemStatus(it.id, "discarded")} className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-200 text-slate-600 text-xs"><Trash2 className="w-3 h-3" /> Discard</button>
+                      <button onClick={() => setItemStatus(it.id, "discarded")} className="inline-flex items-center gap-1 px-2 py-1 rounded border border-line text-muted text-xs"><Trash2 className="w-3 h-3" /> Discard</button>
                     </div>
                   ) : (
-                    <button onClick={() => setItemStatus(it.id, "pending")} className="px-2 py-1 rounded border border-slate-200 text-xs">Reopen</button>
+                    <button onClick={() => setItemStatus(it.id, "pending")} className="px-2 py-1 rounded border border-line text-xs">Reopen</button>
                   )}
                 </td>
               </tr>
             ))}
-            {!items.length && <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-500">Nothing here.</td></tr>}
+            {!items.length && <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">Nothing here.</td></tr>}
           </tbody>
         </table>
       </div>

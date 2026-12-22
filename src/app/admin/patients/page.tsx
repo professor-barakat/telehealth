@@ -2,6 +2,7 @@
 
 // T-090: review likely duplicate patient records. Shows identity facts only, never clinical content.
 import React, { useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { GitMerge } from "lucide-react";
 import { api, useApi } from "@/lib/api";
 import { Badge, Button, Card, Empty, ErrorBox, Loading, PageHeader, inputCls } from "@/components/ui";
@@ -11,13 +12,13 @@ interface Pair { a: P; b: P; score: number; decision: "same" | "review"; reasons
 
 function Person({ p, keep, onKeep }: { p: P; keep: boolean; onKeep: () => void }) {
   return (
-    <label className={`flex-1 rounded-lg border p-3 text-sm cursor-pointer ${keep ? "border-brand-500 bg-brand-50" : "border-slate-200"}`}>
+    <label className={`flex-1 rounded-lg border p-3 text-sm cursor-pointer ${keep ? "border-brand-500 bg-brand-50" : "border-line"}`}>
       <div className="flex items-center gap-2">
         <input type="radio" checked={keep} onChange={onKeep} />
         <b dir="auto">{p.name}</b>
         {keep && <Badge className="bg-brand-100 text-brand-800">keep</Badge>}
       </div>
-      <div className="mt-1 text-slate-600 space-y-0.5">
+      <div className="mt-1 text-muted space-y-0.5">
         <div>Born {p.dateOfBirth} · {p.gender}</div>
         <div>National ID {p.nationalId ?? "—"} · Mobile {p.phone ?? "—"}</div>
         <div>On the platform since {p.since} · {p.hospitals} hospital record{p.hospitals === 1 ? "" : "s"}</div>
@@ -62,12 +63,13 @@ function PairRow({ pair, done }: { pair: Pair; done: () => void }) {
 }
 
 export default function AdminPatients() {
+  const { t } = useLang();
   const { data, error, loading, reload } = useApi<Pair[]>("/api/admin/mpi/duplicates");
   return (
     <div className="space-y-6">
-      <PageHeader title="Duplicate patients" subtitle="Records that look like the same person. Merging moves every visit, result and prescription to the kept record and switches the other account off. It can't be undone from here." />
+      <PageHeader title={t("Duplicate patients", "ملفات مرضى مكررة")} subtitle={t("Records that look like the same person. Merging moves every visit, result and prescription to the kept record and switches the other account off. It can't be undone from here.", "ملفات شكلها لنفس الشخص. الدمج بينقل كل الزيارات والنتايج والروشتات للملف اللي هيفضل ويقفل التاني، ومينفعش يترجع من هنا.")} />
       <ErrorBox error={error} />
-      <Card title="Possible duplicates" icon={<GitMerge className="w-4 h-4 text-brand-600" />}>
+      <Card title={t("Possible duplicates", "ملفات ممكن تكون مكررة")} icon={<GitMerge className="w-4 h-4 text-brand-600" />}>
         {loading ? <Loading /> : !data?.length ? <Empty>No likely duplicates right now.</Empty> : (
           <div className="divide-y divide-slate-100">{data.map((p) => <PairRow key={`${p.a.id}|${p.b.id}`} pair={p} done={reload} />)}</div>
         )}

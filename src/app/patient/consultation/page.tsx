@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import Link from "next/link";
 import { ShieldCheck, Mic, MicOff, MessageSquare } from "lucide-react";
 import { api, useApi, useQueryParam } from "@/lib/api";
@@ -18,6 +19,7 @@ interface State {
 }
 
 export default function PatientConsultationPage() {
+  const { t } = useLang();
   const q = useQueryParam("appointment");
   const apts = useApi<Apt[]>("/api/appointments");
   const joinable = (apts.data ?? []).filter((a) => ["scheduled", "confirmed", "in-progress"].includes(a.status));
@@ -47,14 +49,14 @@ export default function PatientConsultationPage() {
   if (!id) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Video Consultation · الكشف أونلاين" subtitle="اختار الميعاد اللي عايز تدخله" />
+        <PageHeader title={t("Video visit", "الكشف أونلاين")} subtitle={t("Pick the appointment you want to join", "اختار الميعاد اللي عايز تدخله")} />
         <Card>
           {apts.loading ? <Loading /> : !joinable.length ? <Empty>مفيش مواعيد. <Link className="text-brand-600" href="/patient/appointments">احجز</Link></Empty> : (
             <div className="divide-y divide-slate-100">
               {joinable.map((a) => (
-                <div key={a.id} className="py-3 flex items-center justify-between">
-                  <div><p className="font-medium text-slate-900">{a.doctorName}</p><p className="text-xs text-slate-500">{a.doctorSpecialty} · {formatDateTime(a.scheduledAt)}</p></div>
-                  <Button onClick={() => setId(a.id)}>Join</Button>
+                <div key={a.id} className="py-3 flex items-center justify-between gap-3">
+                  <div><p className="font-bold text-ink">{a.doctorName}</p><p className="text-[13px] text-muted">{a.doctorSpecialty} · {formatDateTime(a.scheduledAt)}</p></div>
+                  <Button onClick={() => setId(a.id)}>{t("Join", "ادخل غرفة الانتظار")}</Button>
                 </div>
               ))}
             </div>
@@ -68,8 +70,8 @@ export default function PatientConsultationPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`Consultation with ${state.appointment.doctorName}`} subtitle={`${state.appointment.doctorSpecialty} · ${formatDateTime(state.appointment.scheduledAt)} · status: ${state.consultation.status}`} />
-      <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" dir="rtl">
+      <PageHeader title={`${t("Visit with", "كشف مع")} ${state.appointment.doctorName}`} subtitle={`${state.appointment.doctorSpecialty} | ${formatDateTime(state.appointment.scheduledAt)}`} />
+      <div className="rounded-2xl border border-[#C7CBFB] bg-[#F3F4FF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" dir="rtl">
         <div className="flex items-start gap-2">
           <ShieldCheck className="w-5 h-5 text-indigo-600 mt-0.5" />
           <div>
@@ -79,22 +81,22 @@ export default function PatientConsultationPage() {
         </div>
         <Button variant={consent ? "secondary" : "ai"} onClick={() => setConsent(!consent)}>{consent ? "إلغاء الموافقة" : "أوافق"}</Button>
       </div>
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-3">
           <VideoPanel jitsiDomain={state.video.jitsiDomain} room={state.video.room} displayName={state.appointment.patientName} />
           {consent && state.consultation.status !== "completed" && (
             <div className="flex items-center gap-3">
               {speech.supported ? (
-                <Button variant="secondary" onClick={speech.listening ? speech.stop : speech.start}>{speech.listening ? <><MicOff className="w-4 h-4 text-rose-600" />Stop transcribing my mic</> : <><Mic className="w-4 h-4" />Transcribe my mic</>}</Button>
-              ) : <span className="text-xs text-slate-500">Live transcription needs Chrome/Edge.</span>}
-              {speech.interim && <span className="text-xs text-slate-500 truncate">{speech.interim}</span>}
+                <Button variant="secondary" onClick={speech.listening ? speech.stop : speech.start}>{speech.listening ? <><MicOff className="w-4 h-4 text-rose-600" />{t("Stop transcribing my mic", "وقّف تفريغ المايك")}</> : <><Mic className="w-4 h-4" />{t("Transcribe my mic", "فرّغ كلامي من المايك")}</>}</Button>
+              ) : <span className="text-xs text-muted">{t("Live transcription needs Chrome/Edge.", "التفريغ المباشر محتاج متصفح Chrome أو Edge.")}</span>}
+              {speech.interim && <span className="text-xs text-muted truncate">{speech.interim}</span>}
             </div>
           )}
         </div>
-        <Card title="Transcript" icon={<MessageSquare className="w-4 h-4 text-brand-600" />}>
-          {!consent ? <Empty>Transcription is off.</Empty> : !state.segments.length ? <Empty>Nothing yet.</Empty> : (
+        <Card title={t("Transcript", "نص المكالمة")} icon={<MessageSquare className="w-4 h-4 text-brand-600" />}>
+          {!consent ? <Empty>{t("Transcription is off.", "التفريغ مقفول.")}</Empty> : !state.segments.length ? <Empty>{t("Nothing yet.", "لسه مفيش كلام.")}</Empty> : (
             <div className="space-y-2 max-h-96 overflow-y-auto" dir="auto">
-              {state.segments.map((s) => <div key={s.id} className={s.speaker === "doctor" ? "bg-brand-50 p-2 rounded-lg text-sm" : "bg-slate-100 p-2 rounded-lg text-sm"}><b className="text-xs capitalize">{s.speaker}: </b>{s.text}</div>)}
+              {state.segments.map((s) => <div key={s.id} className={s.speaker === "doctor" ? "bg-brand-50 p-2 rounded-lg text-sm" : "bg-page p-2 rounded-lg text-sm"}><b className="text-xs capitalize">{s.speaker === "doctor" ? t("Doctor", "الدكتور") : t("You", "أنت")}: </b>{s.text}</div>)}
             </div>
           )}
         </Card>

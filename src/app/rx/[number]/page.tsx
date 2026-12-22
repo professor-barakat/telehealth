@@ -10,9 +10,9 @@ async function VerifyRx({ params, searchParams }: { params: Promise<{ number: st
   const r = await verifyPrescription(decodeURIComponent(number), c ?? "");
   const ok = r.valid && r.status === "active";
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-6" dir="rtl">
-      <div className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-        <h1 className="text-xl font-bold text-slate-900">التحقق من روشتة إلكترونية</h1>
+    <main className="min-h-screen bg-page flex items-center justify-center p-6" dir="rtl">
+      <div className="w-full max-w-lg bg-white rounded-2xl border border-line p-6 space-y-4">
+        <h1 className="text-xl font-bold text-ink">التحقق من روشتة إلكترونية</h1>
         {!r.valid ? (
           <p className="rounded-lg bg-rose-50 border border-rose-200 p-4 text-rose-900">
             {"tampered" in r && r.tampered ? "الروشتة دي اتعدّل فيها بعد ما الدكتور وقّعها. متتصرفش بيها." : "مش لاقيين روشتة بالرقم والكود دول. اتأكد من الرقم المكتوب على الورقة."}
@@ -23,10 +23,10 @@ async function VerifyRx({ params, searchParams }: { params: Promise<{ number: st
               {ok ? "الروشتة سليمة وموقّعة من الدكتور." : "الروشتة دي اتلغت من الدكتور."}
             </p>
             <dl className="grid grid-cols-2 gap-2 text-sm">
-              <dt className="text-slate-500">رقم الروشتة</dt><dd dir="ltr" className="text-start">{r.number}</dd>
-              <dt className="text-slate-500">التاريخ</dt><dd>{new Date(r.issuedAt).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</dd>
-              <dt className="text-slate-500">الدكتور</dt><dd>{r.doctor.name} · {r.doctor.specialty} · ترخيص {r.doctor.licenseNumber}</dd>
-              <dt className="text-slate-500">المريض</dt><dd dir="ltr" className="text-start">{r.patientInitials}</dd>
+              <dt className="text-muted">رقم الروشتة</dt><dd dir="ltr" className="text-start">{r.number}</dd>
+              <dt className="text-muted">التاريخ</dt><dd>{new Date(r.issuedAt).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</dd>
+              <dt className="text-muted">الدكتور</dt><dd>{r.doctor.name} · {r.doctor.specialty} · ترخيص {r.doctor.licenseNumber}</dd>
+              <dt className="text-muted">المريض</dt><dd dir="ltr" className="text-start">{r.patientInitials}</dd>
             </dl>
             <ul className="divide-y divide-slate-100 text-sm" dir="ltr">
               {r.items.map((i, k) => <li key={k} className="py-2"><b>{i.medication}</b> {i.dosage} · {i.frequency} · {i.durationDays} days</li>)}

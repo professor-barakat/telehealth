@@ -2,6 +2,7 @@
 // T-167: monthly hospital report. Pick a month, read it here, download it as Excel,
 // or print it (the browser's "Save as PDF" makes the PDF; the menu and header are hidden in print).
 import React, { useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { Download, Printer } from "lucide-react";
 import { useApi } from "@/lib/api";
 import { clinicToday } from "@/lib/time";
@@ -22,10 +23,11 @@ interface Report {
 const egp = (n: number) => n.toLocaleString("en-EG", { maximumFractionDigits: 2 });
 
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
-  return <div className="rounded-lg border border-slate-200 p-3"><p className="text-xs text-slate-500">{label}</p><p className="text-lg font-semibold">{value}</p></div>;
+  return <div className="rounded-lg border border-line p-3"><p className="text-xs text-muted">{label}</p><p className="text-lg font-semibold">{value}</p></div>;
 }
 
 export default function MonthlyReportPage() {
+  const { t } = useLang();
   const [month, setMonth] = useState(clinicToday().slice(0, 7));
   const r = useApi<Report>(`/api/admin/reports/monthly?month=${month}`);
   const d = r.data;
@@ -33,9 +35,9 @@ export default function MonthlyReportPage() {
 
   return (
     <div className="space-y-6" data-print="page">
-      <PageHeader title="Monthly report · التقرير الشهري" subtitle={d ? `${d.from} to ${d.to}` : "Appointments, labs, imaging, money and doctors for one month"}>
+      <PageHeader title={t("Monthly report", "التقرير الشهري")} subtitle={d ? `${d.from} to ${d.to}` : "Appointments, labs, imaging, money and doctors for one month"}>
         <div className="flex flex-wrap items-end gap-2" data-print="hide">
-          <Field label="Month"><input type="month" className={inputCls} value={month} max={clinicToday().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} /></Field>
+          <Field label={t("Month", "الشهر")}><input type="month" className={inputCls} value={month} max={clinicToday().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} /></Field>
           <a href={`/api/admin/reports/monthly?month=${month}&format=xlsx`}><Button variant="secondary" type="button"><Download className="w-4 h-4" />Excel</Button></a>
           <Button type="button" onClick={() => window.print()}><Printer className="w-4 h-4" />Print / PDF</Button>
         </div>
@@ -43,7 +45,7 @@ export default function MonthlyReportPage() {
       <ErrorBox error={r.error} />
       {r.loading ? <Loading /> : !d ? null : (
         <>
-          <Card title="Summary">
+          <Card title={t("Summary", "الملخص")}>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <Stat label="Appointments" value={d.kpis.appointments.total} />
               <Stat label="Completed" value={d.kpis.appointments.completed} />
@@ -55,12 +57,12 @@ export default function MonthlyReportPage() {
               <Stat label="Net revenue (EGP)" value={egp(d.kpis.revenue.netEgp)} />
             </div>
           </Card>
-          <Card title="Doctors">
+          <Card title={t("Doctors", "الأطباء")}>
             {!d.doctors.length ? <Empty>No appointments this month.</Empty> : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <caption className="sr-only">Appointments per doctor</caption>
-                  <thead><tr className="text-start text-xs text-slate-500 border-b border-slate-200">{["Doctor", "Specialty", "Booked", "Completed", "No-show", "Cancelled", "No-show %", "Rating"].map((h) => <th key={h} scope="col" className="py-2 pe-3 text-start font-medium">{h}</th>)}</tr></thead>
+                  <thead><tr className="text-start text-xs text-muted border-b border-line">{["Doctor", "Specialty", "Booked", "Completed", "No-show", "Cancelled", "No-show %", "Rating"].map((h) => <th key={h} scope="col" className="py-2 pe-3 text-start font-medium">{h}</th>)}</tr></thead>
                   <tbody className="divide-y divide-slate-100">
                     {d.doctors.map((x) => <tr key={x.doctor}><td className="py-1.5 pe-3">{x.doctor}</td><td className="pe-3">{x.specialty}</td><td className="pe-3">{x.booked}</td><td className="pe-3">{x.completed}</td><td className="pe-3">{x.noShow}</td><td className="pe-3">{x.cancelled}</td><td className="pe-3">{x.noShowRate}</td><td>{x.rating ?? "—"}</td></tr>)}
                   </tbody>
@@ -68,11 +70,11 @@ export default function MonthlyReportPage() {
               </div>
             )}
           </Card>
-          <Card title="Weeks">
+          <Card title={t("Weeks", "الأسابيع")}>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <caption className="sr-only">Appointments and money per week</caption>
-                <thead><tr className="text-xs text-slate-500 border-b border-slate-200">{["Week of", "Booked", "Completed", "Cancelled", "No-show", "Paid (EGP)"].map((h) => <th key={h} scope="col" className="py-2 pe-3 text-start font-medium">{h}</th>)}</tr></thead>
+                <thead><tr className="text-xs text-muted border-b border-line">{["Week of", "Booked", "Completed", "Cancelled", "No-show", "Paid (EGP)"].map((h) => <th key={h} scope="col" className="py-2 pe-3 text-start font-medium">{h}</th>)}</tr></thead>
                 <tbody className="divide-y divide-slate-100">
                   {d.kpis.appointments.series.map((w, i) => <tr key={w.bucket}><td className="py-1.5 pe-3">{w.bucket}</td><td className="pe-3">{w.booked}</td><td className="pe-3">{w.completed}</td><td className="pe-3">{w.cancelled}</td><td className="pe-3">{w.noShow}</td><td>{egp(d.kpis.revenue.series[i]?.paidEgp ?? 0)}</td></tr>)}
                 </tbody>

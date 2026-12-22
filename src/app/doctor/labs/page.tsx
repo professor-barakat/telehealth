@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { FlaskConical, Send } from "lucide-react";
 import { api, useApi, useQueryParam } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,7 @@ import type { LabOrderView } from "@/components/labs/types";
 interface Pt { id: string; name: string; age: number }
 
 export default function DoctorLabsPage() {
+  const { t } = useLang();
   const q = useQueryParam("patient");
   const patients = useApi<Pt[]>("/api/doctor/patients");
   const codes = useApi<{ code: string; name: string; unit: string }[]>("/api/labs/test-codes");
@@ -32,10 +34,10 @@ export default function DoctorLabsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Lab Orders" subtitle="Order tests; the patient chooses the lab and a home or in-lab sample. Results land in the record as verified, LOINC-coded observations." />
-      <Card title="New order" icon={<FlaskConical className="w-4 h-4 text-brand-600" />}>
+      <PageHeader title={t("Lab Orders", "طلب تحاليل")} subtitle={t("Order tests; the patient chooses the lab and a home or in-lab sample. Results land in the record as verified, LOINC-coded observations.", "اطلب التحاليل، والمريض يختار المعمل وسحب العينة في البيت أو المعمل. النتايج بتنزل في الملف بشكل موثّق.")} />
+      <Card title={t("New order", "طلب جديد")} icon={<FlaskConical className="w-4 h-4 text-brand-600" />}>
         <div className="grid sm:grid-cols-2 gap-3 mb-4">
-          <Field label="Patient">
+          <Field label={t("Patient", "المريض")}>
             <select className={inputCls} value={pid} onChange={(e) => setPatientId(e.target.value)}>
               <option value="">Select…</option>
               {(patients.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name} ({p.age})</option>)}
@@ -46,7 +48,7 @@ export default function DoctorLabsPage() {
         {codes.loading ? <Loading /> : (
           <div className="flex flex-wrap gap-2 mb-4">{(codes.data ?? []).map((c) => (
             <button key={c.code} type="button" onClick={() => setPicked((p) => p.includes(c.code) ? p.filter((x) => x !== c.code) : [...p, c.code])}
-              className={cn("px-3 py-1.5 rounded-full border text-xs", picked.includes(c.code) ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200")}>{c.name}</button>
+              className={cn("px-3 py-1.5 rounded-full border text-xs", picked.includes(c.code) ? "bg-brand-600 text-white border-brand-600" : "bg-white border-line")}>{c.name}</button>
           ))}</div>
         )}
         <ErrorBox error={err} />

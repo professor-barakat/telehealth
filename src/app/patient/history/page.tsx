@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { History, Pill, Activity, Plus, AlertTriangle } from "lucide-react";
 import { api, useApi } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
@@ -18,6 +19,7 @@ interface Obs { observations: { id: string; code: string; value: number; takenAt
 const SELF_LOG = ["bp_systolic", "bp_diastolic", "heart_rate", "glucose", "temperature", "spo2", "weight"];
 
 export default function PatientHistoryPage() {
+  const { t } = useLang();
   const hist = useApi<HistoryData>("/api/patient/history");
   const me = useApi<{ patientId: string }>("/api/patient/overview");
   const obs = useApi<Obs>(me.data ? `/api/patients/${me.data.patientId}/observations` : null);
@@ -38,7 +40,7 @@ export default function PatientHistoryPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Medical History · سجلي الطبي" subtitle="زياراتك اللي الدكتور وقّعها، روشتاتك، ومتابعة قراءاتك." />
+      <PageHeader title={t("My medical file", "ملفي الطبي")} subtitle="زياراتك اللي الدكتور وقّعها، روشتاتك، ومتابعة قراءاتك." />
 
       <Card title="قراءاتي (ضغط، سكر، نبض…)" icon={<Activity className="w-4 h-4 text-brand-600" />}>
         {obs.data?.alerts.length ? (
@@ -65,17 +67,17 @@ export default function PatientHistoryPage() {
           <div className="space-y-5" dir="rtl">
             {hist.data.visits.map((v) => (
               <div key={v.id} className="border-b last:border-0 border-slate-100 pb-4">
-                <p className="text-sm font-semibold text-slate-900">{v.doctorName} · {v.specialty}</p>
-                <p className="text-xs text-slate-500 mb-2" dir="ltr">{formatDate(v.date)}</p>
+                <p className="text-sm font-semibold text-ink">{v.doctorName} · {v.specialty}</p>
+                <p className="text-xs text-muted mb-2" dir="ltr">{formatDate(v.date)}</p>
                 {v.summary ? (
                   <div className="space-y-2 text-sm text-slate-800">
                     <p className="leading-relaxed">{v.summary.summaryAr}</p>
                     {v.summary.medicationsAr.length > 0 && <div><p className="font-medium">الأدوية:</p><ul className="list-disc ps-5">{v.summary.medicationsAr.map((m, i) => <li key={i}>{m}</li>)}</ul></div>}
                     {v.summary.warningSignsAr.length > 0 && <div className="rounded-lg bg-rose-50 border border-rose-200 p-2 text-rose-900"><p className="font-medium">امتى تروح الطوارئ:</p><ul className="list-disc ps-5">{v.summary.warningSignsAr.map((m, i) => <li key={i}>{m}</li>)}</ul></div>}
                     {v.summary.followUpAr && <p><b>المتابعة:</b> {v.summary.followUpAr}</p>}
-                    <p className="text-[11px] text-slate-500">ملخص مبسّط اتعمل بالذكاء الاصطناعي من ملاحظات الدكتور الموقّعة.</p>
+                    <p className="text-[11px] text-muted">ملخص مبسّط اتعمل بالذكاء الاصطناعي من ملاحظات الدكتور الموقّعة.</p>
                   </div>
-                ) : v.note ? <p className="text-sm text-slate-700" dir="ltr">{v.note.assessment}</p> : <p className="text-sm text-slate-500">لسه الدكتور ما وقّعش الملاحظات.</p>}
+                ) : v.note ? <p className="text-sm text-slate-700" dir="ltr">{v.note.assessment}</p> : <p className="text-sm text-muted">لسه الدكتور ما وقّعش الملاحظات.</p>}
               </div>
             ))}
           </div>
@@ -87,7 +89,7 @@ export default function PatientHistoryPage() {
           <div className="space-y-4">
             {hist.data.prescriptions.map((r) => (
               <div key={r.id}>
-                <p className="text-xs text-slate-500">{formatDate(r.date)} · {r.doctorName} · <a href={`/print/rx/${r.id}`} target="_blank" className="text-brand-600">طباعة / PDF</a></p>
+                <p className="text-xs text-muted">{formatDate(r.date)} · {r.doctorName} · <a href={`/print/rx/${r.id}`} target="_blank" className="text-brand-600">طباعة / PDF</a></p>
                 <ul className="text-sm text-slate-800 mt-1 space-y-0.5">{r.items.map((i) => <li key={i.id}>• <b>{i.medication}</b> {i.dosage} — {i.frequency} × {i.durationDays}d{i.instructions ? ` (${i.instructions})` : ""}</li>)}</ul>
               </div>
             ))}

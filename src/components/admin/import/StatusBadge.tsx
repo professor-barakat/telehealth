@@ -6,7 +6,7 @@ export const STATUS_META: Record<RowStatus, { en: string; ar: string; cls: strin
   new: { en: "New", ar: "جديد", cls: "bg-brand-50 text-brand-700 border-brand-200" },
   matched: { en: "Matched", ar: "متطابق", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
   review: { en: "Needs review", ar: "محتاج مراجعة", cls: "bg-amber-50 text-amber-800 border-amber-200" },
-  duplicate: { en: "Skipped", ar: "مكرر / متساب", cls: "bg-slate-100 text-slate-600 border-slate-200" },
+  duplicate: { en: "Skipped", ar: "مكرر / متساب", cls: "bg-slate-100 text-muted border-line" },
   rejected: { en: "Rejected", ar: "مرفوض", cls: "bg-red-50 text-red-700 border-red-200" },
 };
 
@@ -24,7 +24,7 @@ export function BatchStatusBadge({ status }: { status: string }) {
     status === "committed"
       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
       : status === "rolled_back"
-        ? "bg-slate-100 text-slate-600 border-slate-200"
+        ? "bg-slate-100 text-muted border-line"
         : "bg-amber-50 text-amber-800 border-amber-200";
   const label = status === "committed" ? "Imported" : status === "rolled_back" ? "Rolled back" : "Preview (not imported)";
   return <span className={cn("inline-flex px-2 py-0.5 rounded-full text-xs font-medium border", cls)}>{label}</span>;

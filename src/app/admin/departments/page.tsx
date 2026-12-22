@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { Building2, Plus, Stethoscope, X } from "lucide-react";
 import { departments, hospitals, doctors } from "@/lib/mock-data";
 import type { Department } from "@/lib/types";
 
 export default function AdminDepartmentsPage() {
+  const { t } = useLang();
   const [deptList, setDeptList] = useState<Department[]>(departments);
   const [showModal, setShowModal] = useState(false);
   const [name, setName] = useState("");
@@ -37,8 +39,8 @@ export default function AdminDepartmentsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Departments</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-ink">{t("Departments", "العيادات والمواعيد")}</h1>
+          <p className="text-sm text-muted mt-1">
             Manage hospital departments and view assigned medical staff.
           </p>
         </div>
@@ -58,7 +60,7 @@ export default function AdminDepartmentsPage() {
           return (
             <div
               key={dept.id}
-              className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between"
+              className="bg-white rounded-2xl border border-line p-5 shadow-sm flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -70,14 +72,14 @@ export default function AdminDepartmentsPage() {
                     {docCount} {docCount === 1 ? "Doctor" : "Doctors"}
                   </span>
                 </div>
-                <h2 className="mt-4 text-lg font-semibold text-slate-900">
+                <h2 className="mt-4 text-lg font-semibold text-ink">
                   {dept.name}
                 </h2>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-sm text-muted">
                   {dept.description}
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+              <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-muted">
                 Hospital:{" "}
                 <span className="font-medium text-slate-700">
                   {getHospitalName(dept.hospitalId)}
@@ -91,16 +93,16 @@ export default function AdminDepartmentsPage() {
       {/* Add Department Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl border border-slate-200 shadow-lg w-full max-w-md p-6">
+          <div className="bg-white rounded-2xl border border-line shadow-lg w-full max-w-md p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-slate-900">
+              <h2 className="text-lg font-semibold text-ink">
                 Add New Department
               </h2>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
                 aria-label="Close"
-                className="p-1 text-slate-500 hover:text-slate-700"
+                className="p-1 text-muted hover:text-slate-700"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -113,7 +115,7 @@ export default function AdminDepartmentsPage() {
                 <select id="hospital"
                   value={hospitalId}
                   onChange={(e) => setHospitalId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
+                  className="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
                 >
                   {hospitals.map((h) => (
                     <option key={h.id} value={h.id}>
@@ -132,7 +134,7 @@ export default function AdminDepartmentsPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Neurology"
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
+                  className="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
               <div>
@@ -144,14 +146,14 @@ export default function AdminDepartmentsPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Brief description of the department..."
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
+                  className="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50"
+                  className="px-4 py-2 text-sm font-medium text-muted bg-white border border-line rounded-lg hover:bg-page"
                 >
                   Cancel
                 </button>

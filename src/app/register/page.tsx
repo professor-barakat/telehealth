@@ -30,9 +30,9 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6" dir="rtl">
-      <form onSubmit={submit} className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-        <h1 className="text-xl font-bold text-slate-900">إنشاء حساب مريض</h1>
+    <div className="min-h-screen bg-page flex items-center justify-center p-6" dir="rtl">
+      <form onSubmit={submit} className="w-full max-w-lg bg-white rounded-2xl border border-line shadow-sm p-6 space-y-4">
+        <h1 className="text-xl font-bold text-ink">إنشاء حساب مريض</h1>
         <ErrorBox error={error} />
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="الاسم بالكامل"><input className={inputCls} value={f.name} onChange={(e) => set("name", e.target.value)} required /></Field>
@@ -50,7 +50,7 @@ export default function RegisterPage() {
         <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" className="mt-1" checked={f.consentTelehealth} onChange={(e) => set("consentTelehealth", e.target.checked)} required />أوافق على تلقي الرعاية الطبية عن بُعد وعلى سياسة الخصوصية.</label>
         <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" className="mt-1" checked={f.consentAiProcessing} onChange={(e) => set("consentAiProcessing", e.target.checked)} />أوافق على استخدام الذكاء الاصطناعي في ترتيب شكوتي وتلخيص زياراتي (الدكتور هو اللي بيراجع ويقرر دايمًا).</label>
         <Button type="submit" loading={loading} className="w-full"><UserPlus className="w-4 h-4" />إنشاء الحساب</Button>
-        <p className="text-xs text-slate-500 text-center">عندك حساب؟ <Link href="/login" className="text-brand-600 font-medium">سجل دخول</Link></p>
+        <p className="text-xs text-muted text-center">عندك حساب؟ <Link href="/login" className="text-brand-600 font-medium">سجل دخول</Link></p>
       </form>
     </div>
   );

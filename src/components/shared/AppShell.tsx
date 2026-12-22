@@ -291,13 +291,13 @@ function Shell({
               {notifOpen && (
                 <div className="absolute end-0 mt-2 w-[calc(100vw-1.5rem)] max-w-80 max-h-[70vh] sm:max-h-96 overflow-y-auto bg-white border border-line rounded-2xl shadow-lg z-50 divide-y divide-slate-100">
                   {notifs.length === 0 ? (
-                    <p className="p-4 text-sm text-slate-500">{t("common.noNotifications")}</p>
+                    <p className="p-4 text-sm text-muted">{t("common.noNotifications")}</p>
                   ) : (
                     notifs.map((n) => (
                       <div key={n.id} className={cn("p-3", !n.read && "bg-brand-50")}>
-                        <p className="text-sm font-medium text-slate-900">{n.title}</p>
-                        <p className="text-xs text-slate-600 mt-0.5">{n.message}</p>
-                        <p className="text-[10px] text-slate-500 mt-1">{date(n.createdAt)}</p>
+                        <p className="text-sm font-medium text-ink">{n.title}</p>
+                        <p className="text-xs text-muted mt-0.5">{n.message}</p>
+                        <p className="text-[10px] text-muted mt-1">{date(n.createdAt)}</p>
                       </div>
                     ))
                   )}

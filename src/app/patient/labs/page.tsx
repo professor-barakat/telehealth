@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { FlaskConical, Home, Building2, Plus, X } from "lucide-react";
 import { api, useApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -60,13 +61,13 @@ function BookPanel({ order, labs, onDone }: { order: LabOrderView; labs: LabView
 
   return (
     <div className="space-y-4 rounded-lg border border-brand-200 bg-brand-50/40 p-4" dir="rtl">
-      <p className="text-sm font-semibold text-slate-900">اختار المعمل وطريقة سحب العينة</p>
+      <p className="text-sm font-semibold text-ink">اختار المعمل وطريقة سحب العينة</p>
       <div className="grid sm:grid-cols-2 gap-2">
         {options.map((o) => (
           <button key={o.lab.id} type="button" disabled={o.missing.length > 0} onClick={() => { setLabId(o.lab.id); setTime(""); setArea(""); }}
-            className={cn("text-start rounded-lg border p-3 text-sm bg-white disabled:opacity-50", labId === o.lab.id ? "border-brand-500 ring-2 ring-brand-200" : "border-slate-200")}>
+            className={cn("text-start rounded-lg border p-3 text-sm bg-white disabled:opacity-50", labId === o.lab.id ? "border-brand-500 ring-2 ring-brand-200" : "border-line")}>
             <p className="font-semibold">{o.lab.nameAr ?? o.lab.name}</p>
-            <p className="text-xs text-slate-500">{o.lab.address}</p>
+            <p className="text-xs text-muted">{o.lab.address}</p>
             {o.missing.length ? <p className="text-xs text-rose-700">مش بيعمل كل التحاليل</p> : (
               <p className="text-xs text-slate-700 mt-1">التحاليل {o.prices.reduce((a, b) => a + b, 0)} ج{o.home ? ` · زيارة منزلية ${o.lab.homeVisitFeeEgp} ج` : " · في المعمل بس"}</p>
             )}
@@ -85,10 +86,10 @@ function BookPanel({ order, labs, onDone }: { order: LabOrderView; labs: LabView
               <Field label="اليوم"><input type="date" className={inputCls} value={date} min={clinicToday()} onChange={(e) => { setDate(e.target.value); setTime(""); }} /></Field>
               <div className="sm:col-span-2">
                 <span className="block text-xs font-medium text-slate-700 mb-1.5">الميعاد</span>
-                {slots.loading ? <Loading /> : !slots.data?.length ? <p className="text-xs text-slate-500">مفيش زيارات في اليوم ده، جرّب يوم تاني.</p> : (
+                {slots.loading ? <Loading /> : !slots.data?.length ? <p className="text-xs text-muted">مفيش زيارات في اليوم ده، جرّب يوم تاني.</p> : (
                   <div className="flex flex-wrap gap-2">{slots.data.map((s) => (
                     <button key={s.time} type="button" disabled={!s.available} onClick={() => setTime(s.time)}
-                      className={cn("px-3 py-1.5 rounded-lg border text-xs", time === s.time ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200", !s.available && "opacity-40 line-through")}>{s.time}</button>
+                      className={cn("px-3 py-1.5 rounded-lg border text-xs", time === s.time ? "bg-brand-600 text-white border-brand-600" : "bg-white border-line", !s.available && "opacity-40 line-through")}>{s.time}</button>
                   ))}</div>
                 )}
               </div>
@@ -101,7 +102,7 @@ function BookPanel({ order, labs, onDone }: { order: LabOrderView; labs: LabView
               </label>
             </div>
           ) : (
-            <p className="text-xs text-slate-600">روح المعمل في أي وقت في مواعيد العمل. العنوان: {chosen.lab.address} · {chosen.lab.phone}</p>
+            <p className="text-xs text-muted">روح المعمل في أي وقت في مواعيد العمل. العنوان: {chosen.lab.address} · {chosen.lab.phone}</p>
           )}
           {order.items.some((i) => i.fastingHours) && <p className="text-xs text-amber-800">بعض التحاليل محتاجة صيام، شوف عدد الساعات جنب كل تحليل.</p>}
           {total && <p className="text-sm">الإجمالي: <b>{total.total} ج.م</b>{total.fee ? ` (منها ${total.fee} ج زيارة منزلية)` : ""}، الدفع في المعمل أو للمندوب.</p>}
@@ -128,7 +129,7 @@ function NewRequest({ onDone }: { onDone: () => void }) {
       {codes.loading ? <Loading /> : (
         <div className="flex flex-wrap gap-2 mb-4">{(codes.data ?? []).map((c) => (
           <button key={c.code} type="button" onClick={() => setPicked((p) => p.includes(c.code) ? p.filter((x) => x !== c.code) : [...p, c.code])}
-            className={cn("px-3 py-1.5 rounded-full border text-xs", picked.includes(c.code) ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200")}>{c.name}</button>
+            className={cn("px-3 py-1.5 rounded-full border text-xs", picked.includes(c.code) ? "bg-brand-600 text-white border-brand-600" : "bg-white border-line")}>{c.name}</button>
         ))}</div>
       )}
       <ErrorBox error={err} />
@@ -138,6 +139,7 @@ function NewRequest({ onDone }: { onDone: () => void }) {
 }
 
 export default function PatientLabsPage() {
+  const { t } = useLang();
   const orders = useApi<LabOrderView[]>("/api/lab-orders");
   const labs = useApi<LabView[]>("/api/labs");
   const [showNew, setShowNew] = useState(false);
@@ -155,7 +157,7 @@ export default function PatientLabsPage() {
   const list = orders.data ?? [];
   return (
     <div className="space-y-6">
-      <PageHeader title="Lab Tests · تحاليلي" subtitle="اختار المعمل، وسحب العينة يكون في المعمل أو في البيت. النتيجة بتظهر هنا وفي سجلك الطبي.">
+      <PageHeader title={t("Lab tests", "التحاليل")} subtitle="اختار المعمل، وسحب العينة يكون في المعمل أو في البيت. النتيجة بتظهر هنا وفي سجلك الطبي.">
         <Button variant="secondary" onClick={() => setShowNew((s) => !s)}>{showNew ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}طلب جديد</Button>
       </PageHeader>
       {showNew && <NewRequest onDone={() => { setShowNew(false); orders.reload(); }} />}

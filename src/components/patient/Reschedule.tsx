@@ -34,15 +34,15 @@ export function Reschedule({ appointmentId, doctorId, onDone, onCancel }: { appo
 
   const free = (slots ?? []).filter((s) => s.available);
   return (
-    <div dir="rtl" className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-3">
+    <div dir="rtl" className="mt-2 rounded-lg border border-line bg-page p-3 space-y-3">
       <Field label="اختار يوم جديد">
         <input type="date" className={inputCls} min={clinicToday()} value={date} onChange={(e) => { setSlots(null); setDate(e.target.value); }} />
       </Field>
-      {slots === null ? <p className="text-xs text-slate-500">بندور على المواعيد الفاضية...</p> : !free.length ? <p className="text-xs text-slate-600">مفيش مواعيد فاضية اليوم ده. جرب يوم تاني.</p> : (
+      {slots === null ? <p className="text-xs text-muted">بندور على المواعيد الفاضية...</p> : !free.length ? <p className="text-xs text-muted">مفيش مواعيد فاضية اليوم ده. جرب يوم تاني.</p> : (
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="المواعيد الفاضية">
           {free.map((s) => (
             <button key={s.time} type="button" role="radio" aria-checked={time === s.time} onClick={() => setTime(s.time)}
-              className={cn("px-3 py-1.5 rounded-lg text-xs border", time === s.time ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200 hover:bg-slate-100")}>{s.time}</button>
+              className={cn("px-3 py-1.5 rounded-lg text-xs border", time === s.time ? "bg-brand-600 text-white border-brand-600" : "bg-white border-line hover:bg-slate-100")}>{s.time}</button>
           ))}
         </div>
       )}

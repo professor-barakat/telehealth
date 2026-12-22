@@ -43,13 +43,13 @@ function Results({ order, onDone }: { order: LabOrderView; onDone: () => void })
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return (
-    <div className="rounded-lg border border-slate-200 p-3 space-y-2">
+    <div className="rounded-lg border border-line p-3 space-y-2">
       <p className="text-xs font-semibold text-slate-700">Enter results</p>
       {order.items.map((i) => (
         <label key={i.id} className="grid grid-cols-[1fr_8rem_5rem] items-center gap-2 text-sm">
-          <span>{i.name}<span className="text-[11px] text-slate-500"> {i.refLow ?? ""}{i.refLow != null || i.refHigh != null ? "–" : ""}{i.refHigh ?? ""}</span></span>
+          <span>{i.name}<span className="text-[11px] text-muted"> {i.refLow ?? ""}{i.refLow != null || i.refHigh != null ? "–" : ""}{i.refHigh ?? ""}</span></span>
           <input className={inputCls} value={vals[i.id] ?? ""} onChange={(e) => setVals({ ...vals, [i.id]: e.target.value })} />
-          <span className="text-xs text-slate-500">{i.unit ?? ""}</span>
+          <span className="text-xs text-muted">{i.unit ?? ""}</span>
         </label>
       ))}
       <ErrorBox error={err} />
@@ -111,7 +111,7 @@ export default function LabDashboard() {
       />
       <div className="flex flex-wrap gap-2">
         {TABS.filter((t) => kind !== "collector" || ["home_today", "collector_assigned", "on_the_way", "sample_collected"].includes(t.key)).map((t) => (
-          <button key={t.key} onClick={() => setTab(t.key)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium", tab === t.key ? "bg-brand-600 text-white" : "bg-white border border-slate-200 text-slate-600")}>{t.label}</button>
+          <button key={t.key} onClick={() => setTab(t.key)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium", tab === t.key ? "bg-brand-600 text-white" : "bg-white border border-line text-muted")}>{t.label}</button>
         ))}
       </div>
       <ErrorBox error={orders.error ?? err} />

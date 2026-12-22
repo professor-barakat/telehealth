@@ -2,6 +2,7 @@
 
 // T-041 / T-115: organizations on the platform and what each still needs before it goes live.
 import React, { useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { Building2, CheckCircle2, Circle, UserPlus } from "lucide-react";
 import { api, useApi } from "@/lib/api";
 import { Badge, Button, Card, Empty, ErrorBox, Field, Loading, PageHeader, inputCls } from "@/components/ui";
@@ -42,15 +43,15 @@ function OrgRow({ org, done }: { org: Org; done: () => void }) {
   return (
     <div className="py-4 space-y-2 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <b>{org.name}</b>{org.nameAr && <span dir="rtl" className="text-slate-500">{org.nameAr}</span>}
+        <b>{org.name}</b>{org.nameAr && <span dir="rtl" className="text-muted">{org.nameAr}</span>}
         <Badge>{TYPE[org.type]}</Badge><Badge className={COLOR[org.status]}>{org.status}</Badge>
-        <span className="text-xs text-slate-500">{org.type === "lab" ? `${org.counts.tests} tests · ${org.counts.staff} staff` : `${org.counts.patients} patients`}</span>
+        <span className="text-xs text-muted">{org.type === "lab" ? `${org.counts.tests} tests · ${org.counts.staff} staff` : `${org.counts.patients} patients`}</span>
       </div>
       <ul className="grid sm:grid-cols-2 gap-1">
         {org.checklist.map((s) => (
           <li key={s.key} className="flex items-start gap-1.5" title={s.hint}>
-            {s.done ? <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" /> : <Circle className="w-4 h-4 text-slate-500 shrink-0" />}
-            <span>{s.label}{!s.required && <span className="text-slate-500"> (optional)</span>}{!s.done && <span className="block text-xs text-slate-500">{s.hint}</span>}</span>
+            {s.done ? <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" /> : <Circle className="w-4 h-4 text-muted shrink-0" />}
+            <span>{s.label}{!s.required && <span className="text-muted"> (optional)</span>}{!s.done && <span className="block text-xs text-muted">{s.hint}</span>}</span>
           </li>
         ))}
       </ul>
@@ -68,6 +69,7 @@ function OrgRow({ org, done }: { org: Org; done: () => void }) {
 }
 
 export default function Organizations() {
+  const { t } = useLang();
   const { data, error, loading, reload } = useApi<Org[]>("/api/admin/tenants");
   const [f, setF] = useState({ name: "", nameAr: "", type: "lab", city: "" });
   const [err, setErr] = useState<string | null>(null);
@@ -78,18 +80,18 @@ export default function Organizations() {
   };
   return (
     <div className="space-y-6">
-      <PageHeader title="Organizations" subtitle="Hospitals, imaging centers and labs. A new one starts in onboarding and can't take bookings or send data until it goes live. Switching one off stops its API keys at once." />
+      <PageHeader title={t("Organizations", "المستشفيات والمراكز")} subtitle={t("Hospitals, imaging centers and labs. A new one starts in onboarding and can't take bookings or send data until it goes live. Switching one off stops its API keys at once.", "المستشفيات ومراكز الأشعة والمعامل. الجديد بيبدأ في التجهيز ومياخدش حجوزات لحد ما يتفعل، والإيقاف بيقفل مفاتيح الربط فوراً.")} />
       <ErrorBox error={error || err} />
-      <Card title="Add an organization" icon={<Building2 className="w-4 h-4 text-brand-600" />}>
+      <Card title={t("Add an organization", "إضافة مستشفى أو مركز")} icon={<Building2 className="w-4 h-4 text-brand-600" />}>
         <form onSubmit={create} className="grid sm:grid-cols-5 gap-3 items-end">
-          <Field label="Name"><input className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
+          <Field label={t("Name", "الاسم")}><input className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Arabic name"><input className={inputCls} dir="rtl" value={f.nameAr} onChange={(e) => setF({ ...f, nameAr: e.target.value })} /></Field>
-          <Field label="Type"><select className={inputCls} value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}><option value="lab">Lab</option><option value="hospital">Hospital</option><option value="radiology_center">Imaging center</option></select></Field>
+          <Field label={t("Type", "النوع")}><select className={inputCls} value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}><option value="lab">Lab</option><option value="hospital">Hospital</option><option value="radiology_center">Imaging center</option></select></Field>
           <Field label="City"><input className={inputCls} value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></Field>
           <Button type="submit" disabled={f.name.trim().length < 2 || f.city.trim().length < 2}>Add</Button>
         </form>
       </Card>
-      <Card title="All organizations">
+      <Card title={t("All organizations", "كل المستشفيات والمراكز")}>
         {loading ? <Loading /> : !data?.length ? <Empty>None yet.</Empty> : <div className="divide-y divide-slate-100">{data.map((o) => <OrgRow key={o.id} org={o} done={reload} />)}</div>}
       </Card>
     </div>

@@ -15,7 +15,7 @@ export interface ImagingOrderView {
 }
 
 const STATUS_CLS: Record<string, string> = {
-  requested: "bg-brand-100 text-brand-800", done: "bg-amber-100 text-amber-800", reported: "bg-emerald-100 text-emerald-800", cancelled: "bg-slate-100 text-slate-500",
+  requested: "bg-brand-100 text-brand-800", done: "bg-amber-100 text-amber-800", reported: "bg-emerald-100 text-emerald-800", cancelled: "bg-slate-100 text-muted",
 };
 const STATUS_AR: Record<string, string> = { requested: "مطلوب", done: "اتعمل", reported: "التقرير جاهز", cancelled: "ملغي" };
 
@@ -26,7 +26,7 @@ export function WarningList({ warnings }: { warnings: ImagingWarning[] }) {
     // eslint-disable-next-line jsx-a11y/no-redundant-roles
     <ul className="space-y-1" role="list">
       {warnings.map((w) => (
-        <li key={w.code} className={cn("text-sm flex items-start gap-1.5", w.level === "high" ? "text-red-700 font-semibold" : w.level === "caution" ? "text-amber-800" : "text-slate-600")}>
+        <li key={w.code} className={cn("text-sm flex items-start gap-1.5", w.level === "high" ? "text-red-700 font-semibold" : w.level === "caution" ? "text-amber-800" : "text-muted")}>
           <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden />
           <span>{w.message}</span>
         </li>
@@ -73,7 +73,7 @@ export function DoctorImagingOrders({ patientId, studies }: { patientId: string;
       actions={!open && <Button variant="secondary" className="!px-2 !py-1 text-xs" onClick={() => setOpen(true)}><Plus className="w-3.5 h-3.5" />Order imaging</Button>}>
       <ErrorBox error={err ?? list.error} />
       {open && (
-        <form onSubmit={submit} className="mb-4 rounded-lg border border-slate-200 p-3 space-y-3">
+        <form onSubmit={submit} className="mb-4 rounded-lg border border-line p-3 space-y-3">
           <div className="grid sm:grid-cols-3 gap-3">
             <Field label="Modality"><select className={inputCls} value={form.modality} onChange={(e) => set({ modality: e.target.value as Modality })}>{IMAGING_MODALITIES.map((m) => <option key={m} value={m}>{MODALITY_LABEL[m].en} ({m})</option>)}</select></Field>
             <Field label="Body part"><input className={inputCls} value={form.bodyPart} onChange={(e) => set({ bodyPart: e.target.value })} required minLength={2} maxLength={120} placeholder="e.g. Chest, Left knee" /></Field>
@@ -93,13 +93,13 @@ export function DoctorImagingOrders({ patientId, studies }: { patientId: string;
           {list.data.map((o) => (
             <div key={o.id} className="py-2 text-sm space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p><b>{MODALITY_LABEL[o.modality]?.en ?? o.modality}</b> · {o.bodyPart}{o.contrast && " · contrast"} <span className="text-xs text-slate-500">{o.number} · {formatDate(o.createdAt)}</span>{o.urgency === "urgent" && <Badge className="ms-2 bg-red-100 text-red-800">urgent</Badge>}</p>
+                <p><b>{MODALITY_LABEL[o.modality]?.en ?? o.modality}</b> · {o.bodyPart}{o.contrast && " · contrast"} <span className="text-xs text-muted">{o.number} · {formatDate(o.createdAt)}</span>{o.urgency === "urgent" && <Badge className="ms-2 bg-red-100 text-red-800">urgent</Badge>}</p>
                 <Badge className={STATUS_CLS[o.status]}>{o.status}</Badge>
               </div>
-              <p className="text-xs text-slate-600">{o.clinicalQuestion}</p>
+              <p className="text-xs text-muted">{o.clinicalQuestion}</p>
               <WarningList warnings={o.warnings} />
-              {o.study && <p className="text-xs text-slate-600">Study: {o.study.description ?? o.modality} · {formatDate(o.study.studyDate)}{o.study.reportText && <> · Report: {o.study.reportText}</>}</p>}
-              {o.cancelReason && <p className="text-xs text-slate-500">Cancelled: {o.cancelReason}</p>}
+              {o.study && <p className="text-xs text-muted">Study: {o.study.description ?? o.modality} · {formatDate(o.study.studyDate)}{o.study.reportText && <> · Report: {o.study.reportText}</>}</p>}
+              {o.cancelReason && <p className="text-xs text-muted">Cancelled: {o.cancelReason}</p>}
               {o.status === "requested" && (
                 <div className="flex flex-wrap items-center gap-2">
                   {studies.filter((s) => !linked.has(s.id)).length > 0 && (
@@ -109,7 +109,7 @@ export function DoctorImagingOrders({ patientId, studies }: { patientId: string;
                     </select>
                   )}
                   <Button variant="ghost" className="!px-2 !py-1 text-xs" loading={busy === o.id} onClick={() => cancel(o.id)}>Cancel</Button>
-                  {busy === o.id && <Link2 className="w-3.5 h-3.5 text-slate-500" aria-hidden />}
+                  {busy === o.id && <Link2 className="w-3.5 h-3.5 text-muted" aria-hidden />}
                 </div>
               )}
             </div>
@@ -132,12 +132,12 @@ export function PatientImagingOrders() {
         {list.data.map((o) => (
           <div key={o.id} className="py-2 text-sm space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p><b>{MODALITY_LABEL[o.modality]?.ar ?? o.modality}</b> · {o.bodyPart}{o.contrast && " · بالصبغة"} <span className="text-xs text-slate-500">{o.number}</span></p>
+              <p><b>{MODALITY_LABEL[o.modality]?.ar ?? o.modality}</b> · {o.bodyPart}{o.contrast && " · بالصبغة"} <span className="text-xs text-muted">{o.number}</span></p>
               <Badge className={STATUS_CLS[o.status]}>{STATUS_AR[o.status] ?? o.status}</Badge>
             </div>
-            <p className="text-xs text-slate-500">د. {o.doctorName} · {formatDate(o.createdAt)}</p>
-            {o.status === "requested" && o.prep.length > 0 && <ul className="text-xs text-slate-600 list-disc ps-5">{o.prep.map((p) => <li key={p}>{p}</li>)}</ul>}
-            {o.study?.reportText && <p className="text-xs text-slate-600">التقرير: {o.study.reportText}</p>}
+            <p className="text-xs text-muted">د. {o.doctorName} · {formatDate(o.createdAt)}</p>
+            {o.status === "requested" && o.prep.length > 0 && <ul className="text-xs text-muted list-disc ps-5">{o.prep.map((p) => <li key={p}>{p}</li>)}</ul>}
+            {o.study?.reportText && <p className="text-xs text-muted">التقرير: {o.study.reportText}</p>}
           </div>
         ))}
       </div>

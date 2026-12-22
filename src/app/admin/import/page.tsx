@@ -2,6 +2,7 @@
 
 // Self-service migration wizard: a hospital / radiology center moves its existing data into the platform's DB.
 // 1 tenant → 2 source + file → 3 column mapping (CSV) → 4 validate & match preview → 5 import → done.
+import { useLang } from "@/components/shared/AppShell";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -52,12 +53,13 @@ function RecordCell({ row }: { row: PreviewRow }) {
   return (
     <div>
       {who && <div className="font-medium" dir="auto">{who}</div>}
-      <div className={who ? "text-xs text-slate-500" : ""} dir="ltr">{row.summary}</div>
+      <div className={who ? "text-xs text-muted" : ""} dir="ltr">{row.summary}</div>
     </div>
   );
 }
 
 export default function AdminImportWizardPage() {
+  const { t } = useLang();
   const [step, setStep] = useState<Step>(1);
   const [hospitals, setHospitals] = useState<HospitalDto[]>([]);
   const [hospitalId, setHospitalId] = useState("");
@@ -183,17 +185,17 @@ export default function AdminImportWizardPage() {
     <div className="space-y-6 max-w-6xl">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Data Migration</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-ink">{t("Data Migration", "نقل البيانات")}</h1>
+          <p className="text-sm text-muted mt-1">
             Hospitals and radiology centers move their existing records into the platform. Nothing is written until you approve the preview.
             <span className="block" dir="rtl">نقل بيانات المستشفيات ومراكز الأشعة للمنصة: مفيش حاجة بتتكتب قبل ما توافق على المراجعة.</span>
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href="/admin/import/history" className="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white hover:bg-slate-50">
+          <Link href="/admin/import/history" className="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-line bg-white hover:bg-page">
             <History className="w-4 h-4" /> Import history
           </Link>
-          <Link href="/admin/import/quarantine" className="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white hover:bg-slate-50">
+          <Link href="/admin/import/quarantine" className="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-line bg-white hover:bg-page">
             <ShieldAlert className="w-4 h-4" /> Quarantine
           </Link>
         </div>
@@ -206,7 +208,7 @@ export default function AdminImportWizardPage() {
           const skipped = n === 3 && step > 3 && !isCsv(source);
           return (
             <li key={s} className={cn("rounded-lg border px-3 py-2 text-xs font-medium",
-              step === n ? "border-slate-800 bg-slate-800 text-white" : step > n ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-white text-slate-500",
+              step === n ? "border-slate-800 bg-slate-800 text-white" : step > n ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-line bg-white text-muted",
               skipped && "opacity-50")}>
               <span className="mr-1">{n}.</span>{s}{skipped ? " (n/a)" : ""}
             </li>
@@ -218,27 +220,27 @@ export default function AdminImportWizardPage() {
 
       {/* Step 1: tenant */}
       {step === 1 && (
-        <section className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-          <h2 className="font-semibold text-slate-900">Which hospital or center is this data from?</h2>
+        <section className="bg-white rounded-2xl border border-line p-5 space-y-4">
+          <h2 className="font-semibold text-ink">Which hospital or center is this data from?</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {hospitals.map((h) => (
               <button key={h.id} onClick={() => setHospitalId(h.id)}
-                className={cn("text-left rounded-xl border p-4 hover:border-slate-400", hospitalId === h.id ? "border-slate-800 ring-2 ring-slate-800/10" : "border-slate-200")}>
+                className={cn("text-left rounded-xl border p-4 hover:border-slate-400", hospitalId === h.id ? "border-slate-800 ring-2 ring-slate-800/10" : "border-line")}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="p-2 rounded-lg bg-slate-100 text-slate-700">{h.type === "radiology_center" ? <ScanLine className="w-5 h-5" /> : h.type === "lab" ? <FlaskConical className="w-5 h-5" /> : <Building2 className="w-5 h-5" />}</div>
                   <span className={cn("text-xs px-2 py-0.5 rounded-full", h.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800")}>{h.status}</span>
                 </div>
-                <div className="mt-3 font-semibold text-slate-900">{h.name}</div>
-                {h.nameAr && <div className="text-sm text-slate-600" dir="rtl">{h.nameAr}</div>}
-                <div className="mt-2 text-xs text-slate-500">{TENANT_TYPES[h.type].en} · {h.city ?? "—"} · {h._count.batches} imports · {h._count.identifiers} patient records</div>
+                <div className="mt-3 font-semibold text-ink">{h.name}</div>
+                {h.nameAr && <div className="text-sm text-muted" dir="rtl">{h.nameAr}</div>}
+                <div className="mt-2 text-xs text-muted">{TENANT_TYPES[h.type].en} · {h.city ?? "—"} · {h._count.batches} imports · {h._count.identifiers} patient records</div>
               </button>
             ))}
-            <button onClick={() => setShowNew(true)} className="rounded-xl border border-dashed border-slate-300 p-4 text-slate-600 hover:bg-slate-50 flex flex-col items-center justify-center gap-2">
+            <button onClick={() => setShowNew(true)} className="rounded-xl border border-dashed border-slate-300 p-4 text-muted hover:bg-page flex flex-col items-center justify-center gap-2">
               <Plus className="w-5 h-5" /> Onboard a new hospital / center
             </button>
           </div>
           {showNew && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div className="rounded-xl border border-line bg-page p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
               <input aria-label="Name (English)" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Name (English)" value={newTenant.name} onChange={(e) => setNewTenant({ ...newTenant, name: e.target.value })} />
               <input aria-label="الاسم بالعربي" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" dir="rtl" placeholder="الاسم بالعربي" value={newTenant.nameAr} onChange={(e) => setNewTenant({ ...newTenant, nameAr: e.target.value })} />
               <select aria-label="Organization type" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={newTenant.type} onChange={(e) => setNewTenant({ ...newTenant, type: e.target.value as HospitalDto["type"] })}>
@@ -255,14 +257,14 @@ export default function AdminImportWizardPage() {
 
       {/* Step 2: source */}
       {step === 2 && (
-        <section className="bg-white rounded-xl border border-slate-200 p-5 space-y-5">
-          <h2 className="font-semibold text-slate-900">What are you importing for {hospital?.name}?</h2>
+        <section className="bg-white rounded-2xl border border-line p-5 space-y-5">
+          <h2 className="font-semibold text-ink">What are you importing for {hospital?.name}?</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {(Object.keys(SOURCE_LABELS) as SourceType[]).map((s) => (
               <button key={s} onClick={() => { setSource(s); setFiles([]); }}
-                className={cn("text-left rounded-xl border p-4 hover:border-slate-400", source === s ? "border-slate-800 ring-2 ring-slate-800/10" : "border-slate-200")}>
+                className={cn("text-left rounded-xl border p-4 hover:border-slate-400", source === s ? "border-slate-800 ring-2 ring-slate-800/10" : "border-line")}>
                 <div className="flex items-center gap-2 text-slate-800">{SOURCE_ICONS[s]}<span className="font-medium">{SOURCE_LABELS[s].en}</span></div>
-                <div className="text-sm text-slate-500 mt-1" dir="rtl">{SOURCE_LABELS[s].ar}</div>
+                <div className="text-sm text-muted mt-1" dir="rtl">{SOURCE_LABELS[s].ar}</div>
               </button>
             ))}
           </div>
@@ -274,21 +276,21 @@ export default function AdminImportWizardPage() {
                 <input type="file" className="hidden" accept={SOURCE_LABELS[source].accept} multiple={source === "dicom"}
                   onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
               </label>
-              <button onClick={useSample} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-sm hover:bg-slate-50 w-fit">
+              <button onClick={useSample} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-line text-sm hover:bg-page w-fit">
                 <Sparkles className="w-4 h-4" /> Use demo sample
               </button>
-              <div className="text-sm text-slate-600">
+              <div className="text-sm text-muted">
                 {files.length ? files.map((f) => f.name).join(", ") + ` (${(files.reduce((n, f) => n + f.size, 0) / 1024).toFixed(0)} KB)` : "No file selected"}
               </div>
             </div>
           )}
           {source === "dicomweb" && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div className="rounded-xl border border-line bg-page p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
               <input aria-label="DICOMweb base URL" className="md:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="DICOMweb base URL, e.g. http://pacs.center.local:8042/dicom-web"
                 value={pacs.baseUrl} onChange={(e) => setPacs({ ...pacs, baseUrl: e.target.value })} />
               <input aria-label="Studies from date" type="date" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={pacs.studyDateFrom} onChange={(e) => setPacs({ ...pacs, studyDateFrom: e.target.value })} />
               <input aria-label="Studies to date" type="date" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={pacs.studyDateTo} onChange={(e) => setPacs({ ...pacs, studyDateTo: e.target.value })} />
-              <p className="md:col-span-4 text-xs text-slate-500">Only study metadata (QIDO-RS) is read; images stay in the center&apos;s PACS and open through the viewer link.</p>
+              <p className="md:col-span-4 text-xs text-muted">Only study metadata (QIDO-RS) is read; images stay in the center&apos;s PACS and open through the viewer link.</p>
             </div>
           )}
         </section>
@@ -296,17 +298,17 @@ export default function AdminImportWizardPage() {
 
       {/* Step 3: CSV mapping */}
       {step === 3 && analysis && (
-        <section className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+        <section className="bg-white rounded-2xl border border-line p-5 space-y-4">
           <div>
-            <h2 className="font-semibold text-slate-900">Match your columns to platform fields</h2>
-            <p className="text-sm text-slate-500">{analysis.rowCount} rows found. Columns were matched automatically from their names (Arabic or English); fix any that are wrong.</p>
+            <h2 className="font-semibold text-ink">Match your columns to platform fields</h2>
+            <p className="text-sm text-muted">{analysis.rowCount} rows found. Columns were matched automatically from their names (Arabic or English); fix any that are wrong.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
             {analysis.fields.map((f) => (
               <div key={f.key} className="flex items-center gap-3">
                 <div className="w-48 text-sm">
                   <div className="font-medium text-slate-800">{f.label}{f.required && <span className="text-red-600"> *</span>}</div>
-                  <div className="text-xs text-slate-500" dir="rtl">{f.labelAr}</div>
+                  <div className="text-xs text-muted" dir="rtl">{f.labelAr}</div>
                 </div>
                 <select aria-label={`Column for ${f.label}`} className={cn("flex-1 rounded-lg border px-3 py-2 text-sm", mapping[f.key] ? "border-emerald-300 bg-emerald-50/40" : f.required ? "border-red-300" : "border-slate-300")}
                   value={mapping[f.key] ?? ""} onChange={(e) => setMapping({ ...mapping, [f.key]: e.target.value || undefined })}>
@@ -316,9 +318,9 @@ export default function AdminImportWizardPage() {
               </div>
             ))}
           </div>
-          <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <div className="overflow-x-auto rounded-lg border border-line">
             <table className="min-w-full text-xs">
-              <thead className="bg-slate-50"><tr>{analysis.headers.map((h) => <th key={h} className="px-3 py-2 text-left font-medium text-slate-600 whitespace-nowrap">{h}</th>)}</tr></thead>
+              <thead className="bg-page"><tr>{analysis.headers.map((h) => <th key={h} className="px-3 py-2 text-left font-medium text-muted whitespace-nowrap">{h}</th>)}</tr></thead>
               <tbody>{analysis.sampleRows.map((r, i) => <tr key={i} className="border-t border-slate-100">{analysis.headers.map((h) => <td key={h} className="px-3 py-1.5 whitespace-nowrap text-slate-700">{r[h]}</td>)}</tr>)}</tbody>
             </table>
           </div>
@@ -329,8 +331,8 @@ export default function AdminImportWizardPage() {
       {step === 4 && preview && (
         <section className="space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-            <button onClick={() => setFilter("all")} className={cn("rounded-xl border bg-white p-3 text-left", filter === "all" ? "border-slate-800" : "border-slate-200")}>
-              <div className="text-2xl font-bold text-slate-900">{preview.counts.total}</div><div className="text-xs text-slate-500">All rows</div>
+            <button onClick={() => setFilter("all")} className={cn("rounded-xl border bg-white p-3 text-left", filter === "all" ? "border-slate-800" : "border-line")}>
+              <div className="text-2xl font-bold text-ink">{preview.counts.total}</div><div className="text-xs text-muted">All rows</div>
             </button>
             {(["new", "matched", "review", "duplicate", "rejected"] as RowStatus[]).map((s) => (
               <button key={s} onClick={() => setFilter(s)} className={cn("rounded-xl border p-3 text-left", STATUS_META[s].cls, filter === s && "ring-2 ring-slate-800/30")}>
@@ -356,25 +358,25 @@ export default function AdminImportWizardPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-2xl border border-line overflow-hidden">
             <div className="overflow-x-auto max-h-[560px]">
               <table className="min-w-full text-sm">
-                <thead className="bg-slate-50 sticky top-0 z-10">
-                  <tr className="text-left text-xs text-slate-600">
-                    <th className="px-3 py-2">Row</th><th className="px-3 py-2">Type</th><th className="px-3 py-2">Status</th><th className="px-3 py-2">Record</th><th className="px-3 py-2">What will happen</th>
+                <thead className="bg-page sticky top-0 z-10">
+                  <tr className="text-left text-xs text-muted">
+                    <th className="px-3 py-2">Row</th><th className="px-3 py-2">{t("Type", "النوع")}</th><th className="px-3 py-2">{t("Status", "الحالة")}</th><th className="px-3 py-2">Record</th><th className="px-3 py-2">What will happen</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.index} className="border-t border-slate-100 align-top">
-                      <td className="px-3 py-2 text-slate-500">{r.index}</td>
-                      <td className="px-3 py-2 text-slate-600 capitalize">{r.kind}</td>
+                      <td className="px-3 py-2 text-muted">{r.index}</td>
+                      <td className="px-3 py-2 text-muted capitalize">{r.kind}</td>
                       <td className="px-3 py-2"><StatusBadge status={r.status} /></td>
                       <td className="px-3 py-2 text-slate-800 max-w-xs">
                         <RecordCell row={r} />
                       </td>
-                      <td className="px-3 py-2 text-slate-600 max-w-md">
-                        <ul className="space-y-0.5" dir="rtl">{r.messages.map((m, i) => <li key={i} className={i ? "text-xs text-slate-500" : ""}>{m}</li>)}</ul>
+                      <td className="px-3 py-2 text-muted max-w-md">
+                        <ul className="space-y-0.5" dir="rtl">{r.messages.map((m, i) => <li key={i} className={i ? "text-xs text-muted" : ""}>{m}</li>)}</ul>
                         {r.status === "review" && (
                           <div className="mt-2 space-y-1.5 rounded-lg border border-amber-200 bg-amber-50/60 p-2">
                             {r.candidates?.map((c) => (
@@ -397,12 +399,12 @@ export default function AdminImportWizardPage() {
                       </td>
                     </tr>
                   ))}
-                  {!rows.length && <tr><td colSpan={5} className="px-3 py-8 text-center text-slate-500">No rows in this filter.</td></tr>}
+                  {!rows.length && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted">No rows in this filter.</td></tr>}
                 </tbody>
               </table>
             </div>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             Imported results are saved as <b>external, unverified</b> data until a doctor reviews them. Rejected rows and undecided reviews go to quarantine; the whole import can be rolled back from the history page.
           </p>
         </section>
@@ -417,14 +419,14 @@ export default function AdminImportWizardPage() {
               ["New patients", result.counts.createdPatients], ["Linked patients", result.counts.linkedPatients], ["Lab results", result.counts.observations],
               ["Imaging studies", result.counts.imagingStudies], ["Skipped duplicates", (result.counts.skipped ?? 0) + (result.counts.duplicate ?? 0)], ["Quarantined", result.counts.quarantined],
             ].map(([l, v]) => (
-              <div key={l as string} className="rounded-lg border border-slate-200 p-3"><div className="text-2xl font-bold text-slate-900">{v ?? 0}</div><div className="text-xs text-slate-500">{l}</div></div>
+              <div key={l as string} className="rounded-lg border border-line p-3"><div className="text-2xl font-bold text-ink">{v ?? 0}</div><div className="text-xs text-muted">{l}</div></div>
             ))}
           </div>
-          {result.stowed > 0 && <p className="text-sm text-slate-600">{result.stowed} DICOM stud{result.stowed === 1 ? "y" : "ies"} sent to the platform PACS.</p>}
+          {result.stowed > 0 && <p className="text-sm text-muted">{result.stowed} DICOM stud{result.stowed === 1 ? "y" : "ies"} sent to the platform PACS.</p>}
           <div className="flex gap-2">
             <button onClick={reset} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 text-white text-sm"><Database className="w-4 h-4" /> Import another file</button>
-            <Link href="/admin/import/history" className="px-4 py-2 rounded-lg border border-slate-200 text-sm">View history / roll back</Link>
-            {!!result.counts.quarantined && <Link href="/admin/import/quarantine" className="px-4 py-2 rounded-lg border border-slate-200 text-sm">Review quarantine</Link>}
+            <Link href="/admin/import/history" className="px-4 py-2 rounded-lg border border-line text-sm">View history / roll back</Link>
+            {!!result.counts.quarantined && <Link href="/admin/import/quarantine" className="px-4 py-2 rounded-lg border border-line text-sm">Review quarantine</Link>}
           </div>
         </section>
       )}
@@ -433,7 +435,7 @@ export default function AdminImportWizardPage() {
       {step < 5 && (
         <div className="flex items-center justify-between">
           <button disabled={step === 1 || !!busy} onClick={() => setStep((step === 4 && !isCsv(source) ? 2 : step - 1) as Step)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm disabled:opacity-40">
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-line bg-white text-sm disabled:opacity-40">
             <ArrowLeft className="w-4 h-4" /> Back
           </button>
           {step < 4 ? (

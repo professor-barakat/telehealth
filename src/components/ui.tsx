@@ -47,7 +47,7 @@ export function Button({ variant = "primary", loading, className, children, ...p
     primary: "bg-brand-600 text-white hover:bg-brand-700",
     secondary: "bg-white border border-brand-200 text-brand-600 hover:bg-brand-50",
     danger: "bg-rose-600 text-white hover:bg-rose-700",
-    ghost: "text-slate-600 hover:bg-slate-100",
+    ghost: "text-muted hover:bg-slate-100",
     ai: "bg-[#F3F4FF] border border-[#C7CBFB] text-indigo-700 hover:bg-indigo-100",
   }[variant];
   return (
@@ -74,7 +74,7 @@ export function ErrorBox({ error }: { error: string | null | undefined }) {
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="text-center text-sm text-slate-500 py-6">{children}</div>;
+  return <div className="text-center text-sm text-muted py-6">{children}</div>;
 }
 
 export function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
@@ -82,7 +82,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
     <label className="block">
       <span className="block text-[13px] font-semibold text-ink mb-1.5">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-slate-500 mt-1">{hint}</span>}
+      {hint && <span className="block text-[11px] text-muted mt-1">{hint}</span>}
     </label>
   );
 }
@@ -112,7 +112,7 @@ export function AIMeta({ provider, model, confidence, note }: { provider?: strin
         </span>
       )}
       {provider && <span>{provider === "mock" ? (ar ? "الوضع المحلي بدون إنترنت" : "offline rule-based mode") : model || provider}</span>}
-      <span className="inline-flex items-center gap-1 text-slate-600"><Info className="w-3 h-3" />{note ?? (ar ? "يراجعها الطبيب قبل ما توصل للمريض" : "Needs clinician review")}</span>
+      <span className="inline-flex items-center gap-1 text-muted"><Info className="w-3 h-3" />{note ?? (ar ? "يراجعها الطبيب قبل ما توصل للمريض" : "Needs clinician review")}</span>
     </div>
   );
 }

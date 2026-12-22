@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { ShieldCheck, CheckSquare, Square, RotateCcw } from "lucide-react";
 import { roles } from "@/lib/mock-data";
 import type { Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export default function AdminRolesPage() {
+  const { t } = useLang();
   const [roleList, setRoleList] = useState<Role[]>(roles);
 
   const allPermissions = useMemo(() => {
@@ -38,17 +40,12 @@ export default function AdminRolesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Roles &amp; Permissions
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Configure access control permissions for Patient, Doctor, and Admin
-            roles.
-          </p>
+          <h1 className="text-xl sm:text-2xl font-bold text-ink">{t("Roles & Permissions", "الصلاحيات")}</h1>
+          <p className="text-sm text-muted mt-1">{t("Configure access control permissions for Patient, Doctor, and Admin roles.", "حدد صلاحيات المريض والطبيب والإدارة.")}</p>
         </div>
         <button
           onClick={resetDefaults}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 self-start"
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-line rounded-lg hover:bg-page self-start"
         >
           <RotateCcw className="w-4 h-4" />
           Reset to Defaults
@@ -59,7 +56,7 @@ export default function AdminRolesPage() {
         {roleList.map((role) => (
           <div
             key={role.id}
-            className="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col"
+            className="bg-white rounded-2xl border border-line shadow-sm flex flex-col"
           >
             <div className="p-5 border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -67,10 +64,10 @@ export default function AdminRolesPage() {
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="font-semibold text-slate-900 capitalize">
+                  <h2 className="font-semibold text-ink capitalize">
                     {role.name}
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted">
                     {role.permissions.length} of {allPermissions.length}{" "}
                     permissions enabled
                   </p>
@@ -89,8 +86,8 @@ export default function AdminRolesPage() {
                     className={cn(
                       "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-sm transition-colors border",
                       enabled
-                        ? "bg-slate-50 border-slate-200 text-slate-900"
-                        : "bg-white border-transparent text-slate-500 hover:bg-slate-50"
+                        ? "bg-page border-line text-ink"
+                        : "bg-white border-transparent text-muted hover:bg-page"
                     )}
                   >
                     {enabled ? (

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { Upload, FileText, Sparkles, ExternalLink, CheckCircle2 } from "lucide-react";
 import { api, useApi } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
@@ -12,6 +13,7 @@ interface Extract { summary: string; values: { label: string; value: number; uni
 const TYPES = [["lab_result", "نتيجة تحاليل"], ["imaging", "أشعة"], ["referral_letter", "جواب تحويل"], ["prescription", "روشتة ورقية"], ["other", "أخرى"]];
 
 export default function PatientDocumentsPage() {
+  const { t } = useLang();
   const docs = useApi<Doc[]>("/api/documents");
   const [file, setFile] = useState<File | null>(null);
   const [type, setType] = useState("lab_result");
@@ -41,7 +43,7 @@ export default function PatientDocumentsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Documents · المستندات" subtitle="ارفع تحاليلك أو أشعتك أو روشتة ورقية أو تقرير من مستشفى تانية. الذكاء الاصطناعي بيقرا الورقة (OCR) ويطلع القيم للدكتور يراجعها." />
+      <PageHeader title={t("Uploaded files", "المستندات")} subtitle="ارفع تحاليلك أو أشعتك أو روشتة ورقية أو تقرير من مستشفى تانية. الذكاء الاصطناعي بيقرا الورقة (OCR) ويطلع القيم للدكتور يراجعها." />
       <Card title="رفع ملف" icon={<Upload className="w-4 h-4 text-brand-600" />}>
         <form onSubmit={upload} className="space-y-4" dir="rtl">
           <div className="grid sm:grid-cols-2 gap-3">
@@ -54,15 +56,15 @@ export default function PatientDocumentsPage() {
           <div className="flex justify-end"><Button type="submit" loading={busy === "upload"} disabled={!file}><Upload className="w-4 h-4" />ارفع واقرأ الملف</Button></div>
         </form>
       </Card>
-      <Card title="ملفاتك" icon={<FileText className="w-4 h-4 text-slate-500" />}>
+      <Card title="ملفاتك" icon={<FileText className="w-4 h-4 text-muted" />}>
         {docs.loading && !docs.data ? <Loading /> : !docs.data?.length ? <Empty>مفيش ملفات.</Empty> : (
           <div className="divide-y divide-slate-100">
             {docs.data.map((d) => (
               <div key={d.id} className="py-3 space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">{d.name}</p>
-                    <p className="text-xs text-slate-500">{d.type} · {(d.sizeBytes / 1024).toFixed(0)} KB · {formatDate(d.uploadedAt)} {d.isExternal && <Badge className="bg-amber-100 text-amber-800">external{d.sourceSystem ? `: ${d.sourceSystem}` : ""}</Badge>}</p>
+                    <p className="text-sm font-semibold text-ink">{d.name}</p>
+                    <p className="text-xs text-muted">{d.type} · {(d.sizeBytes / 1024).toFixed(0)} KB · {formatDate(d.uploadedAt)} {d.isExternal && <Badge className="bg-amber-100 text-amber-800">external{d.sourceSystem ? `: ${d.sourceSystem}` : ""}</Badge>}</p>
                   </div>
                   <div className="flex gap-2">
                     <a href={`/api/documents/${d.id}/file`} target="_blank" rel="noreferrer"><Button variant="secondary"><ExternalLink className="w-4 h-4" />Open</Button></a>
@@ -70,7 +72,7 @@ export default function PatientDocumentsPage() {
                   </div>
                 </div>
                 {results[d.id] ? (
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-2">
+                  <div className="rounded-lg bg-page border border-line p-3 space-y-2">
                     <p className="text-sm text-slate-800">{results[d.id].summary}</p>
                     {results[d.id].values.length > 0 && (
                       <ul className="text-xs text-slate-700 grid sm:grid-cols-2 gap-1">{results[d.id].values.map((v, i) => <li key={i}>• {v.label}: <b>{v.value}</b> {v.unit}</li>)}</ul>
@@ -78,7 +80,7 @@ export default function PatientDocumentsPage() {
                     <p className="text-xs text-emerald-700 flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" />{results[d.id].savedValues} قيمة اتسجلت في ملفك (غير مؤكدة لحد ما الدكتور يراجعها)</p>
                     <AIMeta provider={results[d.id].provider} confidence={results[d.id].confidence} note="Values are unverified until your doctor confirms them" />
                   </div>
-                ) : d.extractedText ? <p className="text-xs text-slate-500 line-clamp-2">{d.extractedText}</p> : null}
+                ) : d.extractedText ? <p className="text-xs text-muted line-clamp-2">{d.extractedText}</p> : null}
               </div>
             ))}
           </div>

@@ -1,11 +1,13 @@
 "use client";
 
 import { SecurityCard } from "@/components/shared/SecurityCard";
+import { useLang } from "@/components/shared/AppShell";
 import React, { useState } from "react";
 import { Save, Building, Shield, Cpu, CheckCircle2 } from "lucide-react";
 import { hospitals } from "@/lib/mock-data";
 
 export default function AdminSettingsPage() {
+  const { t } = useLang();
   const [hospitalName, setHospitalName] = useState(
     hospitals[0]?.name || "Cairo TeleHealth Medical Center"
   );
@@ -27,8 +29,8 @@ export default function AdminSettingsPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">System Settings</h1>
-        <p className="text-sm text-slate-500 mt-1">
+        <h1 className="text-xl sm:text-2xl font-bold text-ink">{t("System Settings", "إعدادات النظام")}</h1>
+        <p className="text-sm text-muted mt-1">
           Configure hospital profile, data retention policies, and AI provider
           settings.
         </p>
@@ -36,8 +38,8 @@ export default function AdminSettingsPage() {
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Hospital Settings */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
-          <div className="flex items-center gap-2 text-slate-900 font-semibold">
+        <div className="bg-white rounded-2xl border border-line p-6 shadow-sm space-y-4">
+          <div className="flex items-center gap-2 text-ink font-semibold">
             <Building className="w-5 h-5 text-slate-700" />
             <h2>Hospital Information</h2>
           </div>
@@ -50,7 +52,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={hospitalName}
                 onChange={(e) => setHospitalName(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
+                className="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
             </div>
             <div>
@@ -61,15 +63,15 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={hospitalPhone}
                 onChange={(e) => setHospitalPhone(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
+                className="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
             </div>
           </div>
         </div>
 
         {/* Retention Policy */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
-          <div className="flex items-center gap-2 text-slate-900 font-semibold">
+        <div className="bg-white rounded-2xl border border-line p-6 shadow-sm space-y-4">
+          <div className="flex items-center gap-2 text-ink font-semibold">
             <Shield className="w-5 h-5 text-slate-700" />
             <h2>Data Retention Policy</h2>
           </div>
@@ -82,7 +84,7 @@ export default function AdminSettingsPage() {
                 type="number"
                 value={retentionDays}
                 onChange={(e) => setRetentionDays(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
+                className="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
             </div>
             <div>
@@ -93,15 +95,15 @@ export default function AdminSettingsPage() {
                 type="number"
                 value={auditRetentionDays}
                 onChange={(e) => setAuditRetentionDays(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
+                className="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
             </div>
           </div>
         </div>
 
         {/* AI Provider Settings */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
-          <div className="flex items-center gap-2 text-slate-900 font-semibold">
+        <div className="bg-white rounded-2xl border border-line p-6 shadow-sm space-y-4">
+          <div className="flex items-center gap-2 text-ink font-semibold">
             <Cpu className="w-5 h-5 text-slate-700" />
             <h2>AI Provider Settings</h2>
           </div>
@@ -113,7 +115,7 @@ export default function AdminSettingsPage() {
               <select id="primary-ai-provider"
                 value={aiProvider}
                 onChange={(e) => setAiProvider(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
+                className="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
               >
                 <option value="openai">OpenAI Clinical API</option>
                 <option value="azure">Azure OpenAI (HIPAA)</option>
@@ -128,7 +130,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={aiModel}
                 onChange={(e) => setAiModel(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
+                className="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
             </div>
           </div>

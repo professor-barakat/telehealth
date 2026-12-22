@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import Link from "next/link";
 import { ArrowLeft, RotateCcw, Loader2, ShieldAlert, FileCheck2 } from "lucide-react";
 import { api, postJson } from "@/components/admin/import/api";
@@ -16,6 +17,7 @@ interface BatchDto {
 }
 
 export default function ImportHistoryPage() {
+  const { t } = useLang();
   const [batches, setBatches] = useState<BatchDto[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -42,25 +44,25 @@ export default function ImportHistoryPage() {
     <div className="space-y-6 max-w-6xl">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <Link href="/admin/import" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="w-4 h-4" /> Migration wizard</Link>
-          <h1 className="text-2xl font-bold text-slate-900 mt-1">Import history</h1>
-          <p className="text-sm text-slate-500">Every import is a batch: each row it wrote carries the batch id, so a whole import can be undone.</p>
+          <Link href="/admin/import" className="inline-flex items-center gap-1 text-sm text-muted hover:text-slate-800"><ArrowLeft className="w-4 h-4" /> Migration wizard</Link>
+          <h1 className="text-xl sm:text-2xl font-bold text-ink mt-1">{t("Import history", "سجل الاستيراد")}</h1>
+          <p className="text-sm text-muted">Every import is a batch: each row it wrote carries the batch id, so a whole import can be undone.</p>
         </div>
       </div>
       {msg && <div className={`rounded-lg border px-4 py-3 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"}`} dir="auto">{msg.text}</div>}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+      <div className="bg-white rounded-2xl border border-line overflow-x-auto">
         <table className="min-w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs text-slate-600">
-            <tr><th className="px-4 py-2">When</th><th className="px-4 py-2">Hospital / center</th><th className="px-4 py-2">Source</th><th className="px-4 py-2">Status</th><th className="px-4 py-2">Result</th><th className="px-4 py-2"></th></tr>
+          <thead className="bg-page text-left text-xs text-muted">
+            <tr><th className="px-4 py-2">When</th><th className="px-4 py-2">Hospital / center</th><th className="px-4 py-2">Source</th><th className="px-4 py-2">{t("Status", "الحالة")}</th><th className="px-4 py-2">Result</th><th className="px-4 py-2"></th></tr>
           </thead>
           <tbody>
             {batches.map((b) => (
               <tr key={b.id} className="border-t border-slate-100 align-top">
-                <td className="px-4 py-3 whitespace-nowrap text-slate-600">{formatDateTime(b.committedAt ?? b.createdAt)}</td>
+                <td className="px-4 py-3 whitespace-nowrap text-muted">{formatDateTime(b.committedAt ?? b.createdAt)}</td>
                 <td className="px-4 py-3 text-slate-800">{b.hospital.name}</td>
-                <td className="px-4 py-3"><div className="text-slate-800">{SOURCE_LABELS[b.sourceType]?.en}</div><div className="text-xs text-slate-500">{b.fileName}</div></td>
+                <td className="px-4 py-3"><div className="text-slate-800">{SOURCE_LABELS[b.sourceType]?.en}</div><div className="text-xs text-muted">{b.fileName}</div></td>
                 <td className="px-4 py-3"><BatchStatusBadge status={b.status} /></td>
-                <td className="px-4 py-3 text-xs text-slate-600">
+                <td className="px-4 py-3 text-xs text-muted">
                   {b.status === "preview" ? `${b.counts.total} rows checked, not imported` : (
                     <>
                       +{b.counts.createdPatients ?? 0} patients, {b.counts.linkedPatients ?? 0} linked, {b.counts.observations ?? 0} labs, {b.counts.imagingStudies ?? 0} studies
@@ -70,19 +72,19 @@ export default function ImportHistoryPage() {
                 </td>
                 <td className="px-4 py-3 text-right">
                   {b.status === "committed" && (
-                    <button onClick={() => rollback(b)} disabled={!!busy} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs whitespace-nowrap hover:bg-slate-50 disabled:opacity-50">
+                    <button onClick={() => rollback(b)} disabled={!!busy} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line text-xs whitespace-nowrap hover:bg-page disabled:opacity-50">
                       {busy === b.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <RotateCcw className="w-3 h-3" />} Roll back
                     </button>
                   )}
                   {(b.status === "committed" || b.status === "rolled_back") && (
-                    <a href={`/api/import/batches/${b.id}/reconcile?format=csv`} className="ml-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs whitespace-nowrap hover:bg-slate-50">
+                    <a href={`/api/import/batches/${b.id}/reconcile?format=csv`} className="ml-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line text-xs whitespace-nowrap hover:bg-page">
                       <FileCheck2 className="w-3 h-3" /> Reconciliation
                     </a>
                   )}
                 </td>
               </tr>
             ))}
-            {!batches.length && <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-500">No imports yet.</td></tr>}
+            {!batches.length && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">No imports yet.</td></tr>}
           </tbody>
         </table>
       </div>

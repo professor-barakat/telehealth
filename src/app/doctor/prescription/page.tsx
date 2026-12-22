@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { Plus, Trash2, ShieldAlert, ShieldCheck, Pill, Send } from "lucide-react";
 import { api, useApi, useQueryParam, HttpError } from "@/lib/api";
 import { cn, formatDate } from "@/lib/utils";
@@ -13,9 +14,10 @@ interface Check { alerts: Alert[]; unknownDrugs: string[]; checkedAgainst: { all
 interface Rx { id: string; createdAt: string; items: (Item & { id: string })[]; overrideReason: string | null; doctor: { user: { name: string } } }
 
 const blank = (): Item => ({ medication: "", dosage: "", frequency: "", timesPerDay: 1, durationDays: 7, instructions: "" });
-const sevCls = { severe: "border-red-300 bg-red-50 text-red-900", moderate: "border-amber-300 bg-amber-50 text-amber-900", minor: "border-slate-200 bg-slate-50 text-slate-700" };
+const sevCls = { severe: "border-red-300 bg-red-50 text-red-900", moderate: "border-amber-300 bg-amber-50 text-amber-900", minor: "border-line bg-page text-slate-700" };
 
 export default function PrescriptionPage() {
+  const { t } = useLang();
   const qp = useQueryParam("patient");
   const qa = useQueryParam("appointment");
   const patients = useApi<Patient[]>("/api/doctor/patients");
@@ -61,7 +63,7 @@ export default function PrescriptionPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Prescription" subtitle="Live allergy, interaction, duplicate-therapy, age, condition, kidney and daily-dose checks against the patient's allergies, chronic medicines and active prescriptions.">
+      <PageHeader title={t("Prescription", "الروشتة")} subtitle={t("Live allergy, interaction, duplicate-therapy, age, condition, kidney and daily-dose checks against the patient's allergies, chronic medicines and active prescriptions.", "فحص مباشر للحساسية والتداخلات والتكرار والسن والكلى والجرعة اليومية، مقابل حساسية المريض وأدويته.")}>
         <select aria-label="Patient" className={inputCls + " w-64"} value={patientId} onChange={(e) => setPatientId(e.target.value)}>
           {(patients.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name} ({p.age}y)</option>)}
         </select>
@@ -75,25 +77,25 @@ export default function PrescriptionPage() {
         </div>
       )}
       <div className="grid lg:grid-cols-3 gap-6">
-        <Card title="Medicines" icon={<Pill className="w-4 h-4 text-purple-600" />} className="lg:col-span-2">
+        <Card title={t("Medicines", "الأدوية")} icon={<Pill className="w-4 h-4 text-purple-600" />} className="lg:col-span-2">
           <div className="space-y-4">
             {items.map((it, i) => (
               <div key={i} className="grid sm:grid-cols-6 gap-2 items-end border-b border-slate-100 pb-4">
                 <div className="sm:col-span-2"><Field label="Medicine (generic or brand)"><input className={inputCls} value={it.medication} onChange={(e) => update(i, "medication", e.target.value)} placeholder="e.g. Augmentin" /></Field></div>
-                <Field label="Dose"><input className={inputCls} value={it.dosage} onChange={(e) => update(i, "dosage", e.target.value)} placeholder="1 g" /></Field>
+                <Field label={t("Dose", "الجرعة")}><input className={inputCls} value={it.dosage} onChange={(e) => update(i, "dosage", e.target.value)} placeholder="1 g" /></Field>
                 <Field label="Times/day"><input type="number" min={1} max={6} className={inputCls} value={it.timesPerDay} onChange={(e) => update(i, "timesPerDay", Number(e.target.value))} /></Field>
                 <Field label="Days"><input type="number" min={1} max={365} className={inputCls} value={it.durationDays} onChange={(e) => update(i, "durationDays", Number(e.target.value))} /></Field>
-                <button onClick={() => setItems((s) => s.filter((_, j) => j !== i))} className="p-2 text-slate-500 hover:text-rose-600 justify-self-end" aria-label="Remove"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={() => setItems((s) => s.filter((_, j) => j !== i))} className="p-2 text-muted hover:text-rose-600 justify-self-end" aria-label="Remove"><Trash2 className="w-4 h-4" /></button>
                 <div className="sm:col-span-3"><Field label="Frequency (shown to patient)"><input className={inputCls} value={it.frequency} onChange={(e) => update(i, "frequency", e.target.value)} placeholder="Every 12 hours after meals" /></Field></div>
-                <div className="sm:col-span-3"><Field label="Instructions"><input className={inputCls} value={it.instructions} onChange={(e) => update(i, "instructions", e.target.value)} /></Field></div>
+                <div className="sm:col-span-3"><Field label={t("Instructions", "التعليمات")}><input className={inputCls} value={it.instructions} onChange={(e) => update(i, "instructions", e.target.value)} /></Field></div>
               </div>
             ))}
             <Button variant="secondary" onClick={() => setItems((s) => [...s, blank()])}><Plus className="w-4 h-4" />Add medicine</Button>
-            <Field label="Notes"><textarea rows={2} className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+            <Field label={t("Notes", "ملاحظات")}><textarea rows={2} className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
           </div>
         </Card>
         <div className="space-y-4">
-          <Card title="Safety check" icon={severe ? <ShieldAlert className="w-4 h-4 text-red-600" /> : <ShieldCheck className="w-4 h-4 text-brand-600" />}>
+          <Card title={t("Safety check", "فحص الأمان")} icon={severe ? <ShieldAlert className="w-4 h-4 text-red-600" /> : <ShieldCheck className="w-4 h-4 text-brand-600" />}>
             {!check ? <Empty>Type a medicine to check.</Empty> : (
               <div className="space-y-2">
                 {!check.alerts.length && <p className="text-sm text-emerald-700">No known allergy or interaction issues.</p>}
@@ -104,8 +106,8 @@ export default function PrescriptionPage() {
                     <p dir="rtl" className="opacity-80">{a.messageAr}</p>
                   </div>
                 ))}
-                {check.unknownDrugs.length > 0 && <p className="text-[11px] text-slate-500">Not in the local drug list (not checked): {check.unknownDrugs.join(", ")}</p>}
-                <p className="text-[10px] text-slate-500">Rule-based teaching subset — production needs a licensed drug database.</p>
+                {check.unknownDrugs.length > 0 && <p className="text-[11px] text-muted">Not in the local drug list (not checked): {check.unknownDrugs.join(", ")}</p>}
+                <p className="text-[10px] text-muted">Rule-based teaching subset — production needs a licensed drug database.</p>
               </div>
             )}
           </Card>
@@ -115,10 +117,10 @@ export default function PrescriptionPage() {
           <Button className="w-full" onClick={submit} loading={busy} disabled={!patientId || !items.some((i) => i.medication.trim() && i.dosage && i.frequency) || (severe && override.length < 10)}><Send className="w-4 h-4" />{severe ? "Prescribe with override" : "Prescribe"}</Button>
         </div>
       </div>
-      <Card title="Previous prescriptions">
+      <Card title={t("Previous prescriptions", "الروشتات السابقة")}>
         {!history.data?.length ? <Empty>None.</Empty> : (
           <div className="space-y-3">{history.data.map((r) => (
-            <div key={r.id} className="text-sm"><p className="text-xs text-slate-500">{formatDate(r.createdAt)} · {r.doctor.user.name}{r.overrideReason && <Badge className="ms-2 bg-red-100 text-red-800">override: {r.overrideReason}</Badge>}</p>
+            <div key={r.id} className="text-sm"><p className="text-xs text-muted">{formatDate(r.createdAt)} · {r.doctor.user.name}{r.overrideReason && <Badge className="ms-2 bg-red-100 text-red-800">override: {r.overrideReason}</Badge>}</p>
               <ul>{r.items.map((i) => <li key={i.id}>• <b>{i.medication}</b> {i.dosage} — {i.frequency}, {i.durationDays}d</li>)}</ul></div>
           ))}</div>
         )}

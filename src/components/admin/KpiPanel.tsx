@@ -62,14 +62,14 @@ export function KpiPanel() {
       {loading || !data || !a ? <Loading /> : (
         <div className="space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {tiles.map(([l, v]) => <div key={l} className="rounded-lg border border-slate-200 p-3"><p className="text-xs text-slate-500">{l}</p><p className="text-lg font-bold text-slate-900">{v}</p></div>)}
+            {tiles.map(([l, v]) => <div key={l} className="rounded-lg border border-line p-3"><p className="text-xs text-muted">{l}</p><p className="text-lg font-bold text-ink">{v}</p></div>)}
           </div>
           <div>
-            <p className="text-xs text-slate-500 mb-1">Appointments per {by}: light = booked, dark = completed</p>
+            <p className="text-xs text-muted mb-1">Appointments per {by}: light = booked, dark = completed</p>
             <Bars data={a.series.map((s) => ({ label: s.bucket, a: s.booked, b: s.completed }))} />
           </div>
           {!!a.bySpecialty.length && (
-            <p className="text-xs text-slate-600">By specialty: {a.bySpecialty.map((s) => `${s.specialty} ${s.count}`).join(" · ")}</p>
+            <p className="text-xs text-muted">By specialty: {a.bySpecialty.map((s) => `${s.specialty} ${s.count}`).join(" · ")}</p>
           )}
         </div>
       )}

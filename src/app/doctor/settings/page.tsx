@@ -2,6 +2,7 @@
 
 // T-039: the doctor's profile, weekly hours and time off, saved to the server.
 import React, { useEffect, useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { User, Clock, Plus, Trash2, CheckCircle2, CalendarOff } from "lucide-react";
 import { api, useApi } from "@/lib/api";
 import { Button, Card, ErrorBox, Field, Loading, inputCls } from "@/components/ui";
@@ -16,6 +17,7 @@ interface Affected { id: string; scheduledAt: string; patient: string }
 const fmt = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" });
 
 export default function DoctorSettingsPage() {
+  const { t } = useLang();
   const sched = useApi<Schedule>("/api/doctor/schedule");
   const [bio, setBio] = useState("");
   const [fee, setFee] = useState("");
@@ -45,26 +47,26 @@ export default function DoctorSettingsPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Profile & Availability Settings</h1>
-        <p className="text-sm text-slate-500">{d.name} · {d.specialty} · licence {d.licenseNumber}</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-ink">{t("Profile & Availability Settings", "الملف الشخصي والمواعيد المتاحة")}</h1>
+        <p className="text-sm text-muted">{d.name} · {d.specialty} · licence {d.licenseNumber}</p>
       </div>
       <ErrorBox error={err} />
       {saved && <p className="text-sm text-emerald-700 flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" />{saved}</p>}
 
-      <Card title="Profile" icon={<User className="w-4 h-4 text-brand-600" />}>
+      <Card title={t("Profile", "الملف الشخصي")} icon={<User className="w-4 h-4 text-brand-600" />}>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="Consultation fee (EGP)"><input className={inputCls} inputMode="numeric" value={fee} onChange={(e) => setFee(e.target.value.replace(/\D/g, ""))} /></Field>
           <Field label="Years of experience"><input className={inputCls} inputMode="numeric" value={years} onChange={(e) => setYears(e.target.value.replace(/\D/g, ""))} /></Field>
         </div>
-        <div className="mt-3"><Field label="Bio"><textarea className={inputCls} rows={3} value={bio} onChange={(e) => setBio(e.target.value)} /></Field></div>
+        <div className="mt-3"><Field label={t("Bio", "نبذة")}><textarea className={inputCls} rows={3} value={bio} onChange={(e) => setBio(e.target.value)} /></Field></div>
         <div className="mt-3 flex justify-end">
           <Button onClick={() => act("Profile saved", async () => { await api("/api/doctor/schedule", { method: "PATCH", json: { bio, ...(fee ? { consultationFee: Number(fee) } : {}), ...(years ? { yearsOfExperience: Number(years) } : {}) } }); })}>Save profile</Button>
         </div>
       </Card>
 
-      <Card title="Weekly hours (Cairo time)" icon={<Clock className="w-4 h-4 text-brand-600" />}>
+      <Card title={t("Weekly hours (Cairo time)", "ساعات العمل الأسبوعية (بتوقيت القاهرة)")} icon={<Clock className="w-4 h-4 text-brand-600" />}>
         <div className="space-y-2">
-          {slots.length === 0 && <p className="text-sm text-slate-500">No hours yet. Patients cannot book you until you add some.</p>}
+          {slots.length === 0 && <p className="text-sm text-muted">No hours yet. Patients cannot book you until you add some.</p>}
           {slots.map((s, i) => (
             <div key={`${s.dayOfWeek}-${s.startTime}-${i}`} className="flex items-center justify-between text-sm border border-slate-100 rounded-lg px-3 py-2">
               <span>{dayNames[s.dayOfWeek]} · {s.startTime}–{s.endTime} · {s.slotMinutes} min slots</span>
@@ -74,8 +76,8 @@ export default function DoctorSettingsPage() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4 items-end">
           <Field label="Day"><select className={inputCls} value={newWin.dayOfWeek} onChange={(e) => setNewWin({ ...newWin, dayOfWeek: Number(e.target.value) })}>{dayNames.map((n, i) => <option key={n} value={i}>{n}</option>)}</select></Field>
-          <Field label="From"><input type="time" className={inputCls} value={newWin.startTime} onChange={(e) => setNewWin({ ...newWin, startTime: e.target.value })} /></Field>
-          <Field label="To"><input type="time" className={inputCls} value={newWin.endTime} onChange={(e) => setNewWin({ ...newWin, endTime: e.target.value })} /></Field>
+          <Field label={t("From", "من")}><input type="time" className={inputCls} value={newWin.startTime} onChange={(e) => setNewWin({ ...newWin, startTime: e.target.value })} /></Field>
+          <Field label={t("To", "إلى")}><input type="time" className={inputCls} value={newWin.endTime} onChange={(e) => setNewWin({ ...newWin, endTime: e.target.value })} /></Field>
           <Field label="Slot"><select className={inputCls} value={newWin.slotMinutes} onChange={(e) => setNewWin({ ...newWin, slotMinutes: Number(e.target.value) })}>{[10, 15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} min</option>)}</select></Field>
           <Button variant="secondary" onClick={() => setSlots([...slots, newWin].sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime)))}><Plus className="w-4 h-4" />Add</Button>
         </div>
@@ -84,9 +86,9 @@ export default function DoctorSettingsPage() {
         </div>
       </Card>
 
-      <Card title="Time off" icon={<CalendarOff className="w-4 h-4 text-amber-600" />}>
+      <Card title={t("Time off", "الإجازات")} icon={<CalendarOff className="w-4 h-4 text-amber-600" />}>
         <div className="space-y-2">
-          {d.timeOff.length === 0 && <p className="text-sm text-slate-500">No time off planned.</p>}
+          {d.timeOff.length === 0 && <p className="text-sm text-muted">No time off planned.</p>}
           {d.timeOff.map((t) => (
             <div key={t.id} className="flex items-center justify-between text-sm border border-slate-100 rounded-lg px-3 py-2">
               <span>{fmt(t.startsAt)} → {fmt(t.endsAt)}{t.reason ? ` · ${t.reason}` : ""}</span>

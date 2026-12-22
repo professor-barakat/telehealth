@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useLang } from "@/components/shared/AppShell";
 import { Calendar, Clock, Star, CheckCircle2, Sparkles, Mic, MicOff, Siren, Stethoscope, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { api, useApi } from "@/lib/api";
@@ -21,6 +22,7 @@ const WAIT_STATUS_AR: Record<string, string> = { waiting: "منتظر", booked: 
 const DAYS_AR = ["الحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
 
 export default function PatientAppointmentsPage() {
+  const { t } = useLang();
   const doctors = useApi<Doctor[]>("/api/doctors");
   const mine = useApi<Apt[]>("/api/appointments");
   const waits = useApi<WaitEntry[]>("/api/waitlist");
@@ -93,7 +95,7 @@ export default function PatientAppointmentsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Book Appointment · احجز ميعاد" subtitle="اوصف تعبك الأول والذكاء الاصطناعي يقترحلك التخصص المناسب ويتأكد إن حالتك مش طارئة." />
+      <PageHeader title={t("My appointments", "مواعيدي")} subtitle="اوصف تعبك الأول والذكاء الاصطناعي يقترحلك التخصص المناسب ويتأكد إن حالتك مش طارئة." />
 
       {/* Triage */}
       <Card title="1. إيه اللي تاعبك؟" icon={<Sparkles className="w-4 h-4 text-indigo-600" />}>
@@ -106,7 +108,7 @@ export default function PatientAppointmentsPage() {
                 {speech.listening ? <><MicOff className="w-4 h-4 text-rose-600" />وقف التسجيل</> : <><Mic className="w-4 h-4" />اتكلم بدل ما تكتب</>}
               </Button>
             )}
-            <button className="text-xs text-slate-500 underline" onClick={() => setTriage(null)}>أو اختار التخصص بنفسك</button>
+            <button className="text-xs text-muted underline" onClick={() => setTriage(null)}>أو اختار التخصص بنفسك</button>
           </div>
           <ErrorBox error={triageErr} />
           {triage && (
@@ -122,12 +124,12 @@ export default function PatientAppointmentsPage() {
                 </div>
               ) : (
                 <>
-                  <p className="text-sm text-slate-900"><b>التخصص المقترح:</b> {triage.specialty} · <Badge className={getStatusColor(triage.urgency)}>{triage.urgency === "urgent" ? "عاجل" : "عادي"}</Badge></p>
+                  <p className="text-sm text-ink"><b>التخصص المقترح:</b> {triage.specialty} · <Badge className={getStatusColor(triage.urgency)}>{triage.urgency === "urgent" ? "عاجل" : "عادي"}</Badge></p>
                   <p className="text-sm text-slate-800">{triage.adviceAr}</p>
                 </>
               )}
               {triage.redFlags.length > 0 && <p className="text-xs text-slate-700">علامات انتبهنا لها: {triage.redFlags.join("، ")}</p>}
-              {triage.followUpQuestionsAr.length > 0 && <p className="text-xs text-slate-600">ممكن الدكتور يسألك: {triage.followUpQuestionsAr.join(" · ")}</p>}
+              {triage.followUpQuestionsAr.length > 0 && <p className="text-xs text-muted">ممكن الدكتور يسألك: {triage.followUpQuestionsAr.join(" · ")}</p>}
               <div dir="ltr"><AIMeta provider={triage.provider} model={triage.model} confidence={triage.confidence} note="Suggestion only — not a diagnosis" /></div>
             </div>
           )}
@@ -144,19 +146,19 @@ export default function PatientAppointmentsPage() {
         <Card title="2. اختار الدكتور والميعاد" icon={<Stethoscope className="w-4 h-4 text-brand-600" />}>
           <div className="flex flex-wrap gap-2 mb-4">
             {specialties.map((s) => (
-              <button key={s} onClick={() => setSpecialty(s)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium", specialty === s ? "bg-brand-600 text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")}>{s}</button>
+              <button key={s} onClick={() => setSpecialty(s)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium", specialty === s ? "bg-brand-600 text-white" : "bg-white border border-line text-muted hover:bg-page")}>{s}</button>
             ))}
           </div>
           {doctors.loading ? <Loading /> : (
             <div className="grid md:grid-cols-2 gap-3">
               {list.map((d) => (
-                <button key={d.id} onClick={() => setDoctor(d)} className={cn("text-start rounded-xl border p-4 transition-all", doctor?.id === d.id ? "border-emerald-500 ring-2 ring-emerald-500/20" : "border-slate-200 hover:border-slate-300")}>
+                <button key={d.id} onClick={() => setDoctor(d)} className={cn("text-start rounded-xl border p-4 transition-all", doctor?.id === d.id ? "border-emerald-500 ring-2 ring-emerald-500/20" : "border-line hover:border-slate-300")}>
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-semibold flex items-center justify-center shrink-0">{getInitials(d.name.replace("Dr. ", ""))}</div>
                     <div className="flex-1">
-                      <p className="font-semibold text-slate-900">{d.name}</p>
+                      <p className="font-semibold text-ink">{d.name}</p>
                       <p className="text-xs text-emerald-700">{d.specialty}</p>
-                      <div className="flex items-center gap-3 text-xs text-slate-500 mt-1">
+                      <div className="flex items-center gap-3 text-xs text-muted mt-1">
                         {d.rating && <span className="inline-flex items-center gap-1"><Star className="w-3 h-3 fill-amber-400 text-amber-400" />{d.rating}</span>}
                         {d.consultationFee && <span>{d.consultationFee} EGP</span>}
                         <span dir="rtl">{d.workingDays.map((x) => DAYS_AR[x]).join("، ")}</span>
@@ -181,13 +183,13 @@ export default function PatientAppointmentsPage() {
                 {slots === null ? <Loading /> : slots.length === 0 ? <Empty>الدكتور مش متاح اليوم ده — جرّب يوم تاني.</Empty> : (
                   <div className="flex flex-wrap gap-2">
                     {slots.map((s) => (
-                      <button key={s.time} disabled={!s.available} onClick={() => setTime(s.time)} className={cn("px-3 py-1.5 rounded-lg text-xs font-medium border", !s.available ? "bg-slate-100 text-slate-500 line-through cursor-not-allowed" : time === s.time ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200 hover:bg-slate-50")}>{s.time}</button>
+                      <button key={s.time} disabled={!s.available} onClick={() => setTime(s.time)} className={cn("px-3 py-1.5 rounded-lg text-xs font-medium border", !s.available ? "bg-slate-100 text-muted line-through cursor-not-allowed" : time === s.time ? "bg-brand-600 text-white border-brand-600" : "bg-white border-line hover:bg-page")}>{s.time}</button>
                     ))}
                   </div>
                 )}
               </div>
               <div className="flex justify-end"><Button onClick={book} loading={booking} disabled={!time}>تأكيد الحجز</Button></div>
-              <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-700 space-y-2">
+              <div className="rounded-lg bg-page p-3 text-xs text-slate-700 space-y-2">
                 <p>الميعاد بعيد؟ استنى في قائمة الانتظار، ولو حد لغى قبل {date} هنبلغك.</p>
                 <label className="flex items-center gap-2"><input type="checkbox" checked={autoBook} onChange={(e) => setAutoBook(e.target.checked)} />احجزلي على طول لو فضي ميعاد (تقدر تلغيه بعدين)</label>
                 <Button variant="secondary" onClick={async () => {
@@ -217,17 +219,17 @@ export default function PatientAppointmentsPage() {
         </Card>
       )}
 
-      <Card title="مواعيدك" icon={<Calendar className="w-4 h-4 text-slate-500" />}>
+      <Card title="مواعيدك" icon={<Calendar className="w-4 h-4 text-muted" />}>
         {mine.loading ? <Loading /> : !mine.data?.length ? <Empty>مفيش مواعيد.</Empty> : (
           <div className="divide-y divide-slate-100">
             {mine.data.map((a) => (
               <div key={a.id} className="py-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <div className="flex items-center gap-2"><p className="text-sm font-semibold text-slate-900">{a.doctorName}</p><Badge className={getStatusColor(a.status)}>{a.status}</Badge></div>
-                  <p className="text-xs text-slate-500">{a.doctorSpecialty} · {a.type}</p>
+                  <div className="flex items-center gap-2"><p className="text-sm font-semibold text-ink">{a.doctorName}</p><Badge className={getStatusColor(a.status)}>{a.status}</Badge></div>
+                  <p className="text-xs text-muted">{a.doctorSpecialty} · {a.type}</p>
                 </div>
-                <div className="flex items-center gap-3 text-xs text-slate-500">
+                <div className="flex items-center gap-3 text-xs text-muted">
                   <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{formatDate(a.scheduledAt)}</span>
                   <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{formatTime(a.scheduledAt)}</span>
                   {a.payment && <Badge>{PAY_AR[a.payment.status] ?? a.payment.status}{a.payment.refundedEgp ? ` (${a.payment.refundedEgp} ج)` : ""}</Badge>}

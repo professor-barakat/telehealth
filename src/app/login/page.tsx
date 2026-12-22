@@ -97,7 +97,7 @@ function LoginForm() {
           )}
           {step === "mfa" && (
             <>
-              <p className="text-sm text-slate-600 flex items-start gap-2"><ShieldCheck className="w-4 h-4 mt-0.5 text-brand-600 shrink-0" />{t("login.mfaHelp")}</p>
+              <p className="text-sm text-muted flex items-start gap-2"><ShieldCheck className="w-4 h-4 mt-0.5 text-brand-600 shrink-0" />{t("login.mfaHelp")}</p>
               {codeField(t("login.mfaCode"))}
               <Button type="submit" loading={loading} className="w-full">{t("login.verify")}</Button>
             </>
@@ -110,15 +110,15 @@ function LoginForm() {
           )}
           {step === "sms-code" && (
             <>
-              {info && <p className="text-xs text-slate-600 bg-slate-50 rounded-lg p-3">{info}</p>}
+              {info && <p className="text-xs text-muted bg-page rounded-lg p-3">{info}</p>}
               {codeField(t("login.smsCode"))}
               <Button type="submit" loading={loading} className="w-full">{t("login.submit")}</Button>
             </>
           )}
           {step !== "password" && (
-            <button type="button" onClick={() => { setStep("password"); setError(null); setInfo(null); }} className="w-full text-xs text-slate-500">{t("login.backToPassword")}</button>
+            <button type="button" onClick={() => { setStep("password"); setError(null); setInfo(null); }} className="w-full text-xs text-muted">{t("login.backToPassword")}</button>
           )}
-          <p className="text-xs text-slate-500 text-center">{t("login.newPatient")} <Link href="/register" className="text-brand-600 font-medium">{t("login.createAccount")}</Link></p>
+          <p className="text-xs text-muted text-center">{t("login.newPatient")} <Link href="/register" className="text-brand-600 font-medium">{t("login.createAccount")}</Link></p>
         </form>
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
           <p className="text-xs font-semibold text-amber-900">{t("login.demoAccounts", { password: "Demo@1234" })}</p>

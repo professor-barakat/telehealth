@@ -26,7 +26,7 @@ export function VitalsChart({ code, points, height = 140 }: { code: string; poin
   return (
     <div>
       <div className="flex items-baseline justify-between mb-1">
-        <span className="text-xs font-semibold text-slate-700">{def?.label ?? code} <span className="font-normal text-slate-500">({def?.unit})</span></span>
+        <span className="text-xs font-semibold text-slate-700">{def?.label ?? code} <span className="font-normal text-muted">({def?.unit})</span></span>
         <span className="text-sm font-bold" style={{ color: level(vals[vals.length - 1]) }}>{vals[vals.length - 1]}</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${def?.label} trend`}>

@@ -18,9 +18,9 @@ export function DemoCheckout({ id }: { id: string }) {
   };
   const back = data?.kind === "lab_order" ? "/patient/labs" : "/patient/appointments";
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-6" dir="rtl">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-        <h1 className="text-xl font-bold text-slate-900">الدفع</h1>
+    <main className="min-h-screen bg-page flex items-center justify-center p-6" dir="rtl">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-line p-6 space-y-4">
+        <h1 className="text-xl font-bold text-ink">الدفع</h1>
         <p className="text-xs rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-2">دي صفحة دفع تجريبية. مفيش فلوس حقيقية بتتحرك.</p>
         <ErrorBox error={error || err} />
         {loading || !data ? <Loading /> : data.status === "paid" ? (

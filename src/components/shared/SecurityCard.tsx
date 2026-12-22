@@ -22,7 +22,7 @@ export function SecurityCard() {
   };
 
   return (
-    <Card title="Security · الأمان" icon={<ShieldCheck className="w-4 h-4 text-brand-600" />}>
+    <Card title="الأمان" icon={<ShieldCheck className="w-4 h-4 text-brand-600" />}>
       <div className="space-y-4 text-sm">
         <ErrorBox error={err} />
         {msg && <p className="text-emerald-700">{msg}</p>}
@@ -38,7 +38,7 @@ export function SecurityCard() {
         ) : setup ? (
           <div className="space-y-3">
             <p className="text-slate-700">Add this key to Google Authenticator, Microsoft Authenticator or 1Password, then type the 6-digit code it shows. ضيف المفتاح ده في تطبيق المصادقة واكتب الكود.</p>
-            <code className="block p-3 bg-slate-50 rounded-lg text-xs break-all select-all" dir="ltr">{setup.secret}</code>
+            <code className="block p-3 bg-page rounded-lg text-xs break-all select-all" dir="ltr">{setup.secret}</code>
             <a href={setup.otpauthUrl} className="text-xs text-brand-600" dir="ltr">Open in an authenticator app on this phone</a>
             <Field label="Code from the app"><input className={inputCls} inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} autoComplete="one-time-code" /></Field>
             <Button onClick={() => act(async () => { await api("/api/auth/totp/enable", { method: "POST", json: { code } }); setEnabled(true); setSetup(null); setCode(""); setMsg("Two-step sign-in is on. Your other devices were signed out."); })}>Turn on</Button>

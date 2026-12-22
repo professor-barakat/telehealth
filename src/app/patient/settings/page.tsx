@@ -57,13 +57,13 @@ export default function PatientSettingsPage() {
           <ul className="divide-y divide-slate-100 text-sm">
             {consents.data.history.map((h) => (
               <li key={h.id} className="py-2 flex items-center justify-between gap-3">
-                <span>{h.label}: <b className={h.granted ? "text-emerald-700" : "text-rose-700"}>{h.granted ? "موافق" : "غير موافق"}</b> <span className="text-slate-500">({SOURCE_AR[h.source] ?? h.source})</span></span>
-                <span className="text-xs text-slate-500" dir="ltr">{new Date(h.at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</span>
+                <span>{h.label}: <b className={h.granted ? "text-emerald-700" : "text-rose-700"}>{h.granted ? "موافق" : "غير موافق"}</b> <span className="text-muted">({SOURCE_AR[h.source] ?? h.source})</span></span>
+                <span className="text-xs text-muted" dir="ltr">{new Date(h.at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</span>
               </li>
             ))}
           </ul>
-        ) : <p className="text-sm text-slate-500">مفيش سجل لسه.</p>}
-        {consents.data && <p className="text-xs text-slate-500 mt-2">نسخة سياسة الخصوصية: {consents.data.policyVersion}</p>}
+        ) : <p className="text-sm text-muted">مفيش سجل لسه.</p>}
+        {consents.data && <p className="text-xs text-muted mt-2">نسخة سياسة الخصوصية: {consents.data.policyVersion}</p>}
       </Card>
       <div dir="ltr"><SecurityCard /></div>
     </div>
