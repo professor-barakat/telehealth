@@ -5,18 +5,27 @@ AI never diagnoses: every AI output is a draft with confidence and sources until
 
 ## Run it locally (5 minutes)
 
-Requirements: Node.js 20+.
+Requirements: Node.js 20 or newer (`node -v`).
 
 ```bash
 npm install
-cp .env.example .env          # Windows: copy .env.example .env
-# put any long random string in SESSION_SECRET inside .env:
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-npm run setup                 # creates the SQLite DB and loads demo data
+npm run setup                 # makes .env (with a random SESSION_SECRET), builds the SQLite DB, loads demo data
 npm run dev                   # open http://localhost:3000
 ```
 
+`npm run setup` is required once after cloning: GitHub has no `.env` and no database (both are kept out of git on purpose), so without it the demo accounts can't sign in. It works the same on Windows, macOS and Linux and never overwrites values you already put in `.env`.
+
 After pulling a version that changed `prisma/schema.prisma`, the demo database has to be built again: delete `prisma/dev.db` and run `npm run setup`. (It holds demo data only. If you get "column does not exist", this is why.)
+
+### تشغيل المشروع بعد ما تنزّله من GitHub
+
+1. نزّل Node.js نسخة 20 أو أحدث.
+2. افتح الترمينال جوه فولدر المشروع واكتب `npm install`.
+3. اكتب `npm run setup` مرة واحدة: بيعمل ملف `.env` وقاعدة البيانات والحسابات التجريبية.
+4. اكتب `npm run dev` وافتح http://localhost:3000 (مش 3001 ومش ملف HTML).
+5. ادخل بأي حساب من اللي تحت، والباسورد لكلهم `Demo@1234`.
+
+لو الدخول قالك "قاعدة البيانات مش متجهزة"، يبقى الخطوة 3 ماتعملتش: اقفل السيرفر بـ Ctrl+C وشغّلها. `npm run build` و`npm start` للتشغيل الحقيقي محتاجين كمان `FIELD_ENCRYPTION_KEYS` في `.env` (شوف `docs/security-keys.md`)، فللتجربة استخدم `npm run dev`.
 
 Mobile app developers: see `docs/mobile-api.md`.
 

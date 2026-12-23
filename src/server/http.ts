@@ -11,6 +11,9 @@ setLogContext(() => {
   return c ? { requestId: c.requestId, route: c.route, method: c.method, userId: c.userId } : undefined;
 });
 
+export const DB_NOT_READY =
+  "قاعدة البيانات مش متجهزة. اقفل السيرفر وشغّل npm run setup وبعدين npm run dev. (The database is not set up: run npm run setup, then npm run dev.)";
+
 export class ApiError extends Error {
   constructor(public status: number, message: string, public details?: unknown) {
     super(message);
@@ -45,6 +48,12 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
         }
         if (err instanceof ZodError) {
           return NextResponse.json({ error: "Invalid input", details: err.issues }, { status: 400 });
+        }
+        const code = (err as { code?: unknown } | null)?.code;
+        if (code === "P2021" || code === "P2022" || code === "P1003") {
+          // No database, or one built from an older schema: say how to fix it instead of a bare 500.
+          log.error("database not set up", { err });
+          return NextResponse.json({ error: DB_NOT_READY, requestId }, { status: 503 });
         }
         log.error("unhandled error", { err });
         return NextResponse.json({ error: "Internal server error", requestId }, { status: 500 });

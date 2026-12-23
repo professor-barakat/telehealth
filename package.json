@@ -10,7 +10,7 @@
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts && tsx prisma/seed-migration.ts && tsx prisma/seed-labs.ts",
-    "setup": "prisma db push && npm run db:seed",
+    "setup": "tsx scripts/ensure-env.ts && prisma db push && npm run db:seed",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
